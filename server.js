@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 const express = require('express');
@@ -40,7 +39,7 @@ app.use(cors({
 }));
 
 app.use(express.json({
-  limit: '8mb',
+  limit: '10mb',
   verify(req, res, buffer) {
     req.rawBody = Buffer.from(buffer);
   }
@@ -118,7 +117,7 @@ function userFromRow(row) {
     biz_address: row.biz_address || '',
     biz_contact: row.biz_contact || '',
     biz_logo: row.biz_logo || '',
-    currency: row.currency || '₦',
+    currency: row.currency || '€',
     is_premium: Boolean(row.is_premium),
     premium_plan: row.premium_plan || null,
     trial_ends_at: row.trial_ends_at,
@@ -234,7 +233,7 @@ app.post(
       ? req.body.password
       : '';
     const bizName = cleanString(req.body.bizName, 255);
-    const currency = cleanString(req.body.currency || '₦', 10);
+    const currency = cleanString(req.body.currency || '€', 10);
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({
@@ -387,9 +386,9 @@ app.patch('/api/profile', authenticateToken, async (req, res) => {
   const bizName = cleanString(req.body.bizName, 255);
   const bizAddress = cleanString(req.body.bizAddress, 2000);
   const bizContact = cleanString(req.body.bizContact, 255);
-  const currency = cleanString(req.body.currency, 10) || '₦';
+  const currency = cleanString(req.body.currency, 10) || '€';
   const bizLogo = typeof req.body.bizLogo === 'string'
-    ? req.body.bizLogo
+    ? req.body.bizLogo.trim()
     : '';
 
   if (!bizName) {
@@ -406,7 +405,7 @@ app.patch('/api/profile', authenticateToken, async (req, res) => {
 
   if (
     bizLogo &&
-    !/^data:image\/(png|jpeg|webp|gif);base64,/.test(bizLogo)
+    !/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(bizLogo)
   ) {
     return res.status(400).json({
       error: 'Invalid image format.'
@@ -583,7 +582,7 @@ app.post('/api/documents', authenticateToken, async (req, res) => {
       });
     }
 
-    if (!['INVOICE', 'RECEIPT'].includes(docType)) {
+    if (!['INVOICE', 'RECEIPT', 'QUOTATION'].includes(docType)) {
       return res.status(400).json({
         error: 'Invalid document type.'
       });
