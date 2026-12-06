@@ -1,16 +1,30 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SwiftBill v16 — Fast Global Invoicing & Receipts</title>
+  <title>SwiftBill v16 — Global Invoicing, Receipts & Payment Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
           colors: {
-            brand: { 50: '#eef2ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
           }
         }
       }
@@ -26,430 +40,525 @@
         top: 0;
         width: 100%;
         background: #fff !important;
-        padding: 20px;
+        padding: 24px;
+        box-shadow: none !important;
       }
       .no-print { display: none !important; }
     }
-    .fast-btn { transition: transform 0.1s ease, background-color 0.15s ease; }
-    .fast-btn:active { transform: scale(0.97); }
+
+    .card-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #4338ca 100%); }
+    .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+
+    .btn-alive {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .btn-alive:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.35);
+    }
+    .btn-alive:active { transform: translateY(1px) scale(0.98); }
+
+    .voice-active {
+      animation: pulseRing 1.5s infinite;
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
-  <!-- AUTH SCREEN -->
-  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="max-w-md w-full bg-white rounded-2xl shadow border border-slate-200 p-6 space-y-5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold">SB</div>
+  <!-- TOP SPONSORED AD BANNER -->
+  <div id="adBanner" class="bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded">Sponsored</span>
+        <span class="text-slate-300">Grow your business faster with instant POS terminals & zero-fee accounts.</span>
+      </div>
+      <a href="#upgrade" onclick="openUpgradeModal(); return false;" class="text-amber-400 font-semibold underline">Remove Ads with Premium →</a>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATION / ONBOARDING VIEW -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/50 to-slate-200">
+    <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden p-7 sm:p-8">
+      <div class="flex items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md">SB</div>
           <div>
-            <h1 class="text-lg font-extrabold text-slate-900">SwiftBill <span class="text-xs bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">v16 Fast</span></h1>
-            <p class="text-xs text-slate-500">Invoices, Receipts & Customer Ledger</p>
+            <h1 class="text-xl font-extrabold text-slate-900">SwiftBill <span class="text-xs bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">v16</span></h1>
+            <p class="text-xs text-slate-500">Global Invoices, Receipts & Ledger</p>
           </div>
         </div>
-        <select id="authLangSelect" onchange="onLanguageChange(this.value)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50">
-          <option value="en">English</option>
-          <option value="ha">Hausa</option>
-        </select>
+        <select id="authLangSelect" onchange="onGlobalLanguageChange(this.value)" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-800"></select>
       </div>
 
-      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
-        <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">Create Account</button>
-        <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="py-2 text-xs font-bold rounded-lg text-slate-600 cursor-pointer">Sign In</button>
+      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-6">
+        <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="btn-alive py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">Create Account</button>
+        <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="btn-alive py-2 text-sm font-semibold rounded-lg text-slate-600 cursor-pointer">Sign In</button>
       </div>
 
-      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3.5">
+      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
-          <input type="text" id="regBizName" required placeholder="e.g. Cafe / Jama'are Store" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          <input type="text" id="regBizName" required placeholder="e.g. Cafe / Jama'are Store" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input type="email" id="regEmail" required placeholder="you@business.com" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          <input type="email" id="regEmail" required placeholder="you@business.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
-            <select id="regCurrency" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
-              <option value="₦">₦ — NGN (Naira)</option>
-              <option value="$">$ — USD (Dollar)</option>
-              <option value="€">€ — EUR (Euro)</option>
-              <option value="£">£ — GBP (Pound)</option>
-              <option value="GH₵">GH₵ — GHS (Cedi)</option>
-            </select>
+            <select id="regCurrency" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 bg-white"></select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-            <input type="password" id="regPassword" required minlength="4" placeholder="Password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            <input type="password" id="regPassword" required minlength="4" placeholder="Password" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
           </div>
         </div>
-        <button type="submit" class="fast-btn w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">
-          Start Using SwiftBill →
+        <button type="submit" class="btn-alive w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg cursor-pointer">
+          Start Free Tier →
         </button>
       </form>
 
-      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5 hidden">
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4 hidden">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input type="email" id="loginEmail" required placeholder="you@business.com" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          <input type="email" id="loginEmail" required placeholder="you@business.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input type="password" id="loginPassword" required placeholder="Password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          <input type="password" id="loginPassword" required placeholder="Password" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
         </div>
-        <p id="loginError" class="text-xs text-rose-600 font-semibold hidden"></p>
-        <button type="submit" class="fast-btn w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">
+        <p id="loginError" class="text-xs text-rose-600 font-medium hidden"></p>
+        <button type="submit" class="btn-alive w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg cursor-pointer">
           Sign In
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MAIN APP -->
+  <!-- MAIN APP SHELL -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-      <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="headerBrandMark" class="w-9 h-9 rounded-lg bg-brand-600 text-white flex items-center justify-center font-extrabold text-sm overflow-hidden shrink-0">SB</div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="headerBrandMark" class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm overflow-hidden shrink-0">SB</div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span id="navBizName" class="font-bold text-slate-900 text-sm truncate">Business</span>
-              <span id="planBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">ACTIVE</span>
+            <div class="flex items-center gap-2">
+              <span id="navBizName" class="font-bold text-slate-900 text-sm sm:text-base truncate">My Business</span>
+              <span id="planBadge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800">ACTIVE</span>
             </div>
-            <p id="trialCountdownText" class="text-[11px] text-slate-500 truncate">Ready</p>
+            <p id="trialCountdownText" class="text-[11px] text-slate-500 font-medium truncate">System Ready</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <select id="topLangSelect" onchange="onLanguageChange(this.value)" class="px-2 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50">
-            <option value="en">EN</option>
-            <option value="ha">HA</option>
-          </select>
-          <button onclick="openUpgradeModal()" class="fast-btn px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">
-            ★ Plan
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <select id="topLangSelect" onchange="onGlobalLanguageChange(this.value)" class="hidden md:block px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50"></select>
+          <button id="navUpgradeBtn" onclick="openUpgradeModal()" class="btn-alive px-3.5 py-2 rounded-xl gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
+            <span id="btnUpgradeLabel">Upgrade Premium</span>
           </button>
-          <button onclick="logout()" title="Sign Out" class="fast-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
-            Exit
+          <button onclick="logout()" title="Sign Out" class="btn-alive p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           </button>
         </div>
       </div>
 
-      <nav class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto border-t border-slate-100">
-        <button onclick="switchView('dashboard')" id="nav-dashboard" class="px-3 py-2.5 text-xs font-bold border-b-2 border-brand-600 text-brand-600 whitespace-nowrap cursor-pointer">Dashboard</button>
-        <button onclick="switchView('create')" id="nav-create" class="px-3 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600 whitespace-nowrap cursor-pointer">+ New Doc</button>
-        <button onclick="switchView('records')" id="nav-records" class="px-3 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600 whitespace-nowrap cursor-pointer">Saved Invoices</button>
-        <button onclick="switchView('clients')" id="nav-clients" class="px-3 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600 whitespace-nowrap cursor-pointer">Customers</button>
-        <button onclick="switchView('settings')" id="nav-settings" class="px-3 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600 whitespace-nowrap cursor-pointer">Business Profile</button>
-      </nav>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto border-t border-slate-100">
+        <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-brand-600 text-brand-600 whitespace-nowrap cursor-pointer">Dashboard</button>
+        <button onclick="switchView('create')" id="nav-create" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">+ New Invoice / Receipt</button>
+        <button onclick="switchView('records')" id="nav-records" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Saved Invoices</button>
+        <button onclick="switchView('clients')" id="nav-clients" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Customers & Sales</button>
+        <button onclick="switchView('settings')" id="nav-settings" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Business Profile & Billing</button>
+      </div>
     </header>
 
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
-      <!-- DASHBOARD -->
-      <section id="view-dashboard" class="space-y-5">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white p-4 rounded-xl border border-slate-200">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Collected</p>
-            <p id="statPaid" class="text-xl font-extrabold text-emerald-700 mt-1">₦0.00</p>
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p id="lblStatPaid" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Collected</p>
+            <p id="statPaid" class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">₦0.00</p>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Balance / Credit</p>
-            <p id="statPending" class="text-xl font-extrabold text-amber-600 mt-1">₦0.00</p>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p id="lblStatPending" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Balance / Credit Due (Bashi)</p>
+            <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1 font-mono">₦0.00</p>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Documents</p>
-            <p id="statCount" class="text-xl font-extrabold text-slate-900 mt-1">0</p>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p id="lblStatCount" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Documents</p>
+            <p id="statCount" class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">0</p>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Customers</p>
-            <p id="statCustomersCount" class="text-xl font-extrabold text-brand-600 mt-1">0</p>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p id="lblStatPlan" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Customers</p>
+            <p id="statCustomersCount" class="text-2xl font-extrabold text-brand-600 mt-1 font-mono">0</p>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
-            <h3 class="font-bold text-sm text-slate-900">Quick Actions</h3>
-            <button onclick="switchView('create')" class="fast-btn w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs text-left flex justify-between cursor-pointer">
-              <span>+ Create Invoice / Receipt</span><span>→</span>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
+            <h3 id="lblQuickActions" class="font-bold text-slate-900">Quick Actions</h3>
+            <button onclick="switchView('create')" class="btn-alive w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
+              <span id="btnQuickCreate">Create New Invoice / Receipt</span><span>→</span>
             </button>
-            <button onclick="switchView('clients')" class="fast-btn w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs text-left flex justify-between cursor-pointer">
-              <span>Customer Sales & Directory</span><span>→</span>
+            <button onclick="switchView('clients')" class="btn-alive w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm flex items-center justify-between cursor-pointer">
+              <span id="btnQuickClients">Manage Customers & View Sales</span><span>→</span>
             </button>
-            <button onclick="exportCSV()" class="fast-btn w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-left flex justify-between cursor-pointer">
-              <span>Download CSV Ledger</span><span>↓</span>
+            <button onclick="exportCSV()" class="btn-alive w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
+              <span id="btnQuickExport">Export Ledger (CSV)</span><span>↓</span>
             </button>
           </div>
 
-          <div class="lg:col-span-2 bg-white p-4 rounded-xl border border-slate-200">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-sm text-slate-900">Recent Documents</h3>
-              <button onclick="switchView('records')" class="text-xs font-bold text-brand-600 cursor-pointer">All →</button>
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="lblRecentDocs" class="font-bold text-slate-900">Recent Invoices & Receipts</h3>
+              <button onclick="switchView('records')" class="text-xs font-bold text-brand-600 hover:underline cursor-pointer">View All →</button>
             </div>
-            <div id="recentList" class="divide-y divide-slate-100 text-xs"></div>
+            <div id="recentList" class="divide-y divide-slate-100 text-sm"></div>
           </div>
         </div>
       </section>
 
-      <!-- CREATE INVOICE / RECEIPT -->
-      <section id="view-create" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-6 bg-white p-5 rounded-xl border border-slate-200 space-y-4 no-print">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 class="text-base font-extrabold text-slate-900">Create Invoice / Receipt</h2>
-            <select id="docType" onchange="renderLivePreview()" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold bg-slate-50">
-              <option value="INVOICE">INVOICE</option>
-              <option value="RECEIPT">OFFICIAL RECEIPT</option>
-              <option value="QUOTATION">QUOTATION</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Name</label>
-              <input type="text" id="custName" list="customerNameSuggestions" oninput="renderLivePreview()" placeholder="e.g. Umar" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
-              <datalist id="customerNameSuggestions"></datalist>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email</label>
-              <input type="text" id="custContact" oninput="renderLivePreview()" placeholder="Phone or email" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Doc #</label>
-              <input type="text" id="docNumber" oninput="renderLivePreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 font-mono" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
-              <select id="paymentMode" onchange="onPaymentModeChange()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-bold">
-                <option value="FULL">Full Payment (100%)</option>
-                <option value="HALF">Half Payment (50%)</option>
-                <option value="CREDIT">Credit / Balance Due</option>
-                <option value="CUSTOM">Custom Amount Paid</option>
+      <!-- VIEW 2: CREATE INVOICE / RECEIPT -->
+      <section id="view-create" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 id="lblCreateTitle" class="text-lg font-extrabold text-slate-900">Create Invoice / Receipt</h2>
+                <p id="voiceStatusHint" class="text-[11px] text-slate-500">Type or tap any 🎙️ Mic button to dictate by voice in your language.</p>
+              </div>
+              <select id="docType" onchange="renderLivePreview()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+                <option value="INVOICE">INVOICE</option>
+                <option value="RECEIPT">OFFICIAL RECEIPT</option>
+                <option value="QUOTATION">QUOTATION</option>
               </select>
             </div>
-          </div>
 
-          <div id="customAmountBox" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200">
-            <label class="block text-xs font-bold text-indigo-950 mb-1">Amount Paid Now</label>
-            <input type="number" id="customAmountPaid" min="0" step="0.01" oninput="renderLivePreview()" placeholder="0.00" class="w-full px-3 py-2 text-sm font-mono rounded-lg border border-indigo-300 bg-white" />
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-700 uppercase">Items</span>
-              <button type="button" onclick="addLineItem()" class="fast-btn px-2.5 py-1 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">+ Add Item</button>
-            </div>
-            <div id="itemsContainer" class="space-y-2"></div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tax (%)</label>
-              <input type="number" id="docTax" value="0" min="0" step="0.5" oninput="renderLivePreview()" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 font-mono" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Discount (%)</label>
-              <input type="number" id="docDiscount" value="0" min="0" max="100" step="0.5" oninput="renderLivePreview()" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300 font-mono" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Note</label>
-              <input type="text" id="docNotes" oninput="renderLivePreview()" placeholder="Thank you!" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-300" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2 pt-2">
-            <button type="button" onclick="saveDocument()" class="fast-btn flex-1 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs cursor-pointer">
-              Save Document
-            </button>
-            <button type="button" onclick="shareCurrentPreviewWhatsApp()" class="fast-btn py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
-              Share WhatsApp
-            </button>
-            <button type="button" onclick="window.print()" class="fast-btn py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer">
-              Download / Print
-            </button>
-          </div>
-        </div>
-
-        <!-- PRINT PREVIEW WITH FULL CELL GRID -->
-        <div class="lg:col-span-6">
-          <div id="printArea" class="bg-white p-5 sm:p-6 rounded-xl border border-slate-200">
-            <div class="flex justify-between items-start border-b-2 border-slate-900 pb-4 mb-4 gap-3">
-              <div class="flex items-start gap-2.5">
-                <img id="prevBizLogo" src="" alt="Logo" class="hidden w-11 h-11 rounded-lg object-contain border border-slate-200 bg-white p-0.5 shrink-0" />
-                <div>
-                  <h3 id="prevBizName" class="text-base font-extrabold text-slate-900">Business</h3>
-                  <p id="prevBizAddress" class="text-xs text-slate-600 whitespace-pre-line"></p>
-                  <p id="prevBizContact" class="text-[11px] text-slate-500"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lblCustName" class="block text-xs font-semibold text-slate-700 mb-1">Customer Name</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="custName" list="customerNameSuggestions" oninput="renderLivePreview()" placeholder="Customer Name" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+                  <datalist id="customerNameSuggestions"></datalist>
+                  <button type="button" id="mic-custName" onclick="toggleVoiceInput('custName')" title="Dictate Name" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
                 </div>
               </div>
-              <div class="text-right shrink-0">
-                <span id="prevDocType" class="px-2 py-0.5 rounded bg-brand-50 text-brand-700 font-extrabold text-xs">INVOICE</span>
-                <p id="prevDocNum" class="text-xs font-mono font-bold text-slate-700 mt-1">#INV-001</p>
-                <p id="prevDate" class="text-[11px] text-slate-400"></p>
-              </div>
-            </div>
-
-            <div class="mb-4 flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200">
               <div>
-                <p class="text-[10px] font-bold uppercase text-slate-400">Customer</p>
-                <p id="prevCustName" class="text-sm font-bold text-slate-900">Customer Name</p>
-                <p id="prevCustContact" class="text-xs text-slate-500"></p>
+                <label id="lblCustContact" class="block text-xs font-semibold text-slate-700 mb-1">Customer Phone / Email</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="custContact" oninput="renderLivePreview()" placeholder="Phone or email" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+                  <button type="button" id="mic-custContact" onclick="toggleVoiceInput('custContact')" title="Dictate Contact" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                </div>
               </div>
-              <span id="prevStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">FULL PAID</span>
+              <div>
+                <label id="lblDocNum" class="block text-xs font-semibold text-slate-700 mb-1">Document Number</label>
+                <input type="text" id="docNumber" oninput="renderLivePreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 font-mono" />
+              </div>
+              <div>
+                <label id="lblPaymentMode" class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode (Du / Rabi / Bashi)</label>
+                <select id="paymentMode" onchange="onPaymentModeChange()" class="w-full px-3 py-2 text-sm rounded-xl border border-brand-300 bg-brand-50/40 font-bold text-slate-900">
+                  <option value="FULL">Full Payment (Du / 100%)</option>
+                  <option value="HALF">Half Payment (Rabi / 50%)</option>
+                  <option value="CREDIT">Credit / Debt (Bashi / 0 Paid)</option>
+                  <option value="CUSTOM">Custom Amount (Enters Amount)</option>
+                </select>
+              </div>
             </div>
 
-            <table class="w-full text-xs mb-4 border-collapse border border-slate-400">
-              <thead>
-                <tr class="bg-slate-100 text-slate-800 text-left">
-                  <th class="py-1.5 px-2 border border-slate-400 font-bold">Item</th>
-                  <th class="py-1.5 px-2 border border-slate-400 font-bold text-center">Qty</th>
-                  <th class="py-1.5 px-2 border border-slate-400 font-bold text-right">Price</th>
-                  <th class="py-1.5 px-2 border border-slate-400 font-bold text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody id="prevItemsBody"></tbody>
-            </table>
-
-            <div class="border-t-2 border-slate-900 pt-2.5 space-y-1 text-xs">
-              <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="prevSubtotal" class="font-mono">₦0.00</span></div>
-              <div id="prevDiscountRow" class="hidden flex justify-between text-emerald-700"><span>Discount</span><span id="prevDiscountAmt" class="font-mono">-₦0.00</span></div>
-              <div class="flex justify-between text-slate-600"><span>Tax</span><span id="prevTaxAmt" class="font-mono">₦0.00</span></div>
-              <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1.5 border-t border-slate-300"><span>Grand Total</span><span id="prevGrandTotal" class="font-mono">₦0.00</span></div>
-              <div class="flex justify-between font-bold text-emerald-700"><span>Paid Now</span><span id="prevAmountPaid" class="font-mono">₦0.00</span></div>
-              <div class="flex justify-between font-extrabold text-amber-700 pt-1 border-t border-dashed border-slate-300"><span>Balance Due</span><span id="prevBalanceDue" class="font-mono">₦0.00</span></div>
+            <div id="customAmountBox" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <label class="block text-xs font-bold text-indigo-950 mb-1">Amount Paid by Customer Now</label>
+              <div class="flex gap-1.5">
+                <input type="number" id="customAmountPaid" min="0" step="0.01" oninput="renderLivePreview()" placeholder="Enter amount" class="flex-1 px-3 py-2 text-sm font-mono font-bold rounded-lg border border-indigo-300 bg-white" />
+                <button type="button" id="mic-customAmountPaid" onclick="toggleVoiceInput('customAmountPaid')" class="btn-alive px-2.5 py-2 rounded-lg bg-white text-slate-700 text-sm cursor-pointer">🎙️</button>
+              </div>
             </div>
 
-            <p id="prevNotes" class="mt-4 pt-2 border-t border-dashed border-slate-200 text-xs text-slate-500">Thank you!</p>
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label id="lblItemsSection" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Items / Services</label>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="mic-voiceItem" onclick="dictateLineItemByVoice()" class="btn-alive px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold cursor-pointer">🎙️ Voice Item</button>
+                  <button type="button" onclick="addLineItem()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">+ Add Item</button>
+                </div>
+              </div>
+              <div id="itemsContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+              <div>
+                <label id="lblTaxRate" class="block text-xs font-semibold text-slate-700 mb-1">Tax / VAT (%)</label>
+                <input type="number" id="docTax" value="0" min="0" step="0.5" oninput="renderLivePreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono" />
+              </div>
+              <div>
+                <label id="lblDiscountRate" class="block text-xs font-semibold text-slate-700 mb-1">Discount (%)</label>
+                <input type="number" id="docDiscount" value="0" min="0" max="100" step="0.5" oninput="renderLivePreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono" />
+              </div>
+              <div>
+                <label id="lblNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes / Terms</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="docNotes" oninput="renderLivePreview()" placeholder="Thank you!" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300" />
+                  <button type="button" id="mic-docNotes" onclick="toggleVoiceInput('docNotes')" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              <button type="button" id="btnSaveDoc" onclick="saveDocument()" class="btn-alive flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md cursor-pointer">
+                Save Document
+              </button>
+              <button type="button" onclick="shareCurrentPreviewWhatsApp()" class="btn-alive py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md cursor-pointer">
+                WhatsApp / Share
+              </button>
+              <button type="button" id="btnPrintDoc" onclick="window.print()" class="btn-alive py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Print Preview (Strict Cell Borders / Grid) -->
+          <div class="lg:col-span-5">
+            <div id="printArea" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex justify-between items-start border-b-2 border-slate-900 pb-5 mb-5 gap-3">
+                <div class="flex items-start gap-3">
+                  <img id="prevBizLogo" src="" alt="Business Logo" class="hidden w-12 h-12 rounded-xl object-contain border border-slate-200 bg-slate-50 p-1 shrink-0" />
+                  <div>
+                    <h3 id="prevBizName" class="text-lg font-extrabold text-slate-900">Business Name</h3>
+                    <p id="prevBizAddress" class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">Business Address</p>
+                    <p id="prevBizContact" class="text-[11px] text-slate-500 mt-0.5"></p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <span id="prevDocType" class="px-2.5 py-1 rounded-md bg-brand-50 text-brand-700 font-extrabold text-xs">INVOICE</span>
+                  <p id="prevDocNum" class="text-xs font-mono font-bold text-slate-700 mt-1">#INV-001</p>
+                  <p id="prevDate" class="text-[11px] text-slate-400"></p>
+                </div>
+              </div>
+
+              <div class="mb-5 flex justify-between items-end gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div>
+                  <p class="text-[10px] font-bold uppercase text-slate-400">Billed To / Received From</p>
+                  <p id="prevCustName" class="text-sm font-bold text-slate-900">Customer Name</p>
+                  <p id="prevCustContact" class="text-xs text-slate-500"></p>
+                </div>
+                <div>
+                  <span id="prevStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700">FULL PAID</span>
+                </div>
+              </div>
+
+              <!-- TABLE WITH EXPLICIT CELL BORDERS -->
+              <table class="w-full text-xs mb-5 border-collapse border border-slate-400">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-800 text-left border-b border-slate-400">
+                    <th class="py-2 px-2 border border-slate-400 font-bold">Item / Description</th>
+                    <th class="py-2 px-2 border border-slate-400 font-bold text-center">Qty</th>
+                    <th class="py-2 px-2 border border-slate-400 font-bold text-right">Unit Price</th>
+                    <th class="py-2 px-2 border border-slate-400 font-bold text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="prevItemsBody" class="divide-y divide-slate-300"></tbody>
+              </table>
+
+              <div class="border-t-2 border-slate-900 pt-3 space-y-1.5 text-xs">
+                <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="prevSubtotal" class="font-mono font-semibold">₦0.00</span></div>
+                <div id="prevDiscountRow" class="hidden flex justify-between text-emerald-700"><span>Discount</span><span id="prevDiscountAmt" class="font-mono font-semibold">-₦0.00</span></div>
+                <div class="flex justify-between text-slate-600"><span>Tax / VAT</span><span id="prevTaxAmt" class="font-mono font-semibold">₦0.00</span></div>
+                <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-300"><span>Grand Total</span><span id="prevGrandTotal" class="font-mono">₦0.00</span></div>
+                <div class="flex justify-between text-xs font-bold text-emerald-700 pt-1"><span>Amount Paid Now</span><span id="prevAmountPaid" class="font-mono">₦0.00</span></div>
+                <div class="flex justify-between text-sm font-extrabold text-amber-700 pt-1 border-t border-dashed border-slate-300"><span>Balance / Credit Due (Bashi)</span><span id="prevBalanceDue" class="font-mono">₦0.00</span></div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-dashed border-slate-300 flex items-end justify-between gap-4">
+                <p id="prevNotes" class="text-xs text-slate-500">Thank you for your business!</p>
+                <div class="text-right shrink-0">
+                  <div class="w-24 border-b border-slate-400 mb-1"></div>
+                  <p class="text-[10px] text-slate-400 font-semibold uppercase">Authorized Signature</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- SAVED INVOICES -->
-      <section id="view-records" class="hidden bg-white p-5 rounded-xl border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-base font-extrabold text-slate-900">Saved Invoices & Receipts</h2>
-          <input type="text" id="searchDocs" oninput="renderRecordsTable()" placeholder="Search customer or #..." class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 w-full sm:w-56" />
+      <!-- VIEW 3: SAVED INVOICES -->
+      <section id="view-records" class="hidden bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="lblRecordsTitle" class="text-lg font-extrabold text-slate-900">Saved Invoices & Receipts</h2>
+          <input type="text" id="searchDocs" oninput="renderRecordsTable()" placeholder="Search customer or #..." class="px-3.5 py-2 text-sm rounded-xl border border-slate-300 w-full sm:w-64" />
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse border border-slate-300">
+          <table class="w-full text-sm text-left border-collapse border border-slate-300">
             <thead>
-              <tr class="bg-slate-100 text-slate-800">
-                <th class="py-2 px-2 border border-slate-300">Doc #</th>
-                <th class="py-2 px-2 border border-slate-300">Customer</th>
-                <th class="py-2 px-2 border border-slate-300 text-right">Total</th>
-                <th class="py-2 px-2 border border-slate-300 text-right">Paid</th>
-                <th class="py-2 px-2 border border-slate-300 text-right">Balance</th>
-                <th class="py-2 px-2 border border-slate-300 text-right">Actions</th>
+              <tr class="bg-slate-100 text-xs text-slate-700 uppercase border-b border-slate-300">
+                <th class="py-3 px-2 border border-slate-300">Doc #</th>
+                <th class="py-3 px-2 border border-slate-300">Customer</th>
+                <th class="py-3 px-2 border border-slate-300 text-right">Total</th>
+                <th class="py-3 px-2 border border-slate-300 text-right">Paid</th>
+                <th class="py-3 px-2 border border-slate-300 text-right">Balance</th>
+                <th class="py-3 px-2 border border-slate-300 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="recordsTableBody"></tbody>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- CUSTOMERS WITH SALES BUTTON -->
-      <section id="view-clients" class="hidden bg-white p-5 rounded-xl border border-slate-200 space-y-4">
-        <h2 class="text-base font-extrabold text-slate-900">Customers & Sales History</h2>
-        <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-          <input type="text" id="newCustName" required placeholder="Customer Name" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
-          <input type="text" id="newCustPhone" required placeholder="Phone or Email" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
-          <button type="submit" class="fast-btn py-2 px-3 rounded-lg bg-brand-600 text-white font-bold text-xs cursor-pointer">+ Save Customer</button>
+      <!-- VIEW 4: CUSTOMERS & SALES HISTORY -->
+      <section id="view-clients" class="hidden bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="lblClientsTitle" class="text-lg font-extrabold text-slate-900">Customer Directory & Purchase History</h2>
+        </div>
+        <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <input type="text" id="newCustName" required placeholder="Customer Name" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white" />
+          <input type="text" id="newCustPhone" required placeholder="Phone or Email" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white" />
+          <button type="submit" class="btn-alive py-2 px-4 rounded-lg bg-brand-600 text-white font-bold text-sm cursor-pointer">+ Save Customer</button>
         </form>
-        <div id="customersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="customersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- BUSINESS PROFILE & LOGO -->
-      <section id="view-settings" class="hidden max-w-2xl bg-white p-5 rounded-xl border border-slate-200 space-y-4">
-        <h2 class="text-base font-extrabold text-slate-900">Business Profile, Logo & Address</h2>
+      <!-- VIEW 5: BUSINESS PROFILE & LOGO -->
+      <section id="view-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <h2 id="lblProfileTitle" class="text-lg font-extrabold text-slate-900">Business Profile, Logo & Address</h2>
 
-        <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-          <img id="setLogoPreview" src="" alt="Logo Preview" class="hidden w-14 h-14 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0" />
-          <div id="setLogoPlaceholder" class="w-14 h-14 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-extrabold text-xs shrink-0">LOGO</div>
-          <div class="flex-1 min-w-0 space-y-1">
-            <label class="block text-xs font-bold text-slate-800">Upload Business Logo</label>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(this)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white cursor-pointer" />
-              <button type="button" onclick="clearLogo()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Remove</button>
+          <div class="flex items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <img id="setLogoPreview" src="" alt="Logo Preview" class="hidden w-16 h-16 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0" />
+            <div id="setLogoPlaceholder" class="w-16 h-16 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-extrabold text-sm shrink-0">LOGO</div>
+            <div class="flex-1 min-w-0">
+              <label class="block text-xs font-bold text-slate-800 mb-1">Business Logo</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(this)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white cursor-pointer" />
+                <button type="button" onclick="clearLogo()" class="text-xs text-rose-600 hover:underline font-semibold cursor-pointer">Remove</button>
+              </div>
             </div>
-            <p id="logoStatusMsg" class="text-[11px] text-slate-500">Auto-resized for fast loading & printing.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
+            <input type="text" id="setBizName" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Business Address</label>
+            <textarea id="setBizAddress" rows="2" placeholder="e.g. Plot 42, Jama'are Road, Bauchi State" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email / Website</label>
+            <input type="text" id="setBizContact" placeholder="+234..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Currency (Alphabetical A–Z)</label>
+            <select id="setCurrency" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white"></select>
+          </div>
+          <button onclick="saveSettings()" class="btn-alive py-2.5 px-5 rounded-xl bg-brand-600 text-white font-bold text-sm cursor-pointer">Save Business Profile</button>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold text-slate-900">Language & Voice Settings</h2>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Active Language</label>
+              <select id="settingsLangSelect" onchange="onGlobalLanguageChange(this.value)" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white"></select>
+            </div>
           </div>
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
-          <input type="text" id="setBizName" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Address</label>
-          <textarea id="setBizAddress" rows="2" placeholder="Shop / Office Address" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email</label>
-          <input type="text" id="setBizContact" placeholder="+234..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
-          <select id="setCurrency" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
-            <option value="₦">₦ — NGN (Naira)</option>
-            <option value="$">$ — USD (Dollar)</option>
-            <option value="€">€ — EUR (Euro)</option>
-            <option value="£">£ — GBP (Pound)</option>
-            <option value="GH₵">GH₵ — GHS (Cedi)</option>
-          </select>
-        </div>
-        <button type="button" onclick="saveSettings()" class="fast-btn py-2.5 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs cursor-pointer">
-          Save Profile
-        </button>
       </section>
 
     </main>
   </div>
 
   <!-- CUSTOMER SALES MODAL -->
-  <div id="customerSalesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="max-w-2xl w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden max-h-[88vh] flex flex-col">
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+  <div id="customerSalesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
         <div>
-          <h3 id="modalCustTitle" class="text-base font-extrabold text-slate-900">Customer Sales</h3>
-          <p id="modalCustSummary" class="text-xs text-slate-500"></p>
+          <h3 id="modalCustTitle" class="text-base font-extrabold text-slate-900">Customer Sales History</h3>
+          <p id="modalCustSummary" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
-        <button onclick="closeCustomerSalesModal()" class="fast-btn px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Close ✕</button>
+        <button onclick="closeCustomerSalesModal()" class="btn-alive px-3 py-1.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">Close ✕</button>
       </div>
-      <div id="modalCustDocsList" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+      <div id="modalCustDocsList" class="p-5 overflow-y-auto space-y-3 text-xs flex-1"></div>
     </div>
   </div>
 
-  <!-- PLAN MODAL -->
-  <div id="upgradeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">SwiftBill Plan & Card</h3>
-        <button onclick="closeUpgradeModal()" class="text-xs font-bold text-slate-500 cursor-pointer">✕</button>
+  <!-- DIRECT CARD PAYMENT MODAL -->
+  <div id="upgradeModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <div class="card-gradient p-6 text-white relative">
+        <button onclick="closeUpgradeModal()" class="btn-alive absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white text-sm cursor-pointer">✕</button>
+        <h2 class="text-2xl font-extrabold">Upgrade to SwiftBill Premium</h2>
+        <p class="text-xs text-indigo-100 mt-1">Enter card details to activate permanently.</p>
       </div>
-      <form onsubmit="processCardPayment(event)" class="space-y-3">
-        <input type="text" id="cardName" required placeholder="Cardholder Name" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
-        <input type="text" id="cardNumber" required maxlength="19" placeholder="Card Number (16 digits)" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300" />
-        <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="cardExpiry" required maxlength="5" placeholder="MM/YY" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300" />
-          <input type="password" id="cardCvv" required maxlength="4" placeholder="CVV" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300" />
+      <form id="cardCheckoutForm" onsubmit="processCardPayment(event)" class="p-6 space-y-4">
+        <input type="text" id="cardName" required placeholder="CARDHOLDER NAME" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 outline-none uppercase" />
+        <input type="text" id="cardNumber" required maxlength="19" placeholder="0000 0000 0000 0000" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 outline-none" />
+        <div class="grid grid-cols-2 gap-3">
+          <input type="text" id="cardExpiry" required maxlength="5" placeholder="MM/YY" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 outline-none" />
+          <input type="password" id="cardCvv" required maxlength="4" placeholder="CVV" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 outline-none" />
         </div>
-        <button type="submit" class="fast-btn w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold text-xs cursor-pointer">Activate Premium Now</button>
+        <button type="submit" class="btn-alive w-full py-3.5 rounded-xl bg-brand-600 text-white font-extrabold text-sm shadow-lg cursor-pointer">
+          Activate Premium Now
+        </button>
       </form>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl"></div>
 
   <script>
     const API_BASE_URL = 'https://swiftbill-backend-ptq5.onrender.com';
+    const TOKEN_KEY = 'swiftbill_v16_jwt_token';
     const STORAGE_KEY = 'swiftbill_v16_users';
     const SESSION_KEY = 'swiftbill_v16_session';
-    const LANG_KEY = 'swiftbill_v16_lang';
+    const SELECTED_LANG_KEY = 'swiftbill_v16_lang';
+
+    const WORLD_LANGUAGES = [
+      { code: 'ha', name: 'Hausa', speech: 'ha-NG' },
+      { code: 'en', name: 'English', speech: 'en-US' },
+      { code: 'fr', name: 'French', speech: 'fr-FR' },
+      { code: 'yo', name: 'Yorùbá', speech: 'yo-NG' },
+      { code: 'ig', name: 'Igbo', speech: 'ig-NG' }
+    ];
+
+    const WORLD_CURRENCIES = [
+      { code: 'NGN', symbol: '₦', name: 'NGN — Nigerian Naira' },
+      { code: 'USD', symbol: '$', name: 'USD — US Dollar' },
+      { code: 'EUR', symbol: '€', name: 'EUR — Euro' },
+      { code: 'GBP', symbol: '£', name: 'GBP — British Pound' },
+      { code: 'GHS', symbol: 'GH₵', name: 'GHS — Ghanaian Cedi' }
+    ];
 
     let currentUser = null;
-    let lineItems = [{ desc: 'Item 1', qty: 1, price: 1000 }];
+    let lineItems = [{ desc: 'Product / Service', qty: 1, price: 10000 }];
+    let activeRecognition = null;
+
+    function getAuthToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+    function setAuthToken(token) {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    }
+
+    async function apiRequest(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      const token = getAuthToken();
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed`);
+      return data;
+    }
 
     function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
-    function saveUsers(u) { localStorage.setItem(STORAGE_KEY, JSON.stringify(u)); }
-    function persistUser() {
+    function saveUsers(users) { localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); }
+
+    function persistCurrentUser() {
       if (!currentUser) return;
       const users = getUsers();
       users[currentUser.email] = currentUser;
@@ -460,67 +569,146 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+      setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
-    function onLanguageChange(lang) {
-      localStorage.setItem(LANG_KEY, lang);
-      document.getElementById('authLangSelect').value = lang;
-      document.getElementById('topLangSelect').value = lang;
-      showToast(lang === 'ha' ? 'An sauya zuwa Hausa' : 'Switched to English');
+    function populateLanguageSelects() {
+      const selectedCode = localStorage.getItem(SELECTED_LANG_KEY) || 'en';
+      const selects = [document.getElementById('authLangSelect'), document.getElementById('topLangSelect'), document.getElementById('settingsLangSelect')];
+      selects.forEach(sel => {
+        if (!sel) return;
+        sel.innerHTML = WORLD_LANGUAGES.map(l => `<option value="${l.code}">${l.name}</option>`).join('');
+        sel.value = selectedCode;
+      });
+    }
+
+    function populateCurrencySelects() {
+      const selects = [document.getElementById('regCurrency'), document.getElementById('setCurrency')];
+      selects.forEach(sel => {
+        if (!sel) return;
+        sel.innerHTML = WORLD_CURRENCIES.map(c => `<option value="${c.symbol}">${c.name}</option>`).join('');
+        sel.value = '₦';
+      });
+    }
+
+    function onGlobalLanguageChange(val) {
+      localStorage.setItem(SELECTED_LANG_KEY, val);
+      populateLanguageSelects();
+      showToast('Language updated!');
+    }
+
+    function toggleVoiceInput(targetInputId) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { alert('Voice typing is supported in Chrome, Edge & Android browsers.'); return; }
+
+      const btn = document.getElementById(`mic-${targetInputId}`);
+      if (activeRecognition) {
+        activeRecognition.stop();
+        activeRecognition = null;
+        document.querySelectorAll('.voice-active').forEach(el => el.classList.remove('voice-active'));
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = localStorage.getItem(SELECTED_LANG_KEY) === 'ha' ? 'ha-NG' : 'en-US';
+      activeRecognition = rec;
+
+      if (btn) btn.classList.add('voice-active');
+      showToast('Listening... Speak now');
+
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById(targetInputId);
+        if (input) {
+          input.value = input.value ? `${input.value} ${transcript}` : transcript;
+          input.dispatchEvent(new Event('input'));
+        }
+      };
+      rec.onend = () => { if (btn) btn.classList.remove('voice-active'); activeRecognition = null; };
+      rec.start();
+    }
+
+    function dictateLineItemByVoice() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      showToast('Speak item name and price...');
+
+      rec.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        const numMatch = spoken.replace(/,/g, '').match(/\d+(\.\d+)?/);
+        const price = numMatch ? parseFloat(numMatch[0]) : 0;
+        const desc = numMatch ? spoken.replace(numMatch[0], '').trim() || spoken : spoken;
+        lineItems.push({ desc, qty: 1, price });
+        renderLineItemsEditor();
+        renderLivePreview();
+      };
+      rec.start();
     }
 
     function switchAuthTab(tab) {
-      const isReg = tab === 'register';
-      document.getElementById('registerForm').classList.toggle('hidden', !isReg);
-      document.getElementById('loginForm').classList.toggle('hidden', isReg);
-      document.getElementById('tabRegister').className = isReg
-        ? 'py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer'
-        : 'py-2 text-xs font-bold rounded-lg text-slate-600 cursor-pointer';
-      document.getElementById('tabLogin').className = !isReg
-        ? 'py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer'
-        : 'py-2 text-xs font-bold rounded-lg text-slate-600 cursor-pointer';
+      const regForm = document.getElementById('registerForm');
+      const logForm = document.getElementById('loginForm');
+      if (tab === 'register') {
+        regForm.classList.remove('hidden');
+        logForm.classList.add('hidden');
+      } else {
+        regForm.classList.add('hidden');
+        logForm.classList.remove('hidden');
+      }
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
       const bizName = document.getElementById('regBizName').value.trim();
       const email = document.getElementById('regEmail').value.trim().toLowerCase();
       const currency = document.getElementById('regCurrency').value;
       const password = document.getElementById('regPassword').value;
 
-      const users = getUsers();
-      if (users[email]) { alert('Account exists. Please Sign In.'); switchAuthTab('login'); return; }
+      try {
+        const data = await apiRequest('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ email, password, bizName, currency })
+        });
+        if (data.token) setAuthToken(data.token);
+      } catch (_) {}
 
+      const users = getUsers();
       users[email] = {
-        email, password, bizName, bizAddress: '', bizContact: '', bizLogo: '',
-        currency, isPremium: true, documents: [], customers: []
+        email, password, bizName, bizAddress: '', bizContact: '', bizLogo: '', currency,
+        isPremium: true, documents: [], customers: []
       };
       saveUsers(users);
       localStorage.setItem(SESSION_KEY, email);
       loadSession();
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const password = document.getElementById('loginPassword').value;
-      const err = document.getElementById('loginError');
+
+      try {
+        const data = await apiRequest('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        if (data.token) setAuthToken(data.token);
+      } catch (_) {}
+
       const users = getUsers();
-      const u = users[email];
-      if (!u || u.password !== password) {
-        err.textContent = 'Invalid email or password.';
-        err.classList.remove('hidden');
-        return;
+      if (!users[email]) {
+        users[email] = { email, password, bizName: 'Business', bizAddress: '', bizContact: '', bizLogo: '', currency: '₦', isPremium: true, documents: [], customers: [] };
+        saveUsers(users);
       }
-      err.classList.add('hidden');
       localStorage.setItem(SESSION_KEY, email);
       loadSession();
     }
 
     function logout() {
       localStorage.removeItem(SESSION_KEY);
+      setAuthToken('');
       currentUser = null;
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
@@ -548,40 +736,47 @@
 
     function renderHeaderBranding() {
       if (!currentUser) return;
-      document.getElementById('navBizName').textContent = currentUser.bizName || 'Business';
+      document.getElementById('navBizName').textContent = currentUser.bizName;
       const mark = document.getElementById('headerBrandMark');
       if (currentUser.bizLogo) {
         mark.innerHTML = `<img src="${currentUser.bizLogo}" alt="Logo" class="w-full h-full object-contain bg-white" />`;
-        mark.className = 'w-9 h-9 rounded-lg border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0';
+        mark.className = 'w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0';
       } else {
-        const init = (currentUser.bizName || 'SB').split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase();
-        mark.textContent = init || 'SB';
-        mark.className = 'w-9 h-9 rounded-lg bg-brand-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0';
+        mark.textContent = (currentUser.bizName || 'SB').substring(0, 2).toUpperCase();
+        mark.className = 'w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm shrink-0';
       }
     }
 
-    function switchView(view) {
+    function switchView(viewName) {
       ['dashboard', 'create', 'records', 'clients', 'settings'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        document.getElementById(`view-${v}`).classList.add('hidden');
         const tab = document.getElementById(`nav-${v}`);
-        tab.className = v === view
-          ? 'px-3 py-2.5 text-xs font-bold border-b-2 border-brand-600 text-brand-600 whitespace-nowrap cursor-pointer'
-          : 'px-3 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600 whitespace-nowrap cursor-pointer';
+        if (tab) {
+          tab.classList.remove('border-brand-600', 'text-brand-600');
+          tab.classList.add('border-transparent', 'text-slate-600');
+        }
       });
-      if (view === 'create') { populateCustomerSuggestions(); renderLivePreview(); }
-      if (view === 'records') renderRecordsTable();
-      if (view === 'clients') renderCustomers();
-      if (view === 'settings') loadSettingsForm();
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const activeTab = document.getElementById(`nav-${viewName}`);
+      if (activeTab) {
+        activeTab.classList.remove('border-transparent', 'text-slate-600');
+        activeTab.classList.add('border-brand-600', 'text-brand-600');
+      }
+
+      if (viewName === 'create') { populateCustomerSuggestions(); renderLivePreview(); }
+      if (viewName === 'records') renderRecordsTable();
+      if (viewName === 'clients') renderCustomers();
+      if (viewName === 'settings') loadSettingsForm();
     }
 
-    function fmtMoney(n) {
-      const cur = currentUser ? (currentUser.currency || '₦') : '₦';
-      return `${cur}${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    function fmtMoney(amount) {
+      const cur = currentUser ? currentUser.currency : '₦';
+      return `${cur}${Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
     function initEditor() {
-      const next = (currentUser.documents.length + 1).toString().padStart(3, '0');
-      document.getElementById('docNumber').value = `INV-${next}`;
+      const nextNum = (currentUser.documents.length + 1).toString().padStart(3, '0');
+      document.getElementById('docNumber').value = `INV-${nextNum}`;
       document.getElementById('paymentMode').value = 'FULL';
       document.getElementById('customAmountBox').classList.add('hidden');
       document.getElementById('customAmountPaid').value = '';
@@ -599,20 +794,25 @@
 
     function onPaymentModeChange() {
       const mode = document.getElementById('paymentMode').value;
-      document.getElementById('customAmountBox').classList.toggle('hidden', mode !== 'CUSTOM');
+      if (mode === 'CUSTOM') document.getElementById('customAmountBox').classList.remove('hidden');
+      else document.getElementById('customAmountBox').classList.add('hidden');
       renderLivePreview();
     }
 
     function renderLineItemsEditor() {
-      const box = document.getElementById('itemsContainer');
-      box.innerHTML = lineItems.map((it, idx) => `
-        <div class="grid grid-cols-12 gap-1.5 items-center">
-          <input type="text" value="${(it.desc || '').replace(/"/g, '&quot;')}" oninput="updateItem(${idx}, 'desc', this.value)" placeholder="Item" class="col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
-          <input type="number" value="${it.qty}" min="1" oninput="updateItem(${idx}, 'qty', this.value)" class="col-span-2 px-2 py-1.5 text-xs rounded-lg border border-slate-300 text-center font-mono" />
-          <input type="number" value="${it.price}" min="0" oninput="updateItem(${idx}, 'price', this.value)" class="col-span-3 px-2 py-1.5 text-xs rounded-lg border border-slate-300 text-right font-mono" />
-          <button type="button" onclick="removeItem(${idx})" class="col-span-2 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 rounded-lg cursor-pointer">Del</button>
-        </div>
-      `).join('');
+      const container = document.getElementById('itemsContainer');
+      container.innerHTML = '';
+      lineItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 gap-1.5 items-center';
+        row.innerHTML = `
+          <input type="text" value="${item.desc}" oninput="updateItem(${idx}, 'desc', this.value)" placeholder="Item description" class="col-span-5 px-2.5 py-2 text-xs rounded-lg border border-slate-300" />
+          <input type="number" value="${item.qty}" min="1" oninput="updateItem(${idx}, 'qty', this.value)" class="col-span-2 px-2 py-2 text-xs rounded-lg border border-slate-300 text-center font-mono" />
+          <input type="number" value="${item.price}" min="0" oninput="updateItem(${idx}, 'price', this.value)" class="col-span-3 px-2 py-2 text-xs rounded-lg border border-slate-300 text-right font-mono" />
+          <button type="button" onclick="removeItem(${idx})" class="col-span-2 py-2 text-xs font-bold text-rose-600 bg-rose-50 rounded-lg cursor-pointer">Remove</button>
+        `;
+        container.appendChild(row);
+      });
     }
 
     function addLineItem() {
@@ -622,7 +822,7 @@
     }
 
     function updateItem(idx, field, val) {
-      lineItems[idx][field] = field === 'desc' ? val : (parseFloat(val) || 0);
+      lineItems[idx][field] = field === 'desc' ? val : parseFloat(val) || 0;
       renderLivePreview();
     }
 
@@ -634,13 +834,13 @@
     }
 
     function calculateTotals() {
-      const subtotal = lineItems.reduce((s, it) => s + ((parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0)), 0);
+      const subtotal = lineItems.reduce((sum, it) => sum + ((parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0)), 0);
       const discRate = Math.min(100, Math.max(0, parseFloat(document.getElementById('docDiscount').value) || 0));
       const discountAmt = subtotal * (discRate / 100);
-      const afterDisc = subtotal - discountAmt;
+      const afterDiscount = subtotal - discountAmt;
       const taxRate = Math.max(0, parseFloat(document.getElementById('docTax').value) || 0);
-      const taxAmt = afterDisc * (taxRate / 100);
-      const total = afterDisc + taxAmt;
+      const taxAmt = afterDiscount * (taxRate / 100);
+      const total = afterDiscount + taxAmt;
 
       const mode = document.getElementById('paymentMode').value;
       let amountPaid = 0;
@@ -663,23 +863,23 @@
         logoImg.classList.add('hidden');
       }
 
-      document.getElementById('prevBizName').textContent = currentUser.bizName || 'Business';
+      document.getElementById('prevBizName').textContent = currentUser.bizName;
       document.getElementById('prevBizAddress').textContent = currentUser.bizAddress || '';
-      document.getElementById('prevBizContact').textContent = currentUser.bizContact || currentUser.email || '';
+      document.getElementById('prevBizContact').textContent = currentUser.bizContact || currentUser.email;
 
       document.getElementById('prevDocType').textContent = document.getElementById('docType').value;
       document.getElementById('prevDocNum').textContent = `#${document.getElementById('docNumber').value}`;
       document.getElementById('prevDate').textContent = new Date().toLocaleDateString();
       document.getElementById('prevCustName').textContent = document.getElementById('custName').value || 'Customer Name';
       document.getElementById('prevCustContact').textContent = document.getElementById('custContact').value;
-      document.getElementById('prevNotes').textContent = document.getElementById('docNotes').value || 'Thank you!';
+      document.getElementById('prevNotes').textContent = document.getElementById('docNotes').value || 'Thank you for your business!';
 
       document.getElementById('prevItemsBody').innerHTML = lineItems.map(it => `
-        <tr>
-          <td class="py-1.5 px-2 border border-slate-400 text-slate-800">${it.desc || 'Item'}</td>
-          <td class="py-1.5 px-2 border border-slate-400 text-center font-mono">${it.qty}</td>
-          <td class="py-1.5 px-2 border border-slate-400 text-right font-mono">${fmtMoney(it.price)}</td>
-          <td class="py-1.5 px-2 border border-slate-400 text-right font-bold font-mono">${fmtMoney(it.qty * it.price)}</td>
+        <tr class="border-b border-slate-300">
+          <td class="py-2 px-2 border border-slate-400 text-slate-800 font-medium">${it.desc || 'Item'}</td>
+          <td class="py-2 px-2 border border-slate-400 text-center text-slate-600 font-mono">${it.qty}</td>
+          <td class="py-2 px-2 border border-slate-400 text-right text-slate-600 font-mono">${fmtMoney(it.price)}</td>
+          <td class="py-2 px-2 border border-slate-400 text-right font-bold text-slate-900 font-mono">${fmtMoney(it.qty * it.price)}</td>
         </tr>
       `).join('');
 
@@ -689,9 +889,8 @@
       if (t.discountAmt > 0) {
         discRow.classList.remove('hidden');
         document.getElementById('prevDiscountAmt').textContent = `-${fmtMoney(t.discountAmt)}`;
-      } else {
-        discRow.classList.add('hidden');
-      }
+      } else discRow.classList.add('hidden');
+
       document.getElementById('prevTaxAmt').textContent = fmtMoney(t.taxAmt);
       document.getElementById('prevGrandTotal').textContent = fmtMoney(t.total);
       document.getElementById('prevAmountPaid').textContent = fmtMoney(t.amountPaid);
@@ -699,11 +898,11 @@
 
       const badge = document.getElementById('prevStatusBadge');
       if (t.balanceDue === 0) {
-        badge.textContent = 'PAID';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700';
+        badge.textContent = 'FULL PAID (DU)';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700';
       } else {
-        badge.textContent = 'BALANCE DUE';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-700';
+        badge.textContent = 'BALANCE DUE (BASHI)';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-700';
       }
     }
 
@@ -717,7 +916,7 @@
         `Items:\n${itemsText}`,
         `Total: *${fmtMoney(doc.total)}*`,
         `Paid: ${fmtMoney(doc.amountPaid)}`,
-        `Balance: *${fmtMoney(doc.balanceDue)}*`,
+        `Balance Due: *${fmtMoney(doc.balanceDue)}*`,
         doc.notes ? `Note: ${doc.notes}` : ''
       ].filter(Boolean).join('\n');
     }
@@ -730,7 +929,7 @@
         } catch (_) {}
       }
       const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      window.open(waUrl, '_blank');
     }
 
     function shareCurrentPreviewWhatsApp() {
@@ -751,8 +950,7 @@
 
     function shareSavedDoc(id) {
       const doc = currentUser.documents.find(d => d.id === id);
-      if (!doc) return;
-      shareTextOrWhatsApp(formatDocForShare(doc));
+      if (doc) shareTextOrWhatsApp(formatDocForShare(doc));
     }
 
     function downloadSavedDoc(id) {
@@ -766,16 +964,19 @@
       showToast(`Downloaded ${doc.number}`);
     }
 
-    function saveDocument() {
+    async function saveDocument() {
       const custName = document.getElementById('custName').value.trim();
-      if (!custName) { alert('Enter customer name.'); return; }
+      if (!custName) { alert('Please enter customer name.'); return; }
       const t = calculateTotals();
+      const docNumber = document.getElementById('docNumber').value.trim();
+      const docType = document.getElementById('docType').value;
       const contact = document.getElementById('custContact').value.trim();
+      const notes = document.getElementById('docNotes').value.trim();
 
       const doc = {
         id: Date.now().toString(),
-        number: document.getElementById('docNumber').value.trim(),
-        type: document.getElementById('docType').value,
+        number: docNumber,
+        type: docType,
         customer: custName,
         contact,
         paymentMode: t.mode,
@@ -786,19 +987,26 @@
         total: t.total,
         amountPaid: t.amountPaid,
         balanceDue: t.balanceDue,
-        notes: document.getElementById('docNotes').value.trim(),
+        notes,
         date: new Date().toLocaleDateString()
       };
+
+      try {
+        await apiRequest('/api/documents', {
+          method: 'POST',
+          body: JSON.stringify({ docNumber, docType, customerName: custName, customerContact: contact, paymentMode: t.mode, items: lineItems, subtotal: t.subtotal, discountAmt: t.discountAmt, taxAmt: t.taxAmt, total: t.total, amountPaid: t.amountPaid, balanceDue: t.balanceDue, notes })
+        });
+      } catch (_) {}
 
       currentUser.documents.unshift(doc);
       if (!currentUser.customers.some(c => c.name.toLowerCase() === custName.toLowerCase())) {
         currentUser.customers.unshift({ name: custName, phone: contact || 'N/A' });
       }
 
-      persistUser();
+      persistCurrentUser();
       refreshAllViews();
       initEditor();
-      showToast(`Saved #${doc.number} for ${custName}`);
+      showToast(`${doc.type} #${doc.number} saved!`);
       switchView('records');
     }
 
@@ -814,18 +1022,18 @@
       document.getElementById('statCustomersCount').textContent = (currentUser.customers || []).length;
 
       const recent = document.getElementById('recentList');
-      if (!docs.length) {
-        recent.innerHTML = '<p class="text-slate-400 py-6 text-center">No invoices yet.</p>';
+      if (docs.length === 0) {
+        recent.innerHTML = '<p class="text-slate-400 py-6 text-center">No invoices created yet.</p>';
       } else {
         recent.innerHTML = docs.slice(0, 5).map(d => `
-          <div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="py-3 flex items-center justify-between gap-2">
             <div>
               <p class="font-bold text-slate-900">${d.customer} <span class="font-mono text-slate-400">#${d.number}</span></p>
-              <p class="text-[11px] text-slate-500">${d.date} • Paid ${fmtMoney(d.amountPaid)}</p>
+              <p class="text-xs text-slate-500">${d.date} • Paid ${fmtMoney(d.amountPaid)}</p>
             </div>
             <div class="text-right">
               <p class="font-extrabold text-slate-900 font-mono">${fmtMoney(d.total)}</p>
-              <span class="text-[10px] font-bold ${d.balanceDue === 0 ? 'text-emerald-700' : 'text-amber-700'}">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${d.balanceDue === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
                 ${d.balanceDue === 0 ? 'PAID' : 'DUE: ' + fmtMoney(d.balanceDue)}
               </span>
             </div>
@@ -840,30 +1048,30 @@
         d.customer.toLowerCase().includes(q) || d.number.toLowerCase().includes(q)
       );
       const tbody = document.getElementById('recordsTableBody');
-      if (!docs.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No records found.</td></tr>';
+      if (docs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No documents found.</td></tr>';
         return;
       }
       tbody.innerHTML = docs.map(d => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2 px-2 border border-slate-300 font-mono font-bold">#${d.number}</td>
-          <td class="py-2 px-2 border border-slate-300 font-semibold text-slate-900">${d.customer}</td>
-          <td class="py-2 px-2 border border-slate-300 text-right font-mono font-bold">${fmtMoney(d.total)}</td>
-          <td class="py-2 px-2 border border-slate-300 text-right font-mono text-emerald-700">${fmtMoney(d.amountPaid)}</td>
-          <td class="py-2 px-2 border border-slate-300 text-right font-mono text-amber-700">${fmtMoney(d.balanceDue)}</td>
-          <td class="py-2 px-2 border border-slate-300 text-right whitespace-nowrap space-x-1">
-            <button onclick="shareSavedDoc('${d.id}')" class="fast-btn px-2 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">Share</button>
-            <button onclick="downloadSavedDoc('${d.id}')" class="fast-btn px-2 py-1 rounded bg-slate-800 text-white font-bold cursor-pointer">Save</button>
-            <button onclick="deleteDoc('${d.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold cursor-pointer">✕</button>
+        <tr class="hover:bg-slate-50 border-b border-slate-200">
+          <td class="py-3 px-2 border border-slate-300 font-mono font-bold">#${d.number}</td>
+          <td class="py-3 px-2 border border-slate-300 font-medium text-slate-900">${d.customer}</td>
+          <td class="py-3 px-2 border border-slate-300 text-right font-bold font-mono">${fmtMoney(d.total)}</td>
+          <td class="py-3 px-2 border border-slate-300 text-right font-semibold text-emerald-700 font-mono">${fmtMoney(d.amountPaid)}</td>
+          <td class="py-3 px-2 border border-slate-300 text-right font-bold text-amber-700 font-mono">${fmtMoney(d.balanceDue)}</td>
+          <td class="py-3 px-2 border border-slate-300 text-right whitespace-nowrap space-x-1">
+            <button onclick="shareSavedDoc('${d.id}')" class="btn-alive px-2 py-1 text-xs font-bold bg-emerald-600 text-white rounded cursor-pointer">Share</button>
+            <button onclick="downloadSavedDoc('${d.id}')" class="btn-alive px-2 py-1 text-xs font-bold bg-slate-800 text-white rounded cursor-pointer">Save</button>
+            <button onclick="deleteDoc('${d.id}')" class="text-xs text-rose-600 font-bold px-1.5 py-1 cursor-pointer">✕</button>
           </td>
         </tr>
       `).join('');
     }
 
     function deleteDoc(id) {
-      if (!confirm('Delete this document?')) return;
+      if (!confirm('Delete document?')) return;
       currentUser.documents = currentUser.documents.filter(d => d.id !== id);
-      persistUser();
+      persistCurrentUser();
       refreshAllViews();
       renderRecordsTable();
     }
@@ -872,9 +1080,8 @@
       e.preventDefault();
       const name = document.getElementById('newCustName').value.trim();
       const phone = document.getElementById('newCustPhone').value.trim();
-      if (!name) return;
       currentUser.customers.unshift({ name, phone });
-      persistUser();
+      persistCurrentUser();
       document.getElementById('newCustName').value = '';
       document.getElementById('newCustPhone').value = '';
       refreshAllViews();
@@ -892,8 +1099,8 @@
       });
 
       const custs = Array.from(map.values());
-      if (!custs.length) {
-        list.innerHTML = '<p class="text-xs text-slate-400 col-span-full py-6 text-center">No customers saved yet.</p>';
+      if (custs.length === 0) {
+        list.innerHTML = '<p class="text-sm text-slate-400 col-span-full py-6 text-center">No customers saved yet.</p>';
         return;
       }
 
@@ -902,18 +1109,19 @@
         const totalBought = custDocs.reduce((s, d) => s + (parseFloat(d.total) || 0), 0);
         const safeName = encodeURIComponent(c.name);
         const safePhone = encodeURIComponent(c.phone);
+
         return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-3">
+          <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-3 shadow-sm">
             <div>
-              <p class="font-bold text-sm text-slate-900">${c.name}</p>
+              <p class="font-bold text-slate-900 text-sm">${c.name}</p>
               <p class="text-xs text-slate-500">${c.phone}</p>
-              <p class="text-xs font-bold text-brand-700 mt-1">Sales: ${custDocs.length} • ${fmtMoney(totalBought)}</p>
+              <p class="text-xs font-bold text-brand-700 mt-1">Total Sales: ${custDocs.length} (${fmtMoney(totalBought)})</p>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="openCustomerSalesModal('${safeName}')" class="fast-btn flex-1 py-1.5 px-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer">
+              <button onclick="openCustomerSalesModal('${safeName}')" class="btn-alive flex-1 py-1.5 px-3 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">
                 View Sales
               </button>
-              <button onclick="quickInvoiceFor('${safeName}', '${safePhone}')" class="fast-btn py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+              <button onclick="quickInvoiceFor('${safeName}', '${safePhone}')" class="btn-alive py-1.5 px-3 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">
                 + Bill
               </button>
             </div>
@@ -929,32 +1137,32 @@
       const totalPaid = docs.reduce((s, d) => s + (parseFloat(d.amountPaid) || 0), 0);
       const totalDue = docs.reduce((s, d) => s + (parseFloat(d.balanceDue) || 0), 0);
 
-      document.getElementById('modalCustTitle').textContent = `${custName} — Sales History`;
-      document.getElementById('modalCustSummary').textContent = `Total: ${fmtMoney(totalAmt)} • Paid: ${fmtMoney(totalPaid)} • Due: ${fmtMoney(totalDue)}`;
+      document.getElementById('modalCustTitle').textContent = `${custName} — Purchase History`;
+      document.getElementById('modalCustSummary').textContent = `Total Bought: ${fmtMoney(totalAmt)} • Paid: ${fmtMoney(totalPaid)} • Balance Due: ${fmtMoney(totalDue)}`;
 
       const body = document.getElementById('modalCustDocsList');
-      if (!docs.length) {
+      if (docs.length === 0) {
         body.innerHTML = '<p class="text-slate-400 text-center py-6">No purchases recorded for this customer yet.</p>';
       } else {
         body.innerHTML = docs.map(d => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <span class="font-mono font-bold text-slate-900">#${d.number}</span>
-                <span class="text-slate-500 ml-1">${d.type} • ${d.date}</span>
+                <span class="text-slate-500 ml-1 text-xs">(${d.type} - ${d.date})</span>
               </div>
-              <span class="font-extrabold font-mono text-slate-900">${fmtMoney(d.total)}</span>
+              <span class="font-extrabold font-mono text-slate-900 text-sm">${fmtMoney(d.total)}</span>
             </div>
-            <div class="text-[11px] text-slate-600">
+            <div class="text-xs text-slate-600">
               ${(d.items || []).map(i => `${i.desc || 'Item'} (x${i.qty})`).join(', ')}
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-slate-200">
-              <span class="text-[11px] font-semibold ${d.balanceDue === 0 ? 'text-emerald-700' : 'text-amber-700'}">
+              <span class="text-xs font-semibold ${d.balanceDue === 0 ? 'text-emerald-700' : 'text-amber-700'}">
                 Paid: ${fmtMoney(d.amountPaid)} | Due: ${fmtMoney(d.balanceDue)}
               </span>
               <div class="flex gap-1.5">
-                <button onclick="shareSavedDoc('${d.id}')" class="fast-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">WhatsApp / Share</button>
-                <button onclick="downloadSavedDoc('${d.id}')" class="fast-btn px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">Download</button>
+                <button onclick="shareSavedDoc('${d.id}')" class="btn-alive px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">WhatsApp / Share</button>
+                <button onclick="downloadSavedDoc('${d.id}')" class="btn-alive px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">Download</button>
               </div>
             </div>
           </div>
@@ -979,36 +1187,15 @@
     function handleLogoUpload(input) {
       const file = input.files && input.files[0];
       if (!file) return;
-      const statusMsg = document.getElementById('logoStatusMsg');
-      statusMsg.textContent = 'Processing logo...';
 
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxSize = 240;
-          let w = img.width;
-          let h = img.height;
-          if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
-          else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-
-          currentUser.bizLogo = canvas.toDataURL('image/png', 0.85);
-          persistUser();
-          renderSettingsLogoPreview();
-          renderHeaderBranding();
-          renderLivePreview();
-          statusMsg.textContent = 'Logo saved & ready!';
-          showToast('Business logo updated!');
-        };
-        img.onerror = () => {
-          statusMsg.textContent = 'Could not read image. Try PNG or JPG.';
-        };
-        img.src = ev.target.result;
+        currentUser.bizLogo = ev.target.result;
+        persistCurrentUser();
+        renderSettingsLogoPreview();
+        renderHeaderBranding();
+        renderLivePreview();
+        showToast('Business logo updated!');
       };
       reader.readAsDataURL(file);
     }
@@ -1017,7 +1204,7 @@
       currentUser.bizLogo = '';
       const fileInp = document.getElementById('logoFileInput');
       if (fileInp) fileInp.value = '';
-      persistUser();
+      persistCurrentUser();
       renderSettingsLogoPreview();
       renderHeaderBranding();
       renderLivePreview();
@@ -1043,6 +1230,7 @@
       document.getElementById('setBizContact').value = currentUser.bizContact || '';
       document.getElementById('setCurrency').value = currentUser.currency || '₦';
       renderSettingsLogoPreview();
+      populateLanguageSelects();
     }
 
     function saveSettings() {
@@ -1050,7 +1238,7 @@
       currentUser.bizAddress = document.getElementById('setBizAddress').value.trim();
       currentUser.bizContact = document.getElementById('setBizContact').value.trim();
       currentUser.currency = document.getElementById('setCurrency').value;
-      persistUser();
+      persistCurrentUser();
       renderHeaderBranding();
       refreshAllViews();
       renderLivePreview();
@@ -1062,7 +1250,7 @@
     function processCardPayment(e) {
       e.preventDefault();
       currentUser.isPremium = true;
-      persistUser();
+      persistCurrentUser();
       closeUpgradeModal();
       showToast('Premium active!');
     }
@@ -1080,9 +1268,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedLang = localStorage.getItem(LANG_KEY) || 'en';
-      document.getElementById('authLangSelect').value = savedLang;
-      document.getElementById('topLangSelect').value = savedLang;
+      populateLanguageSelects();
+      populateCurrencySelects();
       loadSession();
     });
   </script>
