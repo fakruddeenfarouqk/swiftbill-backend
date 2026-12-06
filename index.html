@@ -31,139 +31,214 @@
     }
   </script>
   <style>
+    #printArea {
+      width: 100%; max-width: 210mm; min-height: 260mm; margin: 0 auto;
+      padding: 12mm; background: #fff; color: #111827; border: 1px solid #d1d5db;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, .08); box-sizing: border-box;
+    }
+    #printArea table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    #printArea th, #printArea td {
+      border: 1px solid #64748b !important; padding: 9px 8px; vertical-align: middle;
+      overflow-wrap: anywhere;
+    }
+    #printArea thead { display: table-header-group; }
+    #printArea tr { break-inside: avoid; page-break-inside: avoid; }
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
+      html, body { width: 100%; min-width: 0; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
       #printArea {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #fff !important;
-        padding: 24px;
-        box-shadow: none !important;
+        position: absolute !important; left: 0 !important; top: 0 !important;
+        width: 190mm !important; max-width: none !important; min-height: 277mm !important;
+        margin: 0 !important; padding: 7mm !important; border: 0 !important;
+        border-radius: 0 !important; box-shadow: none !important; overflow: visible !important;
+        background: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact;
       }
-      .no-print { display: none !important; }
+      #printArea .no-paper { display: none !important; }
+      .no-print, header, #trialBanner, #toast { display: none !important; }
+    }
+    @media (max-width: 640px) {
+      #printArea { min-height: 0; padding: 16px; }
+      #printArea th, #printArea td { padding: 6px 4px; font-size: 10px; }
     }
 
-    .card-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #4338ca 100%); }
-    .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .card-gradient {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #4338ca 100%);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
 
     .btn-alive {
       position: relative;
       overflow: hidden;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, filter 0.2s ease;
     }
     .btn-alive:hover {
       transform: translateY(-2px) scale(1.015);
       box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.35);
+      filter: brightness(1.04);
     }
-    .btn-alive:active { transform: translateY(1px) scale(0.98); }
+    .btn-alive:active {
+      transform: translateY(1px) scale(0.98);
+    }
+    .btn-alive::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.55s ease;
+    }
+    .btn-alive:hover::after {
+      left: 160%;
+    }
 
-    .voice-active {
-      animation: pulseRing 1.5s infinite;
-      background-color: #dc2626 !important;
-      color: #ffffff !important;
-    }
     @keyframes pulseRing {
       0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
       70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
       100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
+    .voice-active {
+      animation: pulseRing 1.5s infinite;
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
-  <!-- TOP SPONSORED AD BANNER -->
+  <!-- TOP SPONSORED AD BANNER (Free Tier Only) -->
   <div id="adBanner" class="bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-800 no-print">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded">Sponsored</span>
-        <span class="text-slate-300">Grow your business faster with instant POS terminals & zero-fee accounts.</span>
+        <span id="lblSponsored" class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded">Sponsored</span>
+        <span id="adText" class="text-slate-300">Scale international trade faster with multi-currency corporate accounts & instant settlement.</span>
       </div>
-      <a href="#upgrade" onclick="openUpgradeModal(); return false;" class="text-amber-400 font-semibold underline">Remove Ads with Premium →</a>
+      <div class="flex items-center gap-3">
+        <a id="adLink" href="#upgrade" onclick="openUpgradeModal(); return false;" class="text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2">Remove Ads with Premium →</a>
+      </div>
     </div>
   </div>
 
   <!-- AUTHENTICATION / ONBOARDING VIEW -->
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/50 to-slate-200">
-    <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden p-7 sm:p-8">
-      <div class="flex items-center justify-between gap-3 mb-6">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md">SB</div>
-          <div>
-            <h1 class="text-xl font-extrabold text-slate-900">SwiftBill <span class="text-xs bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">v16</span></h1>
-            <p class="text-xs text-slate-500">Global Invoices, Receipts & Ledger</p>
+    <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+      <div class="p-7 sm:p-8">
+        <div class="flex items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md shadow-brand-600/30">
+              SB
+            </div>
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">SwiftBill <span class="text-xs font-semibold px-2 py-0.5 bg-brand-50 text-brand-700 rounded-full ml-1">v16</span></h1>
+              <p id="authSubtitle" class="text-xs text-slate-500">Global Invoices, Receipts & Ledger</p>
+            </div>
+          </div>
+          <div class="w-40">
+            <select id="authLangSelect" onchange="onGlobalLanguageChange(this.value)" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500"></select>
           </div>
         </div>
-        <select id="authLangSelect" onchange="onGlobalLanguageChange(this.value)" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-800"></select>
-      </div>
 
-      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-6">
-        <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="btn-alive py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">Create Account</button>
-        <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="btn-alive py-2 text-sm font-semibold rounded-lg text-slate-600 cursor-pointer">Sign In</button>
-      </div>
+        <div id="authCustomLangBox" class="hidden mb-4 p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+          <p class="text-xs font-bold text-indigo-900">Create Custom Language / Dialect</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="authCustomLangName" placeholder="Language name (e.g. Bavarian)" class="px-3 py-1.5 text-xs rounded-lg border border-indigo-200 bg-white" />
+            <input type="text" id="authCustomLangCode" placeholder="Voice/Locale (e.g. de-DE or en-GB)" class="px-3 py-1.5 text-xs rounded-lg border border-indigo-200 bg-white" />
+          </div>
+          <button type="button" onclick="saveCustomLanguage('auth')" class="btn-alive w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
+            Activate Custom Language
+          </button>
+        </div>
 
-      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
-          <input type="text" id="regBizName" required placeholder="e.g. Cafe / Jama'are Store" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-6">
+          <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="btn-alive py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">Create Account</button>
+          <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="btn-alive py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Sign In</button>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input type="email" id="regEmail" required placeholder="you@business.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div>
+              <span class="font-bold">3-Day Free Tier:</span> Full access for 3 days (72 hours), then upgrade instantly with your debit/credit card.
+            </div>
+          </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
-            <select id="regCurrency" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 bg-white"></select>
+            <label id="lblRegBiz" class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
+            <input type="text" id="regBizName" required placeholder="e.g. RheinTech GmbH / Albion Trading Ltd" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label id="lblRegEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+            <input type="email" id="regEmail" required placeholder="finance@company.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="lblRegCurrency" class="block text-xs font-semibold text-slate-700 mb-1">Currency (A–Z)</label>
+              <select id="regCurrency" class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none bg-white"></select>
+            </div>
+            <div>
+              <label id="lblRegPass" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+              <input type="password" id="regPassword" required minlength="8" placeholder="At least 8 characters" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" id="btnStartTrial" class="btn-alive w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 cursor-pointer">
+            Start My 3-Day Free Tier →
+          </button>
+        </form>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+            <input type="email" id="loginEmail" required placeholder="finance@company.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-            <input type="password" id="regPassword" required minlength="4" placeholder="Password" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+            <input type="password" id="loginPassword" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
           </div>
-        </div>
-        <button type="submit" class="btn-alive w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg cursor-pointer">
-          Start Free Tier →
-        </button>
-      </form>
-
-      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4 hidden">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input type="email" id="loginEmail" required placeholder="you@business.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input type="password" id="loginPassword" required placeholder="Password" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
-        </div>
-        <p id="loginError" class="text-xs text-rose-600 font-medium hidden"></p>
-        <button type="submit" class="btn-alive w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg cursor-pointer">
-          Sign In
-        </button>
-      </form>
+          <p id="loginError" class="text-xs text-rose-600 font-medium hidden">Invalid email or password.</p>
+          <button type="submit" class="btn-alive w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 cursor-pointer">
+            Sign In to Dashboard
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 
-  <!-- MAIN APP SHELL -->
+  <!-- MAIN APPLICATION SHELL -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION BAR -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div id="headerBrandMark" class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm overflow-hidden shrink-0">SB</div>
+          <div id="headerBrandMark" class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm overflow-hidden shrink-0">
+            SB
+          </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span id="navBizName" class="font-bold text-slate-900 text-sm sm:text-base truncate">My Business</span>
-              <span id="planBadge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800">ACTIVE</span>
+              <span id="navBizName" class="font-bold text-slate-900 text-sm sm:text-base truncate">Global Enterprise</span>
+              <span id="planBadge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                FREE TIER
+              </span>
             </div>
-            <p id="trialCountdownText" class="text-[11px] text-slate-500 font-medium truncate">System Ready</p>
+            <p id="trialCountdownText" class="text-[11px] text-slate-500 font-medium truncate">Calculating remaining time...</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <select id="topLangSelect" onchange="onGlobalLanguageChange(this.value)" class="hidden md:block px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50"></select>
-          <button id="navUpgradeBtn" onclick="openUpgradeModal()" class="btn-alive px-3.5 py-2 rounded-xl gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
-            <span id="btnUpgradeLabel">Upgrade Premium</span>
+          <select id="topLangSelect" onchange="onGlobalLanguageChange(this.value)" title="Select Language (A–Z or Custom)" class="hidden md:block px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500 max-w-[170px]"></select>
+
+          <button id="navUpgradeBtn" onclick="openUpgradeModal()" class="btn-alive px-3.5 py-2 rounded-xl gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <span id="btnUpgradeLabel">Upgrade to Premium</span>
           </button>
           <button onclick="logout()" title="Sign Out" class="btn-alive p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
@@ -171,35 +246,66 @@
         </div>
       </div>
 
+      <!-- SUB-NAV TABS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto border-t border-slate-100">
         <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-brand-600 text-brand-600 whitespace-nowrap cursor-pointer">Dashboard</button>
         <button onclick="switchView('create')" id="nav-create" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">+ New Invoice / Receipt</button>
-        <button onclick="switchView('records')" id="nav-records" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Saved Invoices</button>
-        <button onclick="switchView('clients')" id="nav-clients" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Customers & Sales</button>
+        <button onclick="switchView('records')" id="nav-records" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">History</button>
+        <button onclick="switchView('clients')" id="nav-clients" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Customers</button>
         <button onclick="switchView('settings')" id="nav-settings" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Business Profile & Billing</button>
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- TRIAL BANNER -->
+    <div id="trialBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 no-print">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-amber-900">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="trialBannerMsg" class="font-medium">3-Day Free Tier active. Pay with your card anytime to unlock Premium permanently.</span>
+        </div>
+        <button onclick="openUpgradeModal()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white font-bold cursor-pointer">Pay with Card Now →</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 relative">
+
+      <!-- LOCK OVERLAY WHEN 3-DAY FREE TIER EXPIRES -->
+      <div id="trialExpiredLock" class="hidden fixed inset-0 z-40 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-6 sm:p-8 text-center border border-slate-200">
+          <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 mb-2">Your 3-Day Free Tier Has Ended</h2>
+          <p class="text-sm text-slate-600 mb-6">Your 3-day trial has ended. Enter your card details to activate <strong>SwiftBill Premium</strong> and keep working.</p>
+          <button onclick="openUpgradeModal()" class="btn-alive w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/30 cursor-pointer">
+            Enter Card Details & Unlock Premium
+          </button>
+        </div>
+      </div>
 
       <!-- VIEW 1: DASHBOARD -->
       <section id="view-dashboard" class="space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <p id="lblStatPaid" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Collected</p>
-            <p id="statPaid" class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">₦0.00</p>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <p id="lblStatPaid" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Collected (Paid / Partial)</p>
+            <p id="statPaid" class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">€0.00</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1">Auto-calculated amount received</p>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <p id="lblStatPending" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Balance / Credit Due (Bashi)</p>
-            <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1 font-mono">₦0.00</p>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <p id="lblStatPending" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Balance / Credit Due</p>
+            <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1 font-mono">€0.00</p>
+            <p class="text-xs text-slate-500 mt-1">Auto-calculated unpaid & credit balance</p>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
             <p id="lblStatCount" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Documents</p>
             <p id="statCount" class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">0</p>
+            <p class="text-xs text-slate-500 mt-1">Invoices & receipts issued</p>
           </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-            <p id="lblStatPlan" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Customers</p>
-            <p id="statCustomersCount" class="text-2xl font-extrabold text-brand-600 mt-1 font-mono">0</p>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <p id="lblStatPlan" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Account Status</p>
+            <p id="statPlan" class="text-xl font-extrabold text-brand-600 mt-1">3-Day Free Tier</p>
+            <p id="statPlanSub" class="text-xs text-slate-500 mt-1">Upgrade with card anytime</p>
           </div>
         </div>
 
@@ -207,13 +313,16 @@
           <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
             <h3 id="lblQuickActions" class="font-bold text-slate-900">Quick Actions</h3>
             <button onclick="switchView('create')" class="btn-alive w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
-              <span id="btnQuickCreate">Create New Invoice / Receipt</span><span>→</span>
+              <span id="btnQuickCreate">Create New Invoice / Receipt</span>
+              <span>→</span>
             </button>
             <button onclick="switchView('clients')" class="btn-alive w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm flex items-center justify-between cursor-pointer">
-              <span id="btnQuickClients">Manage Customers & View Sales</span><span>→</span>
+              <span id="btnQuickClients">Manage Customers</span>
+              <span>→</span>
             </button>
             <button onclick="exportCSV()" class="btn-alive w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
-              <span id="btnQuickExport">Export Ledger (CSV)</span><span>↓</span>
+              <span id="btnQuickExport">Export Ledger (CSV)</span>
+              <span>↓</span>
             </button>
           </div>
 
@@ -222,7 +331,9 @@
               <h3 id="lblRecentDocs" class="font-bold text-slate-900">Recent Invoices & Receipts</h3>
               <button onclick="switchView('records')" class="text-xs font-bold text-brand-600 hover:underline cursor-pointer">View All →</button>
             </div>
-            <div id="recentList" class="divide-y divide-slate-100 text-sm"></div>
+            <div id="recentList" class="divide-y divide-slate-100 text-sm">
+              <p class="text-slate-400 py-8 text-center">No invoices created yet. Click "+ New Invoice / Receipt" to begin.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -239,7 +350,6 @@
               <select id="docType" onchange="renderLivePreview()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
                 <option value="INVOICE">INVOICE</option>
                 <option value="RECEIPT">OFFICIAL RECEIPT</option>
-                <option value="QUOTATION">QUOTATION</option>
               </select>
             </div>
 
@@ -247,16 +357,15 @@
               <div>
                 <label id="lblCustName" class="block text-xs font-semibold text-slate-700 mb-1">Customer Name</label>
                 <div class="flex gap-1.5">
-                  <input type="text" id="custName" list="customerNameSuggestions" oninput="renderLivePreview()" placeholder="Customer Name" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
-                  <datalist id="customerNameSuggestions"></datalist>
-                  <button type="button" id="mic-custName" onclick="toggleVoiceInput('custName')" title="Dictate Name" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                  <input type="text" id="custName" oninput="renderLivePreview()" placeholder="Customer or Company Name" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+                  <button type="button" id="mic-custName" onclick="toggleVoiceInput('custName')" title="Dictate Customer Name" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
                 </div>
               </div>
               <div>
                 <label id="lblCustContact" class="block text-xs font-semibold text-slate-700 mb-1">Customer Phone / Email</label>
                 <div class="flex gap-1.5">
                   <input type="text" id="custContact" oninput="renderLivePreview()" placeholder="Phone or email" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
-                  <button type="button" id="mic-custContact" onclick="toggleVoiceInput('custContact')" title="Dictate Contact" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                  <button type="button" id="mic-custContact" onclick="toggleVoiceInput('custContact')" title="Dictate Contact" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
                 </div>
               </div>
               <div>
@@ -264,30 +373,37 @@
                 <input type="text" id="docNumber" oninput="renderLivePreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 font-mono" />
               </div>
               <div>
-                <label id="lblPaymentMode" class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode (Du / Rabi / Bashi)</label>
+                <label id="lblPaymentMode" class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode (Full / Half / Credit / Custom)</label>
                 <select id="paymentMode" onchange="onPaymentModeChange()" class="w-full px-3 py-2 text-sm rounded-xl border border-brand-300 bg-brand-50/40 font-bold text-slate-900">
-                  <option value="FULL">Full Payment (Du / 100%)</option>
-                  <option value="HALF">Half Payment (Rabi / 50%)</option>
-                  <option value="CREDIT">Credit / Debt (Bashi / 0 Paid)</option>
-                  <option value="CUSTOM">Custom Amount (Enters Amount)</option>
+                  <option value="FULL">Full Payment (100%)</option>
+                  <option value="HALF">Half Payment (50%)</option>
+                  <option value="CREDIT">Credit / Net Terms (0 Paid)</option>
+                  <option value="CUSTOM">Custom Amount (Customer Enters Amount)</option>
                 </select>
               </div>
             </div>
 
             <div id="customAmountBox" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
-              <label class="block text-xs font-bold text-indigo-950 mb-1">Amount Paid by Customer Now</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-indigo-950">Amount Paid by Customer Now</label>
+                <span class="text-[11px] text-indigo-700 font-semibold">Balance is auto-calculated</span>
+              </div>
               <div class="flex gap-1.5">
-                <input type="number" id="customAmountPaid" min="0" step="0.01" oninput="renderLivePreview()" placeholder="Enter amount" class="flex-1 px-3 py-2 text-sm font-mono font-bold rounded-lg border border-indigo-300 bg-white" />
-                <button type="button" id="mic-customAmountPaid" onclick="toggleVoiceInput('customAmountPaid')" class="btn-alive px-2.5 py-2 rounded-lg bg-white text-slate-700 text-sm cursor-pointer">🎙️</button>
+                <input type="number" id="customAmountPaid" min="0" step="0.01" oninput="renderLivePreview()" placeholder="Enter amount customer is paying" class="flex-1 px-3 py-2 text-sm font-mono font-bold rounded-lg border border-indigo-300 bg-white" />
+                <button type="button" id="mic-customAmountPaid" onclick="toggleVoiceInput('customAmountPaid')" title="Dictate Amount" class="btn-alive px-2.5 py-2 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
               </div>
             </div>
 
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <label id="lblItemsSection" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Items / Services</label>
+                <label id="lblItemsSection" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Items / Services (Auto-Calculated)</label>
                 <div class="flex items-center gap-2">
-                  <button type="button" id="mic-voiceItem" onclick="dictateLineItemByVoice()" class="btn-alive px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold cursor-pointer">🎙️ Voice Item</button>
-                  <button type="button" onclick="addLineItem()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">+ Add Item</button>
+                  <button type="button" id="mic-voiceItem" onclick="dictateLineItemByVoice()" class="btn-alive px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">
+                    🎙️ Voice Item
+                  </button>
+                  <button type="button" onclick="addLineItem()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">
+                    + Add Item
+                  </button>
                 </div>
               </div>
               <div id="itemsContainer" class="space-y-2"></div>
@@ -305,28 +421,25 @@
               <div>
                 <label id="lblNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes / Terms</label>
                 <div class="flex gap-1.5">
-                  <input type="text" id="docNotes" oninput="renderLivePreview()" placeholder="Thank you!" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300" />
-                  <button type="button" id="mic-docNotes" onclick="toggleVoiceInput('docNotes')" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                  <input type="text" id="docNotes" oninput="renderLivePreview()" placeholder="Thank you for your business!" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300" />
+                  <button type="button" id="mic-docNotes" onclick="toggleVoiceInput('docNotes')" title="Dictate Notes" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
                 </div>
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-2.5 pt-2">
+            <div class="flex flex-wrap gap-3 pt-2">
               <button type="button" id="btnSaveDoc" onclick="saveDocument()" class="btn-alive flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md cursor-pointer">
                 Save Document
               </button>
-              <button type="button" onclick="shareCurrentPreviewWhatsApp()" class="btn-alive py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md cursor-pointer">
-                WhatsApp / Share
-              </button>
-              <button type="button" id="btnPrintDoc" onclick="window.print()" class="btn-alive py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
+              <button type="button" id="btnPrintDoc" onclick="window.print()" class="btn-alive py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
                 Print / Save PDF
               </button>
             </div>
           </div>
 
-          <!-- Live Print Preview (Strict Cell Borders / Grid) -->
+          <!-- Live Print Preview (With Full Table Grid & Borders) -->
           <div class="lg:col-span-5">
-            <div id="printArea" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+            <div id="printArea" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
               <div class="flex justify-between items-start border-b-2 border-slate-900 pb-5 mb-5 gap-3">
                 <div class="flex items-start gap-3">
                   <img id="prevBizLogo" src="" alt="Business Logo" class="hidden w-12 h-12 rounded-xl object-contain border border-slate-200 bg-slate-50 p-1 shrink-0" />
@@ -337,7 +450,7 @@
                   </div>
                 </div>
                 <div class="text-right shrink-0">
-                  <span id="prevDocType" class="px-2.5 py-1 rounded-md bg-brand-50 text-brand-700 font-extrabold text-xs">INVOICE</span>
+                  <span id="prevDocType" class="px-3 py-1.5 rounded-md bg-slate-900 text-white font-extrabold text-xs tracking-wider">INVOICE</span>
                   <p id="prevDocNum" class="text-xs font-mono font-bold text-slate-700 mt-1">#INV-001</p>
                   <p id="prevDate" class="text-[11px] text-slate-400"></p>
                 </div>
@@ -345,7 +458,7 @@
 
               <div class="mb-5 flex justify-between items-end gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <div>
-                  <p class="text-[10px] font-bold uppercase text-slate-400">Billed To / Received From</p>
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Billed To / Received From</p>
                   <p id="prevCustName" class="text-sm font-bold text-slate-900">Customer Name</p>
                   <p id="prevCustContact" class="text-xs text-slate-500"></p>
                 </div>
@@ -354,26 +467,44 @@
                 </div>
               </div>
 
-              <!-- TABLE WITH EXPLICIT CELL BORDERS -->
-              <table class="w-full text-xs mb-5 border-collapse border border-slate-400">
+              <!-- TABLE WITH CELL BORDERS / GRID LINES -->
+              <table class="w-full text-xs mb-5 border-collapse border border-slate-500">
                 <thead>
                   <tr class="bg-slate-100 text-slate-800 text-left border-b border-slate-400">
-                    <th class="py-2 px-2 border border-slate-400 font-bold">Item / Description</th>
-                    <th class="py-2 px-2 border border-slate-400 font-bold text-center">Qty</th>
-                    <th class="py-2 px-2 border border-slate-400 font-bold text-right">Unit Price</th>
-                    <th class="py-2 px-2 border border-slate-400 font-bold text-right">Amount</th>
+                    <th style="width:42%" class="py-2 px-2 border border-slate-500 font-bold">Item / Description</th>
+                    <th style="width:12%" class="py-2 px-2 border border-slate-500 font-bold text-center">Qty</th>
+                    <th style="width:22%" class="py-2 px-2 border border-slate-500 font-bold text-right">Unit Price</th>
+                    <th style="width:24%" class="py-2 px-2 border border-slate-500 font-bold text-right">Amount</th>
                   </tr>
                 </thead>
                 <tbody id="prevItemsBody" class="divide-y divide-slate-300"></tbody>
               </table>
 
               <div class="border-t-2 border-slate-900 pt-3 space-y-1.5 text-xs">
-                <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="prevSubtotal" class="font-mono font-semibold">₦0.00</span></div>
-                <div id="prevDiscountRow" class="hidden flex justify-between text-emerald-700"><span>Discount</span><span id="prevDiscountAmt" class="font-mono font-semibold">-₦0.00</span></div>
-                <div class="flex justify-between text-slate-600"><span>Tax / VAT</span><span id="prevTaxAmt" class="font-mono font-semibold">₦0.00</span></div>
-                <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-300"><span>Grand Total</span><span id="prevGrandTotal" class="font-mono">₦0.00</span></div>
-                <div class="flex justify-between text-xs font-bold text-emerald-700 pt-1"><span>Amount Paid Now</span><span id="prevAmountPaid" class="font-mono">₦0.00</span></div>
-                <div class="flex justify-between text-sm font-extrabold text-amber-700 pt-1 border-t border-dashed border-slate-300"><span>Balance / Credit Due (Bashi)</span><span id="prevBalanceDue" class="font-mono">₦0.00</span></div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Subtotal</span>
+                  <span id="prevSubtotal" class="font-mono font-semibold">€0.00</span>
+                </div>
+                <div id="prevDiscountRow" class="hidden flex justify-between text-emerald-700">
+                  <span>Discount</span>
+                  <span id="prevDiscountAmt" class="font-mono font-semibold">-€0.00</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Tax / VAT</span>
+                  <span id="prevTaxAmt" class="font-mono font-semibold">€0.00</span>
+                </div>
+                <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-300">
+                  <span>Grand Total</span>
+                  <span id="prevGrandTotal" class="font-mono text-slate-900">€0.00</span>
+                </div>
+                <div class="flex justify-between text-xs font-bold text-emerald-700 pt-1">
+                  <span>Amount Paid Now</span>
+                  <span id="prevAmountPaid" class="font-mono">€0.00</span>
+                </div>
+                <div class="flex justify-between text-sm font-extrabold text-amber-700 pt-1 border-t border-dashed border-slate-300">
+                  <span>Balance / Credit Due</span>
+                  <span id="prevBalanceDue" class="font-mono">€0.00</span>
+                </div>
               </div>
 
               <div class="mt-6 pt-4 border-t border-dashed border-slate-300 flex items-end justify-between gap-4">
@@ -383,59 +514,67 @@
                   <p class="text-[10px] text-slate-400 font-semibold uppercase">Authorized Signature</p>
                 </div>
               </div>
+
+              <div id="freeWatermark" class="mt-4 pt-2 text-center text-[10px] text-slate-400">
+                SwiftBill Free Tier • Upgrade to Premium to remove branding
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- VIEW 3: SAVED INVOICES -->
-      <section id="view-records" class="hidden bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="lblRecordsTitle" class="text-lg font-extrabold text-slate-900">Saved Invoices & Receipts</h2>
-          <input type="text" id="searchDocs" oninput="renderRecordsTable()" placeholder="Search customer or #..." class="px-3.5 py-2 text-sm rounded-xl border border-slate-300 w-full sm:w-64" />
+      <section id="view-records" class="hidden bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <h2 id="lblRecordsTitle" class="text-lg font-extrabold text-slate-900">Document History — Invoices & Receipts</h2>
+          <input type="text" id="searchDocs" oninput="renderRecordsTable()" placeholder="Search customer or #number..." class="px-3.5 py-2 text-sm rounded-xl border border-slate-300 w-full sm:w-64" />
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left border-collapse border border-slate-300">
+          <table class="w-full text-sm text-left border-collapse border border-slate-200">
             <thead>
-              <tr class="bg-slate-100 text-xs text-slate-700 uppercase border-b border-slate-300">
-                <th class="py-3 px-2 border border-slate-300">Doc #</th>
-                <th class="py-3 px-2 border border-slate-300">Customer</th>
-                <th class="py-3 px-2 border border-slate-300 text-right">Total</th>
-                <th class="py-3 px-2 border border-slate-300 text-right">Paid</th>
-                <th class="py-3 px-2 border border-slate-300 text-right">Balance</th>
-                <th class="py-3 px-2 border border-slate-300 text-right">Actions</th>
+              <tr class="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+                <th class="py-3 px-2 border-b">Doc #</th>
+                <th class="py-3 px-2 border-b">Customer</th>
+                <th class="py-3 px-2 border-b">Total</th>
+                <th class="py-3 px-2 border-b">Paid</th>
+                <th class="py-3 px-2 border-b">Balance Due</th>
+                <th class="py-3 px-2 border-b">Mode</th>
+                <th class="py-3 px-2 border-b text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="recordsTableBody" class="divide-y divide-slate-200"></tbody>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- VIEW 4: CUSTOMERS & SALES HISTORY -->
+      <!-- VIEW 4: CUSTOMERS -->
       <section id="view-clients" class="hidden bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="lblClientsTitle" class="text-lg font-extrabold text-slate-900">Customer Directory & Purchase History</h2>
+          <h2 id="lblClientsTitle" class="text-lg font-extrabold text-slate-900">Customer Directory</h2>
         </div>
         <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
           <input type="text" id="newCustName" required placeholder="Customer Name" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white" />
           <input type="text" id="newCustPhone" required placeholder="Phone or Email" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white" />
-          <button type="submit" class="btn-alive py-2 px-4 rounded-lg bg-brand-600 text-white font-bold text-sm cursor-pointer">+ Save Customer</button>
+          <button type="submit" class="btn-alive py-2 px-4 rounded-lg bg-brand-600 text-white font-bold text-sm cursor-pointer">+ Add Customer</button>
         </form>
         <div id="customersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- VIEW 5: BUSINESS PROFILE & LOGO -->
+      <!-- VIEW 5: BUSINESS PROFILE & BILLING -->
       <section id="view-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
           <h2 id="lblProfileTitle" class="text-lg font-extrabold text-slate-900">Business Profile, Logo & Address</h2>
 
           <div class="flex items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <img id="setLogoPreview" src="" alt="Logo Preview" class="hidden w-16 h-16 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0" />
-            <div id="setLogoPlaceholder" class="w-16 h-16 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-extrabold text-sm shrink-0">LOGO</div>
+            <img id="setLogoPreview" src="" alt="Logo Preview" class="hidden w-14 h-14 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0" />
+            <div id="setLogoPlaceholder" class="w-14 h-14 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-extrabold text-lg shrink-0">
+              LOGO
+            </div>
             <div class="flex-1 min-w-0">
               <label class="block text-xs font-bold text-slate-800 mb-1">Business Logo</label>
-              <div class="flex flex-wrap items-center gap-2">
-                <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(this)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white cursor-pointer" />
+              <div class="flex flex-wrap gap-2">
+                <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleLogoUpload(this)" class="block w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white cursor-pointer" />
+                <p class="mt-1 text-[11px] text-slate-500">Choose a logo image from your device (PNG, JPG, WEBP). Maximum 5 MB.</p>
                 <button type="button" onclick="clearLogo()" class="text-xs text-rose-600 hover:underline font-semibold cursor-pointer">Remove</button>
               </div>
             </div>
@@ -447,11 +586,11 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Full Business Address</label>
-            <textarea id="setBizAddress" rows="2" placeholder="e.g. Plot 42, Jama'are Road, Bauchi State" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+            <textarea id="setBizAddress" rows="2" placeholder="e.g. Friedrichstraße 114A, 10117 Berlin" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email / Website</label>
-            <input type="text" id="setBizContact" placeholder="+234..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+            <input type="text" id="setBizContact" placeholder="e.g. +49 30 1234567 • contact@company.eu" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Currency (Alphabetical A–Z)</label>
@@ -462,11 +601,42 @@
 
         <div class="space-y-6">
           <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold text-slate-900">Language & Voice Settings</h2>
+            <h2 class="text-lg font-extrabold text-slate-900">Language & Voice Settings (A–Z + Custom)</h2>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Active Language</label>
               <select id="settingsLangSelect" onchange="onGlobalLanguageChange(this.value)" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white"></select>
             </div>
+            <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-3">
+              <p class="text-xs font-bold text-indigo-950">Add Your Own Language (If Not Listed)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="setCustomLangName" placeholder="Language name (e.g. Mandarin)" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+                <input type="text" id="setCustomLangCode" placeholder="Voice code (e.g. zh-CN or de-DE)" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+              </div>
+              <button type="button" onclick="saveCustomLanguage('settings')" class="btn-alive w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
+                + Save & Use Custom Language
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold text-slate-900">Subscription & Card Billing</h2>
+            <div id="billingSummaryBox" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Current Tier:</span>
+                <span id="billTierName" class="font-bold text-slate-900">3-Day Free Tier</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Time Remaining / Validity:</span>
+                <span id="billValidity" class="font-semibold text-amber-700">3 Days</span>
+              </div>
+              <div id="savedCardRow" class="hidden flex justify-between pt-2 border-t border-slate-200">
+                <span class="text-slate-500">Card Billed:</span>
+                <span id="billCardMask" class="font-mono font-bold text-slate-800">•••• •••• •••• 4242</span>
+              </div>
+            </div>
+            <button onclick="openUpgradeModal()" class="btn-alive w-full py-3 rounded-xl gold-gradient text-white font-bold text-sm shadow-md cursor-pointer">
+              Pay with Card / Manage Premium Plan
+            </button>
           </div>
         </div>
       </section>
@@ -474,39 +644,83 @@
     </main>
   </div>
 
-  <!-- CUSTOMER SALES MODAL -->
-  <div id="customerSalesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="max-w-2xl w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="p-5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
-        <div>
-          <h3 id="modalCustTitle" class="text-base font-extrabold text-slate-900">Customer Sales History</h3>
-          <p id="modalCustSummary" class="text-xs text-slate-500 mt-0.5"></p>
-        </div>
-        <button onclick="closeCustomerSalesModal()" class="btn-alive px-3 py-1.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">Close ✕</button>
-      </div>
-      <div id="modalCustDocsList" class="p-5 overflow-y-auto space-y-3 text-xs flex-1"></div>
-    </div>
-  </div>
-
   <!-- DIRECT CARD PAYMENT MODAL -->
   <div id="upgradeModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-8">
       <div class="card-gradient p-6 text-white relative">
-        <button onclick="closeUpgradeModal()" class="btn-alive absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white text-sm cursor-pointer">✕</button>
-        <h2 class="text-2xl font-extrabold">Upgrade to SwiftBill Premium</h2>
-        <p class="text-xs text-indigo-100 mt-1">Enter card details to activate permanently.</p>
+        <button onclick="closeUpgradeModal()" class="btn-alive absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm cursor-pointer">✕</button>
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase tracking-wider">Instant Activation</span>
+        <h2 class="text-2xl font-extrabold mt-2">Upgrade to SwiftBill Premium</h2>
+        <p class="text-xs text-indigo-100 mt-1">Enter your card details below. Once charged, your account switches to Premium immediately.</p>
       </div>
+
       <form id="cardCheckoutForm" onsubmit="processCardPayment(event)" class="p-6 space-y-4">
-        <input type="text" id="cardName" required placeholder="CARDHOLDER NAME" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 outline-none uppercase" />
-        <input type="text" id="cardNumber" required maxlength="19" placeholder="0000 0000 0000 0000" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 outline-none" />
         <div class="grid grid-cols-2 gap-3">
-          <input type="text" id="cardExpiry" required maxlength="5" placeholder="MM/YY" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 outline-none" />
-          <input type="password" id="cardCvv" required maxlength="4" placeholder="CVV" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 outline-none" />
+          <label class="cursor-pointer">
+            <input type="radio" name="billingPlan" value="monthly" checked onchange="updateCheckoutAmount()" class="peer sr-only" />
+            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50/50 transition">
+              <p class="text-xs font-bold text-slate-500">Monthly Plan</p>
+              <p id="priceMonthly" class="text-lg font-extrabold text-slate-900 mt-0.5">€9.00<span class="text-xs font-normal text-slate-500">/mo</span></p>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="billingPlan" value="yearly" onchange="updateCheckoutAmount()" class="peer sr-only" />
+            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50/50 transition relative">
+              <span class="absolute -top-2.5 right-2 px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-bold rounded-full">Save 30%</span>
+              <p class="text-xs font-bold text-slate-500">Yearly Plan</p>
+              <p id="priceYearly" class="text-lg font-extrabold text-slate-900 mt-0.5">€75.00<span class="text-xs font-normal text-slate-500">/yr</span></p>
+            </div>
+          </label>
         </div>
-        <button type="submit" class="btn-alive w-full py-3.5 rounded-xl bg-brand-600 text-white font-extrabold text-sm shadow-lg cursor-pointer">
-          Activate Premium Now
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Cardholder Name</label>
+          <input type="text" id="cardName" required placeholder="NAME ON CARD" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none uppercase" />
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-semibold text-slate-700">Card Number</label>
+            <span id="cardBrandLabel" class="text-[11px] font-bold text-brand-600">VISA / MASTERCARD / AMEX</span>
+          </div>
+          <div class="relative">
+            <input type="text" id="cardNumber" required maxlength="19" inputmode="numeric" oninput="formatCardNumber(this)" placeholder="0000 0000 0000 0000" class="w-full px-3.5 py-2.5 text-sm font-mono tracking-wider rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+            <svg class="w-5 h-5 text-slate-400 absolute right-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Expiry Date (MM/YY)</label>
+            <input type="text" id="cardExpiry" required maxlength="5" inputmode="numeric" oninput="formatExpiry(this)" placeholder="MM/YY" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">CVV / CVC</label>
+            <input type="password" id="cardCvv" required maxlength="4" inputmode="numeric" placeholder="123" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+        </div>
+
+        <p id="cardError" class="text-xs text-rose-600 font-semibold hidden"></p>
+
+        <button type="submit" id="paySubmitBtn" class="btn-alive w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-lg shadow-brand-600/30 cursor-pointer">
+          Pay €9.00 & Activate Premium Now
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- DOCUMENT HISTORY PREVIEW MODAL -->
+  <div id="historyPreviewModal" class="hidden fixed inset-0 z-[60] bg-slate-900/75 p-2 sm:p-5 overflow-y-auto no-print">
+    <div class="max-w-4xl mx-auto my-3 bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div><p class="font-extrabold text-slate-900">Document History</p><p class="text-xs text-slate-500">Saved invoice / receipt preview</p></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="printHistoryDocument()" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Print / Save PDF</button>
+          <button type="button" onclick="shareHistoryDocument()" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold">Share</button>
+          <button type="button" onclick="closeHistoryPreview()" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Close</button>
+        </div>
+      </div>
+      <div class="p-3 sm:p-6 bg-slate-100"><div id="historyPaper" class="bg-white max-w-[210mm] mx-auto p-5 sm:p-10 border border-slate-200"></div></div>
     </div>
   </div>
 
@@ -517,26 +731,80 @@
     const TOKEN_KEY = 'swiftbill_v16_jwt_token';
     const STORAGE_KEY = 'swiftbill_v16_users';
     const SESSION_KEY = 'swiftbill_v16_session';
+    const CUSTOM_LANGS_KEY = 'swiftbill_v16_custom_langs';
     const SELECTED_LANG_KEY = 'swiftbill_v16_lang';
+    const FREE_TIER_DAYS = 3;
+    const FREE_TIER_MS = FREE_TIER_DAYS * 24 * 60 * 60 * 1000;
 
     const WORLD_LANGUAGES = [
-      { code: 'ha', name: 'Hausa', speech: 'ha-NG' },
-      { code: 'en', name: 'English', speech: 'en-US' },
-      { code: 'fr', name: 'French', speech: 'fr-FR' },
-      { code: 'yo', name: 'Yorùbá', speech: 'yo-NG' },
-      { code: 'ig', name: 'Igbo', speech: 'ig-NG' }
-    ];
+      { code: 'ar', name: 'Arabic (العربية)', speech: 'ar-SA', rtl: true },
+      { code: 'zh', name: 'Chinese (中文)', speech: 'zh-CN' },
+      { code: 'nl', name: 'Dutch (Nederlands)', speech: 'nl-NL' },
+      { code: 'en', name: 'English', speech: 'en-GB' },
+      { code: 'fr', name: 'French (Français)', speech: 'fr-FR' },
+      { code: 'de', name: 'German (Deutsch)', speech: 'de-DE' },
+      { code: 'it', name: 'Italian (Italiano)', speech: 'it-IT' },
+      { code: 'ja', name: 'Japanese (日本語)', speech: 'ja-JP' },
+      { code: 'ko', name: 'Korean (한국어)', speech: 'ko-KR' },
+      { code: 'es', name: 'Spanish (Español)', speech: 'es-ES' }
+    ].sort((a, b) => a.name.localeCompare(b.name));
 
     const WORLD_CURRENCIES = [
-      { code: 'NGN', symbol: '₦', name: 'NGN — Nigerian Naira' },
-      { code: 'USD', symbol: '$', name: 'USD — US Dollar' },
+      { code: 'CNY', symbol: '¥', name: 'CNY — Chinese Yuan' },
       { code: 'EUR', symbol: '€', name: 'EUR — Euro' },
       { code: 'GBP', symbol: '£', name: 'GBP — British Pound' },
-      { code: 'GHS', symbol: 'GH₵', name: 'GHS — Ghanaian Cedi' }
-    ];
+      { code: 'JPY', symbol: '¥', name: 'JPY — Japanese Yen' },
+      { code: 'USD', symbol: '$', name: 'USD — US Dollar' }
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    const UI_STRINGS = {
+      en: {
+        dashboard: 'Dashboard',
+        createTab: '+ New Invoice / Receipt',
+        recordsTab: 'History',
+        clientsTab: 'Customers',
+        settingsTab: 'Business Profile & Billing',
+        statPaid: 'Total Collected (Paid / Partial)',
+        statPending: 'Balance / Credit Due',
+        statCount: 'Total Documents',
+        statPlan: 'Account Status',
+        quickActions: 'Quick Actions',
+        quickCreate: 'Create New Invoice / Receipt',
+        quickClients: 'Manage Customers',
+        quickExport: 'Export Ledger (CSV)',
+        recentDocs: 'Recent Invoices & Receipts',
+        createTitle: 'Create Invoice / Receipt',
+        saveDoc: 'Save Document',
+        printDoc: 'Print / Save PDF',
+        upgradeBtn: 'Upgrade to Premium',
+        voiceHint: 'Type or tap 🎙️ to dictate by voice in your selected language.'
+      },
+      de: {
+        dashboard: 'Übersicht',
+        createTab: '+ Neue Rechnung / Quittung',
+        recordsTab: 'Verlauf',
+        clientsTab: 'Kunden',
+        settingsTab: 'Unternehmensprofil & Abrechnung',
+        statPaid: 'Gesamtbetrag erhalten',
+        statPending: 'Offener Betrag / Kredit',
+        statCount: 'Dokumente gesamt',
+        statPlan: 'Kontostatus',
+        quickActions: 'Schnellaktionen',
+        quickCreate: 'Neue Rechnung / Quittung erstellen',
+        quickClients: 'Kunden verwalten',
+        quickExport: 'Buchhaltung exportieren (CSV)',
+        recentDocs: 'Aktuelle Rechnungen & Quittungen',
+        createTitle: 'Rechnung / Quittung erstellen',
+        saveDoc: 'Dokument speichern',
+        printDoc: 'Drucken / PDF speichern',
+        upgradeBtn: 'Auf Premium upgraden',
+        voiceHint: 'Tippen oder 🎙️ für Spracheingabe in Ihrer gewählten Sprache.'
+      }
+    };
 
     let currentUser = null;
-    let lineItems = [{ desc: 'Product / Service', qty: 1, price: 10000 }];
+    let countdownTimer = null;
+    let lineItems = [{ desc: 'Consulting & Supply Item', qty: 1, price: 250 }];
     let activeRecognition = null;
 
     function getAuthToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
@@ -551,35 +819,40 @@
       if (token) headers['Authorization'] = `Bearer ${token}`;
       const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `Request failed`);
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
       return data;
     }
 
-    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
-    function saveUsers(users) { localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); }
+    function getCustomLanguages() { return JSON.parse(localStorage.getItem(CUSTOM_LANGS_KEY) || '[]'); }
+    function saveCustomLanguagesList(list) { localStorage.setItem(CUSTOM_LANGS_KEY, JSON.stringify(list)); }
 
-    function persistCurrentUser() {
-      if (!currentUser) return;
-      const users = getUsers();
-      users[currentUser.email] = currentUser;
-      saveUsers(users);
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2800);
+    function getAllLanguages() {
+      const customs = getCustomLanguages().map(c => ({
+        code: c.code,
+        name: `★ ${c.name} (Custom)`,
+        speech: c.speech || c.code || 'en-GB',
+        isCustom: true
+      }));
+      return [...WORLD_LANGUAGES, ...customs];
     }
 
     function populateLanguageSelects() {
+      const allLangs = getAllLanguages();
       const selectedCode = localStorage.getItem(SELECTED_LANG_KEY) || 'en';
-      const selects = [document.getElementById('authLangSelect'), document.getElementById('topLangSelect'), document.getElementById('settingsLangSelect')];
+      const selects = [
+        document.getElementById('authLangSelect'),
+        document.getElementById('topLangSelect'),
+        document.getElementById('settingsLangSelect')
+      ];
+
       selects.forEach(sel => {
         if (!sel) return;
-        sel.innerHTML = WORLD_LANGUAGES.map(l => `<option value="${l.code}">${l.name}</option>`).join('');
-        sel.value = selectedCode;
+        sel.innerHTML = allLangs.map(l => `<option value="${l.code}">${l.name}</option>`).join('') +
+          `<option value="__CUSTOM__">+ Add Custom Language...</option>`;
+        sel.value = allLangs.some(l => l.code === selectedCode) ? selectedCode : 'en';
       });
+
+      applyLanguage(selectedCode);
     }
 
     function populateCurrencySelects() {
@@ -587,19 +860,85 @@
       selects.forEach(sel => {
         if (!sel) return;
         sel.innerHTML = WORLD_CURRENCIES.map(c => `<option value="${c.symbol}">${c.name}</option>`).join('');
-        sel.value = '₦';
+        sel.value = '€';
       });
     }
 
     function onGlobalLanguageChange(val) {
+      if (val === '__CUSTOM__') {
+        document.getElementById('authCustomLangBox').classList.remove('hidden');
+        switchView('settings');
+        document.getElementById('setCustomLangName').focus();
+        return;
+      }
+      document.getElementById('authCustomLangBox').classList.add('hidden');
       localStorage.setItem(SELECTED_LANG_KEY, val);
       populateLanguageSelects();
       showToast('Language updated!');
     }
 
+    function saveCustomLanguage(source) {
+      const nameInput = source === 'auth' ? document.getElementById('authCustomLangName') : document.getElementById('setCustomLangName');
+      const codeInput = source === 'auth' ? document.getElementById('authCustomLangCode') : document.getElementById('setCustomLangCode');
+      const name = (nameInput.value || '').trim();
+      const rawCode = (codeInput.value || '').trim();
+      if (!name) { alert('Please enter a language name.'); return; }
+      const slug = 'custom_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const speech = rawCode || 'en-GB';
+      const list = getCustomLanguages().filter(x => x.code !== slug);
+      list.push({ code: slug, name, speech });
+      saveCustomLanguagesList(list);
+      localStorage.setItem(SELECTED_LANG_KEY, slug);
+      nameInput.value = '';
+      codeInput.value = '';
+      document.getElementById('authCustomLangBox').classList.add('hidden');
+      populateLanguageSelects();
+      showToast(`Custom language "${name}" activated!`);
+    }
+
+    function applyLanguage(code) {
+      const langObj = getAllLanguages().find(l => l.code === code) || { code: 'en', rtl: false };
+      document.documentElement.dir = langObj.rtl ? 'rtl' : 'ltr';
+      const dict = UI_STRINGS[code] || UI_STRINGS.en;
+
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      setText('nav-dashboard', dict.dashboard);
+      setText('nav-create', dict.createTab);
+      setText('nav-records', dict.recordsTab);
+      setText('nav-clients', dict.clientsTab);
+      setText('nav-settings', dict.settingsTab);
+
+      setText('lblStatPaid', dict.statPaid);
+      setText('lblStatPending', dict.statPending);
+      setText('lblStatCount', dict.statCount);
+      setText('lblStatPlan', dict.statPlan);
+
+      setText('lblQuickActions', dict.quickActions);
+      setText('btnQuickCreate', dict.quickCreate);
+      setText('btnQuickClients', dict.quickClients);
+      setText('btnQuickExport', dict.quickExport);
+      setText('lblRecentDocs', dict.recentDocs);
+
+      setText('lblCreateTitle', dict.createTitle);
+      setText('btnSaveDoc', dict.saveDoc);
+      setText('btnPrintDoc', dict.printDoc);
+      setText('btnUpgradeLabel', dict.upgradeBtn);
+      setText('voiceStatusHint', dict.voiceHint);
+    }
+
+    function getSpeechLocale() {
+      const code = localStorage.getItem(SELECTED_LANG_KEY) || 'en';
+      const found = getAllLanguages().find(l => l.code === code);
+      return (found && found.speech) ? found.speech : 'en-GB';
+    }
+
     function toggleVoiceInput(targetInputId) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { alert('Voice typing is supported in Chrome, Edge & Android browsers.'); return; }
+      if (!SpeechRec) { alert('Voice typing works best in Chrome, Edge, or mobile browsers with microphone permission.'); return; }
 
       const btn = document.getElementById(`mic-${targetInputId}`);
       if (activeRecognition) {
@@ -610,30 +949,41 @@
       }
 
       const rec = new SpeechRec();
-      rec.lang = localStorage.getItem(SELECTED_LANG_KEY) === 'ha' ? 'ha-NG' : 'en-US';
+      rec.lang = getSpeechLocale();
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
       activeRecognition = rec;
 
       if (btn) btn.classList.add('voice-active');
-      showToast('Listening... Speak now');
+      showToast(`Listening (${rec.lang})... Speak now`);
 
       rec.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
         const input = document.getElementById(targetInputId);
         if (input) {
-          input.value = input.value ? `${input.value} ${transcript}` : transcript;
+          if (targetInputId === 'customAmountPaid') {
+            const num = transcript.replace(/,/g, '').match(/\d+(\.\d+)?/);
+            input.value = num ? num[0] : transcript;
+          } else {
+            input.value = input.value ? `${input.value} ${transcript}` : transcript;
+          }
           input.dispatchEvent(new Event('input'));
         }
+        showToast(`Captured: "${transcript}"`);
       };
+      rec.onerror = () => showToast('Could not hear clearly. Please try again.');
       rec.onend = () => { if (btn) btn.classList.remove('voice-active'); activeRecognition = null; };
       rec.start();
     }
 
     function dictateLineItemByVoice() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return;
+      if (!SpeechRec) { alert('Voice dictation requires a browser supporting Speech Recognition.'); return; }
+      const btn = document.getElementById('mic-voiceItem');
       const rec = new SpeechRec();
-      rec.lang = 'en-US';
-      showToast('Speak item name and price...');
+      rec.lang = getSpeechLocale();
+      if (btn) btn.classList.add('voice-active');
+      showToast('Speak item name & price (e.g. "Hardware module 180")...');
 
       rec.onresult = (event) => {
         const spoken = event.results[0][0].transcript;
@@ -643,20 +993,116 @@
         lineItems.push({ desc, qty: 1, price });
         renderLineItemsEditor();
         renderLivePreview();
+        showToast(`Added item: ${desc} (${fmtMoney(price)})`);
       };
+      rec.onend = () => { if (btn) btn.classList.remove('voice-active'); };
       rec.start();
+    }
+
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+    function saveUsers(users) { localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); }
+
+    function persistCurrentUser() {
+      if (!currentUser) return;
+      const users = getUsers();
+      users[currentUser.email] = {
+        id: currentUser.id, email: currentUser.email, bizName: currentUser.bizName,
+        bizAddress: currentUser.bizAddress, bizContact: currentUser.bizContact,
+        bizLogo: currentUser.bizLogo, currency: currentUser.currency,
+        isPremium: currentUser.isPremium, premiumPlan: currentUser.premiumPlan,
+        trialEndsAt: currentUser.trialEndsAt, documents: [], customers: []
+      };
+      saveUsers(users);
+    }
+
+    function normalizeApiDocument(d) {
+      return {
+        id: String(d.id), number: String(d.number), type: d.type,
+        customer: d.customer || 'Customer', contact: d.contact || '',
+        paymentMode: d.paymentMode || 'CREDIT', subtotal: Number(d.subtotal || 0),
+        discountAmt: Number(d.discountAmt || 0), taxAmt: Number(d.taxAmt || 0),
+        total: Number(d.total || 0), amountPaid: Number(d.amountPaid || 0),
+        balanceDue: Number(d.balanceDue || 0), notes: d.notes || '',
+        date: d.date || '', business: d.business || {},
+        items: Array.isArray(d.items) ? d.items.map(i => ({
+          desc: i.desc || '', qty: Number(i.qty || 0), price: Number(i.price || 0)
+        })) : []
+      };
+    }
+
+    async function syncAccountData() {
+      const [profileData, docsData, customersData] = await Promise.all([
+        apiRequest('/api/profile'),
+        apiRequest('/api/documents'),
+        apiRequest('/api/customers')
+      ]);
+      const u = profileData.user;
+      currentUser.id = u.id;
+      currentUser.email = u.email;
+      currentUser.bizName = u.biz_name || currentUser.bizName;
+      currentUser.bizAddress = u.biz_address || '';
+      currentUser.bizContact = u.biz_contact || '';
+      currentUser.bizLogo = u.biz_logo || '';
+      currentUser.currency = u.currency || '€';
+      currentUser.isPremium = Boolean(u.is_premium);
+      currentUser.premiumPlan = u.premium_plan || null;
+      currentUser.trialEndsAt = u.trial_ends_at ? new Date(u.trial_ends_at).getTime() : currentUser.trialEndsAt;
+      currentUser.documents = (docsData.documents || []).map(normalizeApiDocument);
+      currentUser.customers = (customersData.customers || []).map(c => ({
+        id: c.id, name: c.name, phone: c.phone || ''
+      }));
+      persistCurrentUser();
+      renderHeaderBranding();
+      loadSettingsForm();
+      refreshAllViews();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
     }
 
     function switchAuthTab(tab) {
       const regForm = document.getElementById('registerForm');
       const logForm = document.getElementById('loginForm');
+      const tabReg = document.getElementById('tabRegister');
+      const tabLog = document.getElementById('tabLogin');
       if (tab === 'register') {
         regForm.classList.remove('hidden');
         logForm.classList.add('hidden');
+        tabReg.className = 'btn-alive py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer';
+        tabLog.className = 'btn-alive py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
       } else {
         regForm.classList.add('hidden');
         logForm.classList.remove('hidden');
+        tabLog.className = 'btn-alive py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer';
+        tabReg.className = 'btn-alive py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
       }
+    }
+
+    function buildUserProfileFromBackend(backendUser, fallbackCurrency = '€') {
+      const users = getUsers();
+      const existing = users[backendUser.email] || {};
+      const trialEndMs = backendUser.trial_ends_at ? new Date(backendUser.trial_ends_at).getTime() : (Date.now() + FREE_TIER_MS);
+      return {
+        id: backendUser.id,
+        email: backendUser.email,
+        password: '',
+        bizName: backendUser.biz_name || existing.bizName || 'Global Enterprise',
+        bizAddress: backendUser.biz_address || existing.bizAddress || '',
+        bizContact: backendUser.biz_contact || existing.bizContact || '',
+        bizLogo: backendUser.biz_logo || existing.bizLogo || '',
+        currency: backendUser.currency || fallbackCurrency || existing.currency || '€',
+        createdAt: existing.createdAt || Date.now(),
+        trialEndsAt: trialEndMs,
+        isPremium: Boolean(backendUser.is_premium ?? existing.isPremium),
+        premiumPlan: backendUser.premium_plan || existing.premiumPlan || null,
+        cardLast4: existing.cardLast4 || null,
+        documents: existing.documents || [],
+        customers: existing.customers || []
+      };
     }
 
     async function handleRegister(e) {
@@ -672,22 +1118,24 @@
           body: JSON.stringify({ email, password, bizName, currency })
         });
         if (data.token) setAuthToken(data.token);
-      } catch (_) {}
-
-      const users = getUsers();
-      users[email] = {
-        email, password, bizName, bizAddress: '', bizContact: '', bizLogo: '', currency,
-        isPremium: true, documents: [], customers: []
-      };
-      saveUsers(users);
-      localStorage.setItem(SESSION_KEY, email);
-      loadSession();
+        const profile = buildUserProfileFromBackend(data.user || { email, biz_name: bizName, currency }, currency);
+        const users = getUsers();
+        users[email] = profile;
+        saveUsers(users);
+        localStorage.setItem(SESSION_KEY, email);
+        loadSession();
+        showToast('Account created & synced!');
+      } catch (err) {
+        showToast(`Account was not created: ${err.message}.`);
+      }
     }
 
     async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
 
       try {
         const data = await apiRequest('/api/auth/login', {
@@ -695,26 +1143,29 @@
           body: JSON.stringify({ email, password })
         });
         if (data.token) setAuthToken(data.token);
-      } catch (_) {}
-
-      const users = getUsers();
-      if (!users[email]) {
-        users[email] = { email, password, bizName: 'Business', bizAddress: '', bizContact: '', bizLogo: '', currency: '₦', isPremium: true, documents: [], customers: [] };
+        const profile = buildUserProfileFromBackend(data.user || { email }, '€');
+        const users = getUsers();
+        users[email] = profile;
         saveUsers(users);
+        localStorage.setItem(SESSION_KEY, email);
+        loadSession();
+        showToast('Signed in successfully!');
+      } catch (err) {
+        errEl.textContent = `Sign-in failed: ${err.message}.`;
+        errEl.classList.remove('hidden');
       }
-      localStorage.setItem(SESSION_KEY, email);
-      loadSession();
     }
 
     function logout() {
       localStorage.removeItem(SESSION_KEY);
       setAuthToken('');
       currentUser = null;
+      if (countdownTimer) clearInterval(countdownTimer);
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
     }
 
-    function loadSession() {
+    async function loadSession() {
       const email = localStorage.getItem(SESSION_KEY);
       const users = getUsers();
       if (!email || !users[email]) {
@@ -722,14 +1173,18 @@
         document.getElementById('appShell').classList.add('hidden');
         return;
       }
-      currentUser = users[email];
-      currentUser.documents = currentUser.documents || [];
-      currentUser.customers = currentUser.customers || [];
 
+      currentUser = users[email];
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
-
       renderHeaderBranding();
+      updateSubscriptionUI();
+      startTrialCountdown();
+      try {
+        await syncAccountData();
+      } catch (err) {
+        showToast(`Could not sync cloud data: ${err.message}.`);
+      }
       initEditor();
       refreshAllViews();
     }
@@ -742,60 +1197,166 @@
         mark.innerHTML = `<img src="${currentUser.bizLogo}" alt="Logo" class="w-full h-full object-contain bg-white" />`;
         mark.className = 'w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0';
       } else {
-        mark.textContent = (currentUser.bizName || 'SB').substring(0, 2).toUpperCase();
+        const initials = currentUser.bizName.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SB';
+        mark.textContent = initials;
         mark.className = 'w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm shrink-0';
       }
+    }
+
+    function startTrialCountdown() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      updateSubscriptionUI();
+      countdownTimer = setInterval(updateSubscriptionUI, 1000);
+    }
+
+    function updateSubscriptionUI() {
+      if (!currentUser) return;
+      const planBadge = document.getElementById('planBadge');
+      const countdownText = document.getElementById('trialCountdownText');
+      const trialBanner = document.getElementById('trialBanner');
+      const adBanner = document.getElementById('adBanner');
+      const watermark = document.getElementById('freeWatermark');
+      const lockOverlay = document.getElementById('trialExpiredLock');
+      const navUpgradeBtn = document.getElementById('navUpgradeBtn');
+
+      if (currentUser.isPremium) {
+        planBadge.textContent = 'PREMIUM';
+        planBadge.className = 'px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        countdownText.textContent = `${currentUser.premiumPlan === 'yearly' ? 'Yearly' : 'Monthly'} Premium Active`;
+        trialBanner.classList.add('hidden');
+        adBanner.classList.add('hidden');
+        watermark.classList.add('hidden');
+        lockOverlay.classList.add('hidden');
+        navUpgradeBtn.innerHTML = '<span>★ PREMIUM</span>';
+        navUpgradeBtn.className = 'btn-alive px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer';
+
+        document.getElementById('statPlan').textContent = 'Premium Active';
+        document.getElementById('statPlan').className = 'text-xl font-extrabold text-emerald-600 mt-1';
+        document.getElementById('statPlanSub').textContent = currentUser.cardLast4 ? `Card •••• ${currentUser.cardLast4}` : 'Unlocked';
+        document.getElementById('billTierName').textContent = 'SwiftBill Premium';
+        document.getElementById('billTierName').className = 'font-bold text-emerald-700';
+        document.getElementById('billValidity').textContent = currentUser.premiumPlan === 'yearly' ? 'Yearly Plan' : 'Monthly Plan';
+        if (currentUser.cardLast4) {
+          document.getElementById('savedCardRow').classList.remove('hidden');
+          document.getElementById('billCardMask').textContent = `•••• •••• •••• ${currentUser.cardLast4}`;
+        }
+        return;
+      }
+
+      adBanner.classList.remove('hidden');
+      watermark.classList.remove('hidden');
+      trialBanner.classList.remove('hidden');
+
+      const remaining = currentUser.trialEndsAt - Date.now();
+      if (remaining <= 0) {
+        planBadge.textContent = 'TRIAL ENDED';
+        planBadge.className = 'px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+        countdownText.textContent = '3-Day Free Tier ended • Pay with card';
+        document.getElementById('statPlan').textContent = 'Trial Expired';
+        document.getElementById('statPlan').className = 'text-xl font-extrabold text-rose-600 mt-1';
+        document.getElementById('billValidity').textContent = 'Expired';
+        lockOverlay.classList.remove('hidden');
+      } else {
+        lockOverlay.classList.add('hidden');
+        const d = Math.floor(remaining / (1000 * 60 * 60 * 24));
+        const h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((remaining / (1000 * 60)) % 60);
+        const s = Math.floor((remaining / 1000) % 60);
+        const str = `${d}d ${h}h ${m}m ${s}s left`;
+        planBadge.textContent = '3-DAY FREE';
+        planBadge.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+        countdownText.textContent = str;
+        document.getElementById('statPlan').textContent = '3-Day Free Tier';
+        document.getElementById('statPlanSub').textContent = str;
+        document.getElementById('billValidity').textContent = str;
+      }
+    }
+
+    function openUpgradeModal() {
+      updateCheckoutPricesByCurrency();
+      document.getElementById('cardError').classList.add('hidden');
+      document.getElementById('upgradeModal').classList.remove('hidden');
+    }
+    function closeUpgradeModal() { document.getElementById('upgradeModal').classList.add('hidden'); }
+
+    function updateCheckoutPricesByCurrency() {
+      const cur = currentUser ? currentUser.currency : '€';
+      const prices = { m: `${cur}9.00`, y: `${cur}75.00` };
+      document.getElementById('priceMonthly').innerHTML = `${prices.m}<span class="text-xs font-normal text-slate-500">/mo</span>`;
+      document.getElementById('priceYearly').innerHTML = `${prices.y}<span class="text-xs font-normal text-slate-500">/yr</span>`;
+      updateCheckoutAmount();
+    }
+
+    function updateCheckoutAmount() {
+      const plan = document.querySelector('input[name="billingPlan"]:checked').value;
+      const cur = currentUser ? currentUser.currency : '€';
+      const amt = plan === 'yearly' ? `${cur}75.00` : `${cur}9.00`;
+      document.getElementById('paySubmitBtn').textContent = `Pay ${amt} & Activate Premium Now`;
+    }
+
+    function formatCardNumber(input) {
+      let digits = input.value.replace(/\D/g, '').substring(0, 16);
+      const label = document.getElementById('cardBrandLabel');
+      if (digits.startsWith('4')) label.textContent = 'VISA';
+      else if (/^5[1-5]/.test(digits)) label.textContent = 'MASTERCARD';
+      else if (/^3[47]/.test(digits)) label.textContent = 'AMEX';
+      else label.textContent = 'VISA / MASTERCARD / AMEX';
+      input.value = digits.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function formatExpiry(input) {
+      let val = input.value.replace(/\D/g, '').substring(0, 4);
+      input.value = val.length >= 3 ? val.substring(0, 2) + '/' + val.substring(2) : val;
+    }
+
+    function processCardPayment(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('cardError');
+      errEl.textContent = 'Online card payments are not configured. No card has been charged and your plan has not changed. The application owner must connect and verify a payment provider first.';
+      errEl.classList.remove('hidden');
+      const btn = document.getElementById('paySubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Online payments not configured';
     }
 
     function switchView(viewName) {
       ['dashboard', 'create', 'records', 'clients', 'settings'].forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
         const tab = document.getElementById(`nav-${v}`);
-        if (tab) {
-          tab.classList.remove('border-brand-600', 'text-brand-600');
-          tab.classList.add('border-transparent', 'text-slate-600');
-        }
+        tab.classList.remove('border-brand-600', 'text-brand-600');
+        tab.classList.add('border-transparent', 'text-slate-600');
       });
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
       const activeTab = document.getElementById(`nav-${viewName}`);
-      if (activeTab) {
-        activeTab.classList.remove('border-transparent', 'text-slate-600');
-        activeTab.classList.add('border-brand-600', 'text-brand-600');
-      }
+      activeTab.classList.remove('border-transparent', 'text-slate-600');
+      activeTab.classList.add('border-brand-600', 'text-brand-600');
 
-      if (viewName === 'create') { populateCustomerSuggestions(); renderLivePreview(); }
+      if (viewName === 'create') renderLivePreview();
       if (viewName === 'records') renderRecordsTable();
       if (viewName === 'clients') renderCustomers();
       if (viewName === 'settings') loadSettingsForm();
     }
 
     function fmtMoney(amount) {
-      const cur = currentUser ? currentUser.currency : '₦';
+      const cur = currentUser ? currentUser.currency : '€';
       return `${cur}${Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
     function initEditor() {
-      const nextNum = (currentUser.documents.length + 1).toString().padStart(3, '0');
+      const nextNum = Date.now().toString().slice(-8);
       document.getElementById('docNumber').value = `INV-${nextNum}`;
       document.getElementById('paymentMode').value = 'FULL';
       document.getElementById('customAmountBox').classList.add('hidden');
       document.getElementById('customAmountPaid').value = '';
-      populateCustomerSuggestions();
       renderLineItemsEditor();
       renderLivePreview();
     }
 
-    function populateCustomerSuggestions() {
-      const dl = document.getElementById('customerNameSuggestions');
-      const names = new Set((currentUser.customers || []).map(c => c.name));
-      (currentUser.documents || []).forEach(d => { if (d.customer) names.add(d.customer); });
-      dl.innerHTML = Array.from(names).map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
-    }
-
     function onPaymentModeChange() {
       const mode = document.getElementById('paymentMode').value;
-      if (mode === 'CUSTOM') document.getElementById('customAmountBox').classList.remove('hidden');
-      else document.getElementById('customAmountBox').classList.add('hidden');
+      const customBox = document.getElementById('customAmountBox');
+      if (mode === 'CUSTOM') customBox.classList.remove('hidden');
+      else customBox.classList.add('hidden');
       renderLivePreview();
     }
 
@@ -806,13 +1367,37 @@
         const row = document.createElement('div');
         row.className = 'grid grid-cols-12 gap-1.5 items-center';
         row.innerHTML = `
-          <input type="text" value="${item.desc}" oninput="updateItem(${idx}, 'desc', this.value)" placeholder="Item description" class="col-span-5 px-2.5 py-2 text-xs rounded-lg border border-slate-300" />
-          <input type="number" value="${item.qty}" min="1" oninput="updateItem(${idx}, 'qty', this.value)" class="col-span-2 px-2 py-2 text-xs rounded-lg border border-slate-300 text-center font-mono" />
-          <input type="number" value="${item.price}" min="0" oninput="updateItem(${idx}, 'price', this.value)" class="col-span-3 px-2 py-2 text-xs rounded-lg border border-slate-300 text-right font-mono" />
-          <button type="button" onclick="removeItem(${idx})" class="col-span-2 py-2 text-xs font-bold text-rose-600 bg-rose-50 rounded-lg cursor-pointer">Remove</button>
+          <input type="text" value="${safeText(item.desc)}" oninput="updateItem(${idx}, 'desc', this.value)" placeholder="Item description" class="col-span-5 px-2.5 py-2 text-xs rounded-lg border border-slate-300" />
+          <input type="number" value="${item.qty}" min="1" oninput="updateItem(${idx}, 'qty', this.value)" title="Quantity" class="col-span-2 px-2 py-2 text-xs rounded-lg border border-slate-300 text-center font-mono" />
+          <input type="number" value="${item.price}" min="0" oninput="updateItem(${idx}, 'price', this.value)" title="Unit Price" class="col-span-3 px-2 py-2 text-xs rounded-lg border border-slate-300 text-right font-mono" />
+          <button type="button" id="mic-item-${idx}" onclick="dictateSpecificItem(${idx})" title="Voice Item" class="col-span-1 py-2 text-xs rounded-lg bg-slate-100 hover:bg-indigo-100 cursor-pointer">🎙️</button>
+          <button type="button" onclick="removeItem(${idx})" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-sm cursor-pointer">×</button>
         `;
         container.appendChild(row);
       });
+    }
+
+    function dictateSpecificItem(idx) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      const rec = new SpeechRec();
+      rec.lang = getSpeechLocale();
+      const btn = document.getElementById(`mic-item-${idx}`);
+      if (btn) btn.classList.add('voice-active');
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        const numMatch = spoken.replace(/,/g, '').match(/\d+(\.\d+)?/);
+        if (numMatch) {
+          lineItems[idx].price = parseFloat(numMatch[0]);
+          lineItems[idx].desc = spoken.replace(numMatch[0], '').trim() || spoken;
+        } else {
+          lineItems[idx].desc = spoken;
+        }
+        renderLineItemsEditor();
+        renderLivePreview();
+      };
+      rec.onend = () => { if (btn) btn.classList.remove('voice-active'); };
+      rec.start();
     }
 
     function addLineItem() {
@@ -847,7 +1432,10 @@
       if (mode === 'FULL') amountPaid = total;
       else if (mode === 'HALF') amountPaid = total * 0.5;
       else if (mode === 'CREDIT') amountPaid = 0;
-      else amountPaid = Math.min(total, Math.max(0, parseFloat(document.getElementById('customAmountPaid').value) || 0));
+      else if (mode === 'CUSTOM') {
+        const rawCustom = parseFloat(document.getElementById('customAmountPaid').value) || 0;
+        amountPaid = Math.min(total, Math.max(0, rawCustom));
+      }
 
       const balanceDue = Math.max(0, total - amountPaid);
       return { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode };
@@ -876,101 +1464,50 @@
 
       document.getElementById('prevItemsBody').innerHTML = lineItems.map(it => `
         <tr class="border-b border-slate-300">
-          <td class="py-2 px-2 border border-slate-400 text-slate-800 font-medium">${it.desc || 'Item'}</td>
-          <td class="py-2 px-2 border border-slate-400 text-center text-slate-600 font-mono">${it.qty}</td>
-          <td class="py-2 px-2 border border-slate-400 text-right text-slate-600 font-mono">${fmtMoney(it.price)}</td>
-          <td class="py-2 px-2 border border-slate-400 text-right font-bold text-slate-900 font-mono">${fmtMoney(it.qty * it.price)}</td>
+          <td class="py-2 px-2 border border-slate-300 text-slate-800 font-medium">${safeText(it.desc || 'Item')}</td>
+          <td class="py-2 px-2 border border-slate-300 text-center text-slate-600 font-mono">${it.qty}</td>
+          <td class="py-2 px-2 border border-slate-300 text-right text-slate-600 font-mono">${fmtMoney(it.price)}</td>
+          <td class="py-2 px-2 border border-slate-300 text-right font-bold text-slate-900 font-mono">${fmtMoney(it.qty * it.price)}</td>
         </tr>
       `).join('');
 
-      const t = calculateTotals();
-      document.getElementById('prevSubtotal').textContent = fmtMoney(t.subtotal);
+      const { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode } = calculateTotals();
+      document.getElementById('prevSubtotal').textContent = fmtMoney(subtotal);
       const discRow = document.getElementById('prevDiscountRow');
-      if (t.discountAmt > 0) {
+      if (discountAmt > 0) {
         discRow.classList.remove('hidden');
-        document.getElementById('prevDiscountAmt').textContent = `-${fmtMoney(t.discountAmt)}`;
-      } else discRow.classList.add('hidden');
-
-      document.getElementById('prevTaxAmt').textContent = fmtMoney(t.taxAmt);
-      document.getElementById('prevGrandTotal').textContent = fmtMoney(t.total);
-      document.getElementById('prevAmountPaid').textContent = fmtMoney(t.amountPaid);
-      document.getElementById('prevBalanceDue').textContent = fmtMoney(t.balanceDue);
+        document.getElementById('prevDiscountAmt').textContent = `-${fmtMoney(discountAmt)}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+      document.getElementById('prevTaxAmt').textContent = fmtMoney(taxAmt);
+      document.getElementById('prevGrandTotal').textContent = fmtMoney(total);
+      document.getElementById('prevAmountPaid').textContent = fmtMoney(amountPaid);
+      document.getElementById('prevBalanceDue').textContent = fmtMoney(balanceDue);
 
       const badge = document.getElementById('prevStatusBadge');
-      if (t.balanceDue === 0) {
-        badge.textContent = 'FULL PAID (DU)';
+      if (mode === 'FULL' || balanceDue === 0) {
+        badge.textContent = 'PAID IN FULL';
         badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700';
+      } else if (mode === 'HALF') {
+        badge.textContent = 'HALF PAID';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-700';
+      } else if (mode === 'CREDIT') {
+        badge.textContent = 'CREDIT / UNPAID';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700';
       } else {
-        badge.textContent = 'BALANCE DUE (BASHI)';
+        badge.textContent = 'PARTIAL / CUSTOM';
         badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-700';
       }
-    }
-
-    function formatDocForShare(doc) {
-      const itemsText = (doc.items || []).map(i => `- ${i.desc || 'Item'} (${i.qty} x ${fmtMoney(i.price)}) = ${fmtMoney(i.qty * i.price)}`).join('\n');
-      return [
-        `*${currentUser.bizName || 'SwiftBill'}* (${doc.type} #${doc.number})`,
-        currentUser.bizAddress ? `Address: ${currentUser.bizAddress}` : '',
-        `Customer: ${doc.customer}`,
-        `Date: ${doc.date}`,
-        `Items:\n${itemsText}`,
-        `Total: *${fmtMoney(doc.total)}*`,
-        `Paid: ${fmtMoney(doc.amountPaid)}`,
-        `Balance Due: *${fmtMoney(doc.balanceDue)}*`,
-        doc.notes ? `Note: ${doc.notes}` : ''
-      ].filter(Boolean).join('\n');
-    }
-
-    async function shareTextOrWhatsApp(text) {
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: currentUser.bizName || 'SwiftBill', text });
-          return;
-        } catch (_) {}
-      }
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(waUrl, '_blank');
-    }
-
-    function shareCurrentPreviewWhatsApp() {
-      const t = calculateTotals();
-      const doc = {
-        type: document.getElementById('docType').value,
-        number: document.getElementById('docNumber').value,
-        customer: document.getElementById('custName').value || 'Customer',
-        date: new Date().toLocaleDateString(),
-        items: lineItems,
-        total: t.total,
-        amountPaid: t.amountPaid,
-        balanceDue: t.balanceDue,
-        notes: document.getElementById('docNotes').value.trim()
-      };
-      shareTextOrWhatsApp(formatDocForShare(doc));
-    }
-
-    function shareSavedDoc(id) {
-      const doc = currentUser.documents.find(d => d.id === id);
-      if (doc) shareTextOrWhatsApp(formatDocForShare(doc));
-    }
-
-    function downloadSavedDoc(id) {
-      const doc = currentUser.documents.find(d => d.id === id);
-      if (!doc) return;
-      const blob = new Blob([formatDocForShare(doc)], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${doc.number}_${doc.customer.replace(/\s+/g, '_')}.txt`;
-      a.click();
-      showToast(`Downloaded ${doc.number}`);
     }
 
     async function saveDocument() {
       const custName = document.getElementById('custName').value.trim();
       if (!custName) { alert('Please enter customer name.'); return; }
-      const t = calculateTotals();
+      const { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode } = calculateTotals();
       const docNumber = document.getElementById('docNumber').value.trim();
       const docType = document.getElementById('docType').value;
-      const contact = document.getElementById('custContact').value.trim();
+      const customerContact = document.getElementById('custContact').value.trim();
       const notes = document.getElementById('docNotes').value.trim();
 
       const doc = {
@@ -978,31 +1515,46 @@
         number: docNumber,
         type: docType,
         customer: custName,
-        contact,
-        paymentMode: t.mode,
+        contact: customerContact,
+        paymentMode: mode,
         items: JSON.parse(JSON.stringify(lineItems)),
-        subtotal: t.subtotal,
-        discountAmt: t.discountAmt,
-        taxAmt: t.taxAmt,
-        total: t.total,
-        amountPaid: t.amountPaid,
-        balanceDue: t.balanceDue,
+        subtotal,
+        discountAmt,
+        taxAmt,
+        total,
+        amountPaid,
+        balanceDue,
         notes,
-        date: new Date().toLocaleDateString()
+        date: new Date().toLocaleDateString(),
+        business: {
+          name: currentUser.bizName || 'Business Name',
+          address: currentUser.bizAddress || '',
+          contact: currentUser.bizContact || currentUser.email || '',
+          logo: currentUser.bizLogo || '',
+          currency: currentUser.currency || '€'
+        }
       };
 
       try {
-        await apiRequest('/api/documents', {
+        const saved = await apiRequest('/api/documents', {
           method: 'POST',
-          body: JSON.stringify({ docNumber, docType, customerName: custName, customerContact: contact, paymentMode: t.mode, items: lineItems, subtotal: t.subtotal, discountAmt: t.discountAmt, taxAmt: t.taxAmt, total: t.total, amountPaid: t.amountPaid, balanceDue: t.balanceDue, notes })
+          body: JSON.stringify({
+            docNumber, docType, customerName: custName, customerContact,
+            paymentMode: mode, items: lineItems, subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, notes
+          })
         });
-      } catch (_) {}
-
-      currentUser.documents.unshift(doc);
-      if (!currentUser.customers.some(c => c.name.toLowerCase() === custName.toLowerCase())) {
-        currentUser.customers.unshift({ name: custName, phone: contact || 'N/A' });
+        if (!saved.document || !saved.document.id) throw new Error('The server did not return a saved document.');
+        doc.id = String(saved.document.id);
+      } catch (err) {
+        showToast(`Document was not synced: ${err.message}.`);
+        return;
       }
 
+      currentUser.documents.unshift(doc);
+      try {
+        const customerData = await apiRequest('/api/customers');
+        currentUser.customers = (customerData.customers || []).map(c => ({ id: c.id, name: c.name, phone: c.phone || '' }));
+      } catch (_) {}
       persistCurrentUser();
       refreshAllViews();
       initEditor();
@@ -1013,32 +1565,132 @@
     function refreshAllViews() {
       if (!currentUser) return;
       const docs = currentUser.documents || [];
-      const collected = docs.reduce((s, d) => s + (parseFloat(d.amountPaid) || 0), 0);
-      const balance = docs.reduce((s, d) => s + (parseFloat(d.balanceDue) || 0), 0);
+      const totalCollected = docs.reduce((s, d) => s + (parseFloat(d.amountPaid) || 0), 0);
+      const totalCreditDue = docs.reduce((s, d) => s + (parseFloat(d.balanceDue) || 0), 0);
 
-      document.getElementById('statPaid').textContent = fmtMoney(collected);
-      document.getElementById('statPending').textContent = fmtMoney(balance);
+      document.getElementById('statPaid').textContent = fmtMoney(totalCollected);
+      document.getElementById('statPending').textContent = fmtMoney(totalCreditDue);
       document.getElementById('statCount').textContent = docs.length;
-      document.getElementById('statCustomersCount').textContent = (currentUser.customers || []).length;
 
       const recent = document.getElementById('recentList');
       if (docs.length === 0) {
-        recent.innerHTML = '<p class="text-slate-400 py-6 text-center">No invoices created yet.</p>';
+        recent.innerHTML = '<p class="text-slate-400 py-8 text-center">No invoices created yet.</p>';
       } else {
         recent.innerHTML = docs.slice(0, 5).map(d => `
-          <div class="py-3 flex items-center justify-between gap-2">
+          <div class="py-3 flex items-center justify-between">
             <div>
-              <p class="font-bold text-slate-900">${d.customer} <span class="font-mono text-slate-400">#${d.number}</span></p>
-              <p class="text-xs text-slate-500">${d.date} • Paid ${fmtMoney(d.amountPaid)}</p>
+              <p class="font-bold text-slate-900">${safeText(d.customer)} <span class="text-xs font-mono text-slate-400 ml-1">#${safeText(d.number)}</span></p>
+              <p class="text-xs text-slate-500">${d.paymentMode} • Paid ${fmtMoney(d.amountPaid)} • ${d.date}</p>
             </div>
             <div class="text-right">
-              <p class="font-extrabold text-slate-900 font-mono">${fmtMoney(d.total)}</p>
+              <button onclick="openSavedDocument('${d.id}')" class="mb-1 text-xs font-bold text-brand-700 underline">View paper</button>
+              <p class="font-extrabold text-slate-900 font-mono">Total: ${fmtMoney(d.total)}</p>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${d.balanceDue === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                ${d.balanceDue === 0 ? 'PAID' : 'DUE: ' + fmtMoney(d.balanceDue)}
+                ${d.balanceDue === 0 ? 'SETTLED' : 'DUE: ' + fmtMoney(d.balanceDue)}
               </span>
             </div>
           </div>
         `).join('');
+      }
+    }
+
+    let activeHistoryDocument = null;
+
+    function safeText(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[ch]);
+    }
+
+    function openSavedDocument(id) {
+      const doc = (currentUser.documents || []).find(item => String(item.id) === String(id));
+      if (!doc) { showToast('This saved document could not be found.'); return; }
+      activeHistoryDocument = doc;
+      const biz = doc.business || {
+        name: currentUser.bizName || 'Business Name',
+        address: currentUser.bizAddress || '',
+        contact: currentUser.bizContact || currentUser.email || '',
+        logo: currentUser.bizLogo || '',
+        currency: currentUser.currency || '€'
+      };
+      const money = value => `${safeText(biz.currency || '€')}${(Number(value) || 0).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+      const items = Array.isArray(doc.items) ? doc.items : [];
+      const typeLabel = doc.type === 'RECEIPT' ? 'OFFICIAL RECEIPT' : safeText(doc.type || 'INVOICE');
+      const logo = biz.logo ? `<img src="${biz.logo}" alt="Business logo" style="width:76px;height:76px;object-fit:contain;border:1px solid #d1d5db;padding:5px;border-radius:8px">` : '';
+      document.getElementById('historyPaper').innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border-bottom:3px solid #111827;padding-bottom:18px;margin-bottom:22px">
+          <div style="display:flex;gap:12px;align-items:flex-start">${logo}<div>
+            <h2 style="font-size:22px;font-weight:800;margin:0">${safeText(biz.name)}</h2>
+            <p style="font-size:12px;white-space:pre-line;color:#475569;margin:5px 0">${safeText(biz.address)}</p>
+            <p style="font-size:12px;color:#475569;margin:0">${safeText(biz.contact)}</p>
+          </div></div>
+          <div style="text-align:right;min-width:120px">
+            <div style="display:inline-block;background:#111827;color:white;padding:7px 11px;font-size:12px;font-weight:800">${typeLabel}</div>
+            <p style="font-size:12px;font-weight:700;margin:8px 0 3px">#${safeText(doc.number)}</p>
+            <p style="font-size:11px;color:#64748b;margin:0">${safeText(doc.date)}</p>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:10px;background:#f8fafc;border:1px solid #cbd5e1;padding:12px;margin-bottom:18px">
+          <div><small style="font-size:10px;color:#64748b;font-weight:800">CUSTOMER</small><div style="font-weight:800">${safeText(doc.customer)}</div><div style="font-size:12px;color:#64748b">${safeText(doc.contact)}</div></div>
+          <div style="text-align:right;font-size:11px;font-weight:800">${safeText(doc.paymentMode || '')}</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px;table-layout:fixed">
+          <thead><tr style="background:#e2e8f0"><th style="border:1px solid #64748b;padding:9px;text-align:left;width:42%">Description</th><th style="border:1px solid #64748b;padding:9px;width:12%">Qty</th><th style="border:1px solid #64748b;padding:9px;text-align:right;width:22%">Unit Price</th><th style="border:1px solid #64748b;padding:9px;text-align:right;width:24%">Amount</th></tr></thead>
+          <tbody>${items.map(it => `<tr><td style="border:1px solid #64748b;padding:9px;overflow-wrap:anywhere">${safeText(it.desc || 'Item')}</td><td style="border:1px solid #64748b;padding:9px;text-align:center">${safeText(it.qty)}</td><td style="border:1px solid #64748b;padding:9px;text-align:right">${money(it.price)}</td><td style="border:1px solid #64748b;padding:9px;text-align:right">${money((Number(it.qty)||0)*(Number(it.price)||0))}</td></tr>`).join('')}</tbody>
+        </table>
+        <div style="max-width:320px;margin-left:auto;font-size:12px">
+          <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Subtotal</span><b>${money(doc.subtotal)}</b></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Discount</span><b>${money(doc.discountAmt)}</b></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Tax / VAT</span><b>${money(doc.taxAmt)}</b></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-top:2px solid #111827;font-size:15px"><b>Grand Total</b><b>${money(doc.total)}</b></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;color:#047857"><span>Amount Paid</span><b>${money(doc.amountPaid)}</b></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px dashed #94a3b8;color:#b45309"><b>Balance Due</b><b>${money(doc.balanceDue)}</b></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:20px;margin-top:45px;padding-top:12px;border-top:1px dashed #94a3b8;font-size:11px;color:#475569">
+          <div>${safeText(doc.notes || 'Thank you for your business!')}</div>
+          <div style="text-align:center;min-width:145px"><div style="border-top:1px solid #64748b;margin-top:28px;padding-top:5px">Authorized Signature</div></div>
+        </div>`;
+      document.getElementById('historyPreviewModal').classList.remove('hidden');
+    }
+
+    function closeHistoryPreview() {
+      document.getElementById('historyPreviewModal').classList.add('hidden');
+      activeHistoryDocument = null;
+    }
+
+    function printHistoryDocument() {
+      const paper = document.getElementById('historyPaper');
+      if (!paper || !activeHistoryDocument) return;
+      const w = window.open('', '_blank');
+      if (!w) { showToast('Allow pop-ups to print this document.'); return; }
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>SwiftBill ${safeText(activeHistoryDocument.number)}</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:Arial,sans-serif;color:#111827;margin:0}table{break-inside:auto}tr{break-inside:avoid}img{max-width:100%}</style></head><body>${paper.innerHTML}<script>window.onload=()=>{window.print()}<\/script></body></html>`);
+      w.document.close();
+    }
+
+    async function shareHistoryDocument() {
+      if (!activeHistoryDocument) return;
+      const d = activeHistoryDocument;
+      const paper = document.getElementById('historyPaper');
+      const businessName = (d.business && d.business.name) || currentUser.bizName || 'Business';
+      const fileName = `${String(d.type || 'document').toLowerCase()}-${String(d.number || 'copy').replace(/[^a-z0-9_-]/gi, '-')}.html`;
+      const standalone = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeText(d.type)} #${safeText(d.number)}</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:Arial,sans-serif;color:#111827;margin:20px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #64748b;padding:9px;overflow-wrap:anywhere}img{max-width:76px;max-height:76px}@media print{body{margin:0}}</style></head><body>${paper.innerHTML}</body></html>`;
+      const file = new File([standalone], fileName, { type: 'text/html' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          await navigator.share({ title: `${d.type || 'Invoice'} #${d.number} — ${businessName}`, files: [file] });
+          return;
+        }
+        const message = `${d.type || 'INVOICE'} #${d.number}\nBusiness: ${businessName}\nCustomer: ${d.customer}\nDate: ${d.date}\nTotal: ${fmtMoney(d.total)}\nPaid: ${fmtMoney(d.amountPaid)}\nBalance: ${fmtMoney(d.balanceDue)}\n\nUse Print / Save PDF to create a paper/PDF copy.`;
+        if (navigator.share) {
+          await navigator.share({ title: `${d.type || 'Invoice'} #${d.number}`, text: message });
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(message);
+          showToast('Summary copied. Use Print / Save PDF to create the full document.');
+        } else {
+          window.prompt('Copy this document summary:', message);
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') showToast('Sharing was not available. Try Print / Save PDF instead.');
       }
     }
 
@@ -1049,166 +1701,191 @@
       );
       const tbody = document.getElementById('recordsTableBody');
       if (docs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No documents found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No documents found. New invoices and receipts will appear here after saving.</td></tr>';
         return;
       }
       tbody.innerHTML = docs.map(d => `
         <tr class="hover:bg-slate-50 border-b border-slate-200">
-          <td class="py-3 px-2 border border-slate-300 font-mono font-bold">#${d.number}</td>
-          <td class="py-3 px-2 border border-slate-300 font-medium text-slate-900">${d.customer}</td>
-          <td class="py-3 px-2 border border-slate-300 text-right font-bold font-mono">${fmtMoney(d.total)}</td>
-          <td class="py-3 px-2 border border-slate-300 text-right font-semibold text-emerald-700 font-mono">${fmtMoney(d.amountPaid)}</td>
-          <td class="py-3 px-2 border border-slate-300 text-right font-bold text-amber-700 font-mono">${fmtMoney(d.balanceDue)}</td>
-          <td class="py-3 px-2 border border-slate-300 text-right whitespace-nowrap space-x-1">
-            <button onclick="shareSavedDoc('${d.id}')" class="btn-alive px-2 py-1 text-xs font-bold bg-emerald-600 text-white rounded cursor-pointer">Share</button>
-            <button onclick="downloadSavedDoc('${d.id}')" class="btn-alive px-2 py-1 text-xs font-bold bg-slate-800 text-white rounded cursor-pointer">Save</button>
-            <button onclick="deleteDoc('${d.id}')" class="text-xs text-rose-600 font-bold px-1.5 py-1 cursor-pointer">✕</button>
+          <td class="py-3 px-2 font-mono font-bold text-slate-700">#${safeText(d.number)}</td>
+          <td class="py-3 px-2 font-medium text-slate-900">${safeText(d.customer)}</td>
+          <td class="py-3 px-2 font-bold text-slate-900 font-mono">${fmtMoney(d.total)}</td>
+          <td class="py-3 px-2 font-semibold text-emerald-700 font-mono">${fmtMoney(d.amountPaid)}</td>
+          <td class="py-3 px-2 font-bold text-amber-700 font-mono">${fmtMoney(d.balanceDue)}</td>
+          <td class="py-3 px-2">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800">${safeText(d.paymentMode)}</span>
+          </td>
+          <td class="py-3 px-2 text-right space-x-2 whitespace-nowrap">
+            <button onclick="openSavedDocument('${d.id}')" class="text-xs font-bold text-brand-700 bg-brand-50 px-2 py-1.5 rounded cursor-pointer">View</button>
+            ${d.balanceDue > 0 ? `<button onclick="settleFullBalance('${d.id}')" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1.5 rounded cursor-pointer">Mark Paid</button>` : ''}
+            <button onclick="deleteDoc('${d.id}')" class="text-xs text-rose-600 hover:underline cursor-pointer">Delete</button>
           </td>
         </tr>
       `).join('');
     }
 
-    function deleteDoc(id) {
-      if (!confirm('Delete document?')) return;
-      currentUser.documents = currentUser.documents.filter(d => d.id !== id);
-      persistCurrentUser();
-      refreshAllViews();
-      renderRecordsTable();
+    async function settleFullBalance(id) {
+      const doc = currentUser.documents.find(d => d.id === id);
+      if (doc) {
+        try {
+          await apiRequest(`/api/documents/${encodeURIComponent(id)}/payment`, {
+            method: 'PATCH', body: JSON.stringify({ amountPaid: doc.total })
+          });
+          doc.amountPaid = doc.total;
+          doc.balanceDue = 0;
+          doc.paymentMode = 'FULL';
+          persistCurrentUser();
+          refreshAllViews();
+          renderRecordsTable();
+          showToast(`Payment updated for #${doc.number}.`);
+        } catch (err) {
+          showToast(`Payment update failed: ${err.message}`);
+        }
+      }
     }
 
-    function addCustomer(e) {
+    async function deleteDoc(id) {
+      if (!confirm('Delete this document?')) return;
+      try {
+        await apiRequest(`/api/documents/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        currentUser.documents = currentUser.documents.filter(d => String(d.id) !== String(id));
+        persistCurrentUser();
+        refreshAllViews();
+        renderRecordsTable();
+        showToast('Document deleted.');
+      } catch (err) {
+        showToast(`Could not delete document: ${err.message}`);
+      }
+    }
+
+    async function addCustomer(e) {
       e.preventDefault();
       const name = document.getElementById('newCustName').value.trim();
       const phone = document.getElementById('newCustPhone').value.trim();
-      currentUser.customers.unshift({ name, phone });
-      persistCurrentUser();
-      document.getElementById('newCustName').value = '';
-      document.getElementById('newCustPhone').value = '';
-      refreshAllViews();
-      renderCustomers();
-      showToast('Customer saved!');
+      if (!name) { showToast('Enter the customer name first.'); return; }
+      try {
+        await apiRequest('/api/customers', {
+          method: 'POST', body: JSON.stringify({ name, phone })
+        });
+        const result = await apiRequest('/api/customers');
+        currentUser.customers = (result.customers || []).map(c => ({ id: c.id, name: c.name, phone: c.phone || '' }));
+        persistCurrentUser();
+        document.getElementById('newCustName').value = '';
+        document.getElementById('newCustPhone').value = '';
+        renderCustomers();
+        showToast('Customer saved to cloud.');
+      } catch (err) {
+        showToast(`Customer was not saved: ${err.message}`);
+      }
     }
 
     function renderCustomers() {
       const list = document.getElementById('customersList');
-      const map = new Map();
-      (currentUser.customers || []).forEach(c => map.set(c.name.toLowerCase(), { name: c.name, phone: c.phone }));
-      (currentUser.documents || []).forEach(d => {
-        const key = (d.customer || '').toLowerCase();
-        if (key && !map.has(key)) map.set(key, { name: d.customer, phone: d.contact || 'N/A' });
-      });
-
-      const custs = Array.from(map.values());
+      const custs = currentUser.customers || [];
       if (custs.length === 0) {
-        list.innerHTML = '<p class="text-sm text-slate-400 col-span-full py-6 text-center">No customers saved yet.</p>';
+        list.innerHTML = '<p class="text-sm text-slate-400 col-span-full py-6 text-center">No customers yet.</p>';
         return;
       }
-
       list.innerHTML = custs.map(c => {
-        const custDocs = (currentUser.documents || []).filter(d => d.customer.toLowerCase() === c.name.toLowerCase());
-        const totalBought = custDocs.reduce((s, d) => s + (parseFloat(d.total) || 0), 0);
-        const safeName = encodeURIComponent(c.name);
-        const safePhone = encodeURIComponent(c.phone);
-
+        const nameArg = encodeURIComponent(c.name || '').replace(/'/g, '%27');
+        const phoneArg = encodeURIComponent(c.phone || '').replace(/'/g, '%27');
         return `
-          <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-3 shadow-sm">
+          <div class="p-4 rounded-xl border border-slate-200 flex items-center justify-between">
             <div>
-              <p class="font-bold text-slate-900 text-sm">${c.name}</p>
-              <p class="text-xs text-slate-500">${c.phone}</p>
-              <p class="text-xs font-bold text-brand-700 mt-1">Total Sales: ${custDocs.length} (${fmtMoney(totalBought)})</p>
+              <p class="font-bold text-slate-900 text-sm">${safeText(c.name)}</p>
+              <p class="text-xs text-slate-500">${safeText(c.phone)}</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="openCustomerSalesModal('${safeName}')" class="btn-alive flex-1 py-1.5 px-3 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">
-                View Sales
-              </button>
-              <button onclick="quickInvoiceFor('${safeName}', '${safePhone}')" class="btn-alive py-1.5 px-3 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">
-                + Bill
-              </button>
-            </div>
-          </div>
-        `;
+            <button onclick="quickInvoiceFor(decodeURIComponent('${nameArg}'), decodeURIComponent('${phoneArg}'))" class="btn-alive px-2.5 py-1 rounded-lg bg-brand-50 text-xs font-bold text-brand-700 cursor-pointer">+ Invoice</button>
+          </div>`;
       }).join('');
     }
 
-    function openCustomerSalesModal(encodedName) {
-      const custName = decodeURIComponent(encodedName);
-      const docs = (currentUser.documents || []).filter(d => d.customer.toLowerCase() === custName.toLowerCase());
-      const totalAmt = docs.reduce((s, d) => s + (parseFloat(d.total) || 0), 0);
-      const totalPaid = docs.reduce((s, d) => s + (parseFloat(d.amountPaid) || 0), 0);
-      const totalDue = docs.reduce((s, d) => s + (parseFloat(d.balanceDue) || 0), 0);
-
-      document.getElementById('modalCustTitle').textContent = `${custName} — Purchase History`;
-      document.getElementById('modalCustSummary').textContent = `Total Bought: ${fmtMoney(totalAmt)} • Paid: ${fmtMoney(totalPaid)} • Balance Due: ${fmtMoney(totalDue)}`;
-
-      const body = document.getElementById('modalCustDocsList');
-      if (docs.length === 0) {
-        body.innerHTML = '<p class="text-slate-400 text-center py-6">No purchases recorded for this customer yet.</p>';
-      } else {
-        body.innerHTML = docs.map(d => `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="font-mono font-bold text-slate-900">#${d.number}</span>
-                <span class="text-slate-500 ml-1 text-xs">(${d.type} - ${d.date})</span>
-              </div>
-              <span class="font-extrabold font-mono text-slate-900 text-sm">${fmtMoney(d.total)}</span>
-            </div>
-            <div class="text-xs text-slate-600">
-              ${(d.items || []).map(i => `${i.desc || 'Item'} (x${i.qty})`).join(', ')}
-            </div>
-            <div class="flex items-center justify-between pt-1 border-t border-slate-200">
-              <span class="text-xs font-semibold ${d.balanceDue === 0 ? 'text-emerald-700' : 'text-amber-700'}">
-                Paid: ${fmtMoney(d.amountPaid)} | Due: ${fmtMoney(d.balanceDue)}
-              </span>
-              <div class="flex gap-1.5">
-                <button onclick="shareSavedDoc('${d.id}')" class="btn-alive px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">WhatsApp / Share</button>
-                <button onclick="downloadSavedDoc('${d.id}')" class="btn-alive px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">Download</button>
-              </div>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      document.getElementById('customerSalesModal').classList.remove('hidden');
-    }
-
-    function closeCustomerSalesModal() {
-      document.getElementById('customerSalesModal').classList.add('hidden');
-    }
-
-    function quickInvoiceFor(encodedName, encodedPhone) {
+    function quickInvoiceFor(name, phone) {
       switchView('create');
-      document.getElementById('custName').value = decodeURIComponent(encodedName);
-      const phone = decodeURIComponent(encodedPhone);
-      if (phone && phone !== 'N/A') document.getElementById('custContact').value = phone;
+      document.getElementById('custName').value = name;
+      document.getElementById('custContact').value = phone;
       renderLivePreview();
     }
 
     function handleLogoUpload(input) {
-      const file = input.files && input.files[0];
+      const file = input && input.files && input.files[0];
       if (!file) return;
-
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please choose an image file such as JPG or PNG.');
+        input.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Logo is too large. Please choose an image under 5 MB.');
+        input.value = '';
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        currentUser.bizLogo = ev.target.result;
-        persistCurrentUser();
-        renderSettingsLogoPreview();
-        renderHeaderBranding();
-        renderLivePreview();
-        showToast('Business logo updated!');
+      reader.onerror = () => {
+        showToast('Could not read this image. Check your browser file/photo access and try again.');
+        input.value = '';
+      };
+      reader.onload = event => {
+        const image = new Image();
+        image.onerror = () => {
+          showToast('This image could not be opened. Try another JPG or PNG file.');
+          input.value = '';
+        };
+        image.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 600 / Math.max(image.width, image.height));
+          canvas.width = Math.max(1, Math.round(image.width * scale));
+          canvas.height = Math.max(1, Math.round(image.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { showToast('Your browser could not process this image.'); return; }
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          try {
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            apiRequest('/api/profile', {
+              method: 'PATCH',
+              body: JSON.stringify({
+                bizName: currentUser.bizName, bizAddress: currentUser.bizAddress || '',
+                bizContact: currentUser.bizContact || '', bizLogo: dataUrl,
+                currency: currentUser.currency || '€'
+              })
+            }).then(result => {
+              currentUser.bizLogo = result.user.biz_logo || dataUrl;
+              persistCurrentUser();
+              renderSettingsLogoPreview();
+              renderHeaderBranding();
+              renderLivePreview();
+              showToast('Business logo saved.');
+            }).catch(error => {
+              showToast(`Logo was not saved: ${error.message}`);
+            });
+          } catch (error) {
+            showToast('Could not save logo. Try a smaller image.');
+          }
+          input.value = '';
+        };
+        image.src = event.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function clearLogo() {
+    async function clearLogo() {
       currentUser.bizLogo = '';
-      const fileInp = document.getElementById('logoFileInput');
-      if (fileInp) fileInp.value = '';
-      persistCurrentUser();
-      renderSettingsLogoPreview();
-      renderHeaderBranding();
-      renderLivePreview();
-      showToast('Logo removed.');
+      try {
+        await apiRequest('/api/profile', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            bizName: currentUser.bizName, bizAddress: currentUser.bizAddress || '',
+            bizContact: currentUser.bizContact || '', bizLogo: '',
+            currency: currentUser.currency || '€'
+          })
+        });
+        persistCurrentUser();
+        renderSettingsLogoPreview();
+        renderHeaderBranding();
+        renderLivePreview();
+        showToast('Logo removed.');
+      } catch (err) {
+        showToast(`Logo could not be removed: ${err.message}`);
+      }
     }
 
     function renderSettingsLogoPreview() {
@@ -1225,49 +1902,61 @@
     }
 
     function loadSettingsForm() {
-      document.getElementById('setBizName').value = currentUser.bizName || '';
+      document.getElementById('setBizName').value = currentUser.bizName;
       document.getElementById('setBizAddress').value = currentUser.bizAddress || '';
       document.getElementById('setBizContact').value = currentUser.bizContact || '';
-      document.getElementById('setCurrency').value = currentUser.currency || '₦';
+      document.getElementById('setCurrency').value = currentUser.currency;
       renderSettingsLogoPreview();
       populateLanguageSelects();
     }
 
-    function saveSettings() {
+    async function saveSettings() {
       currentUser.bizName = document.getElementById('setBizName').value.trim() || currentUser.bizName;
       currentUser.bizAddress = document.getElementById('setBizAddress').value.trim();
       currentUser.bizContact = document.getElementById('setBizContact').value.trim();
       currentUser.currency = document.getElementById('setCurrency').value;
-      persistCurrentUser();
-      renderHeaderBranding();
-      refreshAllViews();
-      renderLivePreview();
-      showToast('Business profile saved!');
-    }
-
-    function openUpgradeModal() { document.getElementById('upgradeModal').classList.remove('hidden'); }
-    function closeUpgradeModal() { document.getElementById('upgradeModal').classList.add('hidden'); }
-    function processCardPayment(e) {
-      e.preventDefault();
-      currentUser.isPremium = true;
-      persistCurrentUser();
-      closeUpgradeModal();
-      showToast('Premium active!');
+      try {
+        const result = await apiRequest('/api/profile', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            bizName: currentUser.bizName, bizAddress: currentUser.bizAddress,
+            bizContact: currentUser.bizContact, bizLogo: currentUser.bizLogo,
+            currency: currentUser.currency
+          })
+        });
+        currentUser.bizName = result.user.biz_name;
+        currentUser.bizAddress = result.user.biz_address || '';
+        currentUser.bizContact = result.user.biz_contact || '';
+        currentUser.bizLogo = result.user.biz_logo || '';
+        currentUser.currency = result.user.currency || '€';
+        persistCurrentUser();
+        renderHeaderBranding();
+        updateSubscriptionUI();
+        refreshAllViews();
+        renderLivePreview();
+        showToast('Business profile saved.');
+      } catch (err) {
+        showToast(`Profile was not saved: ${err.message}`);
+      }
     }
 
     function exportCSV() {
       const docs = currentUser.documents || [];
-      if (!docs.length) { alert('No documents to export.'); return; }
-      const rows = [['Number', 'Customer', 'Total', 'Paid', 'Balance', 'Date']];
-      docs.forEach(d => rows.push([d.number, `"${d.customer}"`, d.total, d.amountPaid, d.balanceDue, d.date]));
-      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+      if (docs.length === 0) { alert('No records to export yet.'); return; }
+      const rows = [['Number', 'Customer', 'Total', 'Paid', 'BalanceDue', 'Mode', 'Date']];
+      docs.forEach(d => rows.push([d.number, `"${d.customer}"`, d.total, d.amountPaid, d.balanceDue, d.paymentMode, d.date]));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `${(currentUser.bizName || 'SwiftBill').replace(/\s+/g, '_')}_Ledger.csv`;
+      a.download = `${currentUser.bizName.replace(/\s+/g, '_')}_Ledger.csv`;
       a.click();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      if (!localStorage.getItem(SELECTED_LANG_KEY)) {
+        localStorage.setItem(SELECTED_LANG_KEY, 'en');
+      }
       populateLanguageSelects();
       populateCurrencySelects();
       loadSession();
