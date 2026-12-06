@@ -1,49 +1,78 @@
-CREATE TABLE users (
+
+-- SwiftBill Database Schema
+-- PostgreSQL
+-- Safe to execute more than once.
+
+CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     biz_name VARCHAR(255) NOT NULL,
-    biz_address TEXT,
-    biz_contact VARCHAR(255),
-    biz_logo TEXT,
-    currency VARCHAR(10) DEFAULT '₦',
+    biz_address TEXT DEFAULT '',
+    biz_contact VARCHAR(255) DEFAULT '',
+    biz_logo TEXT DEFAULT '',
+    currency VARCHAR(10) DEFAULT 'NGN',
     is_premium BOOLEAN DEFAULT FALSE,
     premium_plan VARCHAR(20),
-    trial_ends_at TIMESTAMP NOT NULL,
+    trial_ends_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE customers (
+ALTER TABLE users ADD COLUMN IF NOT EXISTS biz_address TEXT DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS biz_contact TEXT DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS biz_logo TEXT DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS currency VARCHAR(10) DEFAULT 'NGN';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_premium BOOLEAN DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_plan VARCHAR(20);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMP;
+
+CREATE TABLE IF NOT EXISTS customers (
     id SERIAL PRIMARY KEY,
-    user_id INT REFERENCES users(id) ON DELETE CASCADE,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
-    phone_or_email VARCHAR(255),
+    phone_or_email VARCHAR(255) DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE documents (
+CREATE TABLE IF NOT EXISTS documents (
     id SERIAL PRIMARY KEY,
-    user_id INT REFERENCES users(id) ON DELETE CASCADE,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     customer_id INT REFERENCES customers(id) ON DELETE SET NULL,
     doc_number VARCHAR(50) NOT NULL,
     doc_type VARCHAR(20) NOT NULL,
     payment_mode VARCHAR(20) NOT NULL,
     subtotal DECIMAL(12,2) NOT NULL,
-    discount_amt DECIMAL(12,2) DEFAULT 0.00,
-    tax_amt DECIMAL(12,2) DEFAULT 0.00,
+    discount_amt DECIMAL(12,2) DEFAULT 0,
+    tax_amt DECIMAL(12,2) DEFAULT 0,
     total DECIMAL(12,2) NOT NULL,
     amount_paid DECIMAL(12,2) NOT NULL,
     balance_due DECIMAL(12,2) NOT NULL,
-    notes TEXT,
+    notes TEXT DEFAULT '',
     doc_date DATE DEFAULT CURRENT_DATE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    business_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, doc_number)
 );
 
-CREATE TABLE document_items (
+ALTER TABLE documents
+ADD COLUMN IF NOT EXISTS business_snapshot JSONB
+NOT NULL DEFAULT '{}'::jsonb;
+
+CREATE TABLE IF NOT EXISTS document_items (
     id SERIAL PRIMARY KEY,
-    document_id INT REFERENCES documents(id) ON DELETE CASCADE,
+    document_id INT NOT NULL
+        REFERENCES documents(id) ON DELETE CASCADE,
     description VARCHAR(255) NOT NULL,
     qty DECIMAL(10,2) NOT NULL,
     unit_price DECIMAL(12,2) NOT NULL,
     line_total DECIMAL(12,2) NOT NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_documents_user_created
+ON documents(user_id, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_customers_user_created
+ON customers(user_id, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_document_items_document
+ON document_items(document_id);
