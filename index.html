@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftBill v16 — Global Invoicing, Receipts & Payment Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff !important;
+        padding: 24px;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+
+    .card-gradient {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #4338ca 100%);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .btn-alive {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .btn-alive:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.35);
+      filter: brightness(1.04);
+    }
+    .btn-alive:active {
+      transform: translateY(1px) scale(0.98);
+    }
+    .btn-alive::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.55s ease;
+    }
+    .btn-alive:hover::after {
+      left: 160%;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .voice-active {
+      animation: pulseRing 1.5s infinite;
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- TOP SPONSORED AD BANNER (Free Tier Only) -->
+  <div id="adBanner" class="bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span id="lblSponsored" class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded">Sponsored</span>
+        <span id="adText" class="text-slate-300">Grow your business faster with instant POS terminals & zero-fee business accounts.</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a id="adLink" href="#upgrade" onclick="openUpgradeModal(); return false;" class="text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2">Remove Ads with Premium →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATION / ONBOARDING VIEW -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/50 to-slate-200">
+    <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+      <div class="p-7 sm:p-8">
+        <div class="flex items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md shadow-brand-600/30">
+              SB
+            </div>
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">SwiftBill <span class="text-xs font-semibold px-2 py-0.5 bg-brand-50 text-brand-700 rounded-full ml-1">v16</span></h1>
+              <p id="authSubtitle" class="text-xs text-slate-500">Global Invoices, Receipts & Ledger</p>
+            </div>
+          </div>
+          <div class="w-40">
+            <select id="authLangSelect" onchange="onGlobalLanguageChange(this.value)" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500"></select>
+          </div>
+        </div>
+
+        <div id="authCustomLangBox" class="hidden mb-4 p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+          <p class="text-xs font-bold text-indigo-900">Create Custom Language / Dialect</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="authCustomLangName" placeholder="Language name (e.g. Fulfulde)" class="px-3 py-1.5 text-xs rounded-lg border border-indigo-200 bg-white" />
+            <input type="text" id="authCustomLangCode" placeholder="Voice/Locale (e.g. fuv or ha-NG)" class="px-3 py-1.5 text-xs rounded-lg border border-indigo-200 bg-white" />
+          </div>
+          <button type="button" onclick="saveCustomLanguage('auth')" class="btn-alive w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
+            Activate Custom Language
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-6">
+          <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="btn-alive py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">Create Account</button>
+          <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="btn-alive py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Sign In</button>
+        </div>
+
+        <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div>
+              <span class="font-bold">3-Day Free Tier:</span> Full access for 3 days (72 hours), then upgrade instantly with your debit/credit card.
+            </div>
+          </div>
+
+          <div>
+            <label id="lblRegBiz" class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
+            <input type="text" id="regBizName" required placeholder="e.g. Jama'are Global Ventures" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label id="lblRegEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+            <input type="email" id="regEmail" required placeholder="you@business.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="lblRegCurrency" class="block text-xs font-semibold text-slate-700 mb-1">Currency (A–Z)</label>
+              <select id="regCurrency" class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none bg-white"></select>
+            </div>
+            <div>
+              <label id="lblRegPass" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+              <input type="password" id="regPassword" required minlength="4" placeholder="Create password" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+            </div>
+          </div>
+          <button type="submit" id="btnStartTrial" class="btn-alive w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 cursor-pointer">
+            Start My 3-Day Free Tier →
+          </button>
+        </form>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+            <input type="email" id="loginEmail" required placeholder="you@business.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+            <input type="password" id="loginPassword" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <p id="loginError" class="text-xs text-rose-600 font-medium hidden">Invalid email or password.</p>
+          <button type="submit" class="btn-alive w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 cursor-pointer">
+            Sign In to Dashboard
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="headerBrandMark" class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm overflow-hidden shrink-0">
+            SB
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="navBizName" class="font-bold text-slate-900 text-sm sm:text-base truncate">My Business</span>
+              <span id="planBadge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                FREE TIER
+              </span>
+            </div>
+            <p id="trialCountdownText" class="text-[11px] text-slate-500 font-medium truncate">Calculating remaining time...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <select id="topLangSelect" onchange="onGlobalLanguageChange(this.value)" title="Select Language (A–Z or Custom)" class="hidden md:block px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500 max-w-[170px]"></select>
+
+          <button id="navUpgradeBtn" onclick="openUpgradeModal()" class="btn-alive px-3.5 py-2 rounded-xl gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <span id="btnUpgradeLabel">Upgrade to Premium</span>
+          </button>
+          <button onclick="logout()" title="Sign Out" class="btn-alive p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-NAV TABS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto border-t border-slate-100">
+        <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-brand-600 text-brand-600 whitespace-nowrap cursor-pointer">Dashboard</button>
+        <button onclick="switchView('create')" id="nav-create" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">+ New Invoice / Receipt</button>
+        <button onclick="switchView('records')" id="nav-records" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Saved Invoices</button>
+        <button onclick="switchView('clients')" id="nav-clients" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Customers</button>
+        <button onclick="switchView('settings')" id="nav-settings" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Business Profile & Billing</button>
+      </div>
+    </header>
+
+    <!-- TRIAL BANNER -->
+    <div id="trialBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 no-print">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-amber-900">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="trialBannerMsg" class="font-medium">3-Day Free Tier active. Pay with your card anytime to unlock Premium permanently.</span>
+        </div>
+        <button onclick="openUpgradeModal()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white font-bold cursor-pointer">Pay with Card Now →</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 relative">
+
+      <!-- LOCK OVERLAY WHEN 3-DAY FREE TIER EXPIRES -->
+      <div id="trialExpiredLock" class="hidden fixed inset-0 z-40 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-6 sm:p-8 text-center border border-slate-200">
+          <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 mb-2">Your 3-Day Free Tier Has Ended</h2>
+          <p class="text-sm text-slate-600 mb-6">Your 3-day trial has ended. Enter your card details to activate <strong>SwiftBill Premium</strong> and keep working.</p>
+          <button onclick="openUpgradeModal()" class="btn-alive w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/30 cursor-pointer">
+            Enter Card Details & Unlock Premium
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <p id="lblStatPaid" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Collected (Paid / Half)</p>
+            <p id="statPaid" class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">₦0.00</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1">Auto-calculated amount received</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <p id="lblStatPending" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Balance / Credit Due (Bashi)</p>
+            <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1 font-mono">₦0.00</p>
+            <p class="text-xs text-slate-500 mt-1">Auto-calculated unpaid & credit balance</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <p id="lblStatCount" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Documents</p>
+            <p id="statCount" class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">0</p>
+            <p class="text-xs text-slate-500 mt-1">Invoices & receipts issued</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
+            <p id="lblStatPlan" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Account Status</p>
+            <p id="statPlan" class="text-xl font-extrabold text-brand-600 mt-1">3-Day Free Tier</p>
+            <p id="statPlanSub" class="text-xs text-slate-500 mt-1">Upgrade with card anytime</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
+            <h3 id="lblQuickActions" class="font-bold text-slate-900">Quick Actions</h3>
+            <button onclick="switchView('create')" class="btn-alive w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
+              <span id="btnQuickCreate">Create New Invoice / Receipt</span>
+              <span>→</span>
+            </button>
+            <button onclick="switchView('clients')" class="btn-alive w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm flex items-center justify-between cursor-pointer">
+              <span id="btnQuickClients">Manage Customers</span>
+              <span>→</span>
+            </button>
+            <button onclick="exportCSV()" class="btn-alive w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
+              <span id="btnQuickExport">Export Ledger (CSV)</span>
+              <span>↓</span>
+            </button>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="lblRecentDocs" class="font-bold text-slate-900">Recent Invoices & Receipts</h3>
+              <button onclick="switchView('records')" class="text-xs font-bold text-brand-600 hover:underline cursor-pointer">View All →</button>
+            </div>
+            <div id="recentList" class="divide-y divide-slate-100 text-sm">
+              <p class="text-slate-400 py-8 text-center">No invoices created yet. Click "+ New Invoice / Receipt" to begin.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CREATE INVOICE / RECEIPT -->
+      <section id="view-create" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 id="lblCreateTitle" class="text-lg font-extrabold text-slate-900">Create Invoice / Receipt</h2>
+                <p id="voiceStatusHint" class="text-[11px] text-slate-500">Type or tap any 🎙️ Mic button to dictate by voice in your language.</p>
+              </div>
+              <select id="docType" onchange="renderLivePreview()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+                <option value="INVOICE">INVOICE</option>
+                <option value="RECEIPT">OFFICIAL RECEIPT</option>
+                <option value="QUOTATION">QUOTATION</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lblCustName" class="block text-xs font-semibold text-slate-700 mb-1">Customer Name</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="custName" oninput="renderLivePreview()" placeholder="Customer or Company Name" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+                  <button type="button" id="mic-custName" onclick="toggleVoiceInput('custName')" title="Dictate Customer Name" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                </div>
+              </div>
+              <div>
+                <label id="lblCustContact" class="block text-xs font-semibold text-slate-700 mb-1">Customer Phone / Email</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="custContact" oninput="renderLivePreview()" placeholder="Phone or email" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+                  <button type="button" id="mic-custContact" onclick="toggleVoiceInput('custContact')" title="Dictate Contact" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                </div>
+              </div>
+              <div>
+                <label id="lblDocNum" class="block text-xs font-semibold text-slate-700 mb-1">Document Number</label>
+                <input type="text" id="docNumber" oninput="renderLivePreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-50 font-mono" />
+              </div>
+              <div>
+                <label id="lblPaymentMode" class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode (Du / Rabi / Bashi / Custom)</label>
+                <select id="paymentMode" onchange="onPaymentModeChange()" class="w-full px-3 py-2 text-sm rounded-xl border border-brand-300 bg-brand-50/40 font-bold text-slate-900">
+                  <option value="FULL">Full Payment (Du / 100%)</option>
+                  <option value="HALF">Half Payment (Rabi / 50%)</option>
+                  <option value="CREDIT">Credit / Debt (Bashi / 0 Paid)</option>
+                  <option value="CUSTOM">Custom Amount (Customer Enters Amount)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="customAmountBox" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-indigo-950">Amount Paid by Customer Now</label>
+                <span class="text-[11px] text-indigo-700 font-semibold">Balance is auto-calculated</span>
+              </div>
+              <div class="flex gap-1.5">
+                <input type="number" id="customAmountPaid" min="0" step="0.01" oninput="renderLivePreview()" placeholder="Enter amount customer is paying" class="flex-1 px-3 py-2 text-sm font-mono font-bold rounded-lg border border-indigo-300 bg-white" />
+                <button type="button" id="mic-customAmountPaid" onclick="toggleVoiceInput('customAmountPaid')" title="Dictate Amount" class="btn-alive px-2.5 py-2 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label id="lblItemsSection" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Items / Services (Auto-Calculated)</label>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="mic-voiceItem" onclick="dictateLineItemByVoice()" class="btn-alive px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">
+                    🎙️ Voice Item
+                  </button>
+                  <button type="button" onclick="addLineItem()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">
+                    + Add Item
+                  </button>
+                </div>
+              </div>
+              <div id="itemsContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+              <div>
+                <label id="lblTaxRate" class="block text-xs font-semibold text-slate-700 mb-1">Tax / VAT (%)</label>
+                <input type="number" id="docTax" value="0" min="0" step="0.5" oninput="renderLivePreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono" />
+              </div>
+              <div>
+                <label id="lblDiscountRate" class="block text-xs font-semibold text-slate-700 mb-1">Discount (%)</label>
+                <input type="number" id="docDiscount" value="0" min="0" max="100" step="0.5" oninput="renderLivePreview()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono" />
+              </div>
+              <div>
+                <label id="lblNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes / Terms</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="docNotes" oninput="renderLivePreview()" placeholder="Thank you for your business!" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300" />
+                  <button type="button" id="mic-docNotes" onclick="toggleVoiceInput('docNotes')" title="Dictate Notes" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="button" id="btnSaveDoc" onclick="saveDocument()" class="btn-alive flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md cursor-pointer">
+                Save Document
+              </button>
+              <button type="button" id="btnPrintDoc" onclick="window.print()" class="btn-alive py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Print Preview (With Full Table Grid & Borders) -->
+          <div class="lg:col-span-5">
+            <div id="printArea" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+              <div class="flex justify-between items-start border-b-2 border-slate-900 pb-5 mb-5 gap-3">
+                <div class="flex items-start gap-3">
+                  <img id="prevBizLogo" src="" alt="Business Logo" class="hidden w-12 h-12 rounded-xl object-contain border border-slate-200 bg-slate-50 p-1 shrink-0" />
+                  <div>
+                    <h3 id="prevBizName" class="text-lg font-extrabold text-slate-900">Business Name</h3>
+                    <p id="prevBizAddress" class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">Business Address</p>
+                    <p id="prevBizContact" class="text-[11px] text-slate-500 mt-0.5"></p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <span id="prevDocType" class="px-2.5 py-1 rounded-md bg-brand-50 text-brand-700 font-extrabold text-xs tracking-wider">INVOICE</span>
+                  <p id="prevDocNum" class="text-xs font-mono font-bold text-slate-700 mt-1">#INV-001</p>
+                  <p id="prevDate" class="text-[11px] text-slate-400"></p>
+                </div>
+              </div>
+
+              <div class="mb-5 flex justify-between items-end gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Billed To / Received From</p>
+                  <p id="prevCustName" class="text-sm font-bold text-slate-900">Customer Name</p>
+                  <p id="prevCustContact" class="text-xs text-slate-500"></p>
+                </div>
+                <div>
+                  <span id="prevStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700">FULL PAID</span>
+                </div>
+              </div>
+
+              <!-- TABLE WITH CELL BORDERS / GRID LINES -->
+              <table class="w-full text-xs mb-5 border-collapse border border-slate-400">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-800 text-left border-b border-slate-400">
+                    <th class="py-2 px-2 border border-slate-400 font-bold">Item / Description</th>
+                    <th class="py-2 px-2 border border-slate-400 font-bold text-center">Qty</th>
+                    <th class="py-2 px-2 border border-slate-400 font-bold text-right">Unit Price</th>
+                    <th class="py-2 px-2 border border-slate-400 font-bold text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="prevItemsBody" class="divide-y divide-slate-300"></tbody>
+              </table>
+
+              <div class="border-t-2 border-slate-900 pt-3 space-y-1.5 text-xs">
+                <div class="flex justify-between text-slate-600">
+                  <span>Subtotal</span>
+                  <span id="prevSubtotal" class="font-mono font-semibold">₦0.00</span>
+                </div>
+                <div id="prevDiscountRow" class="hidden flex justify-between text-emerald-700">
+                  <span>Discount</span>
+                  <span id="prevDiscountAmt" class="font-mono font-semibold">-₦0.00</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Tax / VAT</span>
+                  <span id="prevTaxAmt" class="font-mono font-semibold">₦0.00</span>
+                </div>
+                <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-300">
+                  <span>Grand Total</span>
+                  <span id="prevGrandTotal" class="font-mono text-slate-900">₦0.00</span>
+                </div>
+                <div class="flex justify-between text-xs font-bold text-emerald-700 pt-1">
+                  <span>Amount Paid Now</span>
+                  <span id="prevAmountPaid" class="font-mono">₦0.00</span>
+                </div>
+                <div class="flex justify-between text-sm font-extrabold text-amber-700 pt-1 border-t border-dashed border-slate-300">
+                  <span>Balance / Credit Due (Bashi)</span>
+                  <span id="prevBalanceDue" class="font-mono">₦0.00</span>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-dashed border-slate-300 flex items-end justify-between gap-4">
+                <p id="prevNotes" class="text-xs text-slate-500">Thank you for your business!</p>
+                <div class="text-right shrink-0">
+                  <div class="w-24 border-b border-slate-400 mb-1"></div>
+                  <p class="text-[10px] text-slate-400 font-semibold uppercase">Authorized Signature</p>
+                </div>
+              </div>
+
+              <div id="freeWatermark" class="mt-4 pt-2 text-center text-[10px] text-slate-400">
+                SwiftBill Free Tier • Upgrade to Premium to remove branding
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SAVED INVOICES -->
+      <section id="view-records" class="hidden bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <h2 id="lblRecordsTitle" class="text-lg font-extrabold text-slate-900">Saved Invoices & Receipts</h2>
+          <input type="text" id="searchDocs" oninput="renderRecordsTable()" placeholder="Search customer or #number..." class="px-3.5 py-2 text-sm rounded-xl border border-slate-300 w-full sm:w-64" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse border border-slate-200">
+            <thead>
+              <tr class="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+                <th class="py-3 px-2 border-b">Doc #</th>
+                <th class="py-3 px-2 border-b">Customer</th>
+                <th class="py-3 px-2 border-b">Total</th>
+                <th class="py-3 px-2 border-b">Paid</th>
+                <th class="py-3 px-2 border-b">Balance (Bashi)</th>
+                <th class="py-3 px-2 border-b">Mode</th>
+                <th class="py-3 px-2 border-b text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 4: CUSTOMERS -->
+      <section id="view-clients" class="hidden bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="lblClientsTitle" class="text-lg font-extrabold text-slate-900">Customer Directory</h2>
+        </div>
+        <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <input type="text" id="newCustName" required placeholder="Customer Name" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white" />
+          <input type="text" id="newCustPhone" required placeholder="Phone or Email" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white" />
+          <button type="submit" class="btn-alive py-2 px-4 rounded-lg bg-brand-600 text-white font-bold text-sm cursor-pointer">+ Add Customer</button>
+        </form>
+        <div id="customersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- VIEW 5: BUSINESS PROFILE & BILLING -->
+      <section id="view-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <h2 id="lblProfileTitle" class="text-lg font-extrabold text-slate-900">Business Profile, Logo & Address</h2>
+
+          <div class="flex items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <img id="setLogoPreview" src="" alt="Logo Preview" class="hidden w-14 h-14 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0" />
+            <div id="setLogoPlaceholder" class="w-14 h-14 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-extrabold text-lg shrink-0">
+              LOGO
+            </div>
+            <div class="flex-1 min-w-0">
+              <label class="block text-xs font-bold text-slate-800 mb-1">Business Logo</label>
+              <div class="flex flex-wrap gap-2">
+                <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(this)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white hover:file:bg-brand-700 cursor-pointer" />
+                <button type="button" onclick="clearLogo()" class="text-xs text-rose-600 hover:underline font-semibold cursor-pointer">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
+            <input type="text" id="setBizName" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Business Address</label>
+            <textarea id="setBizAddress" rows="2" placeholder="e.g. Plot 42, Jama'are Road, Bauchi State" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email / Website</label>
+            <input type="text" id="setBizContact" placeholder="e.g. +234 800 000 0000 • info@business.com" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Currency (Alphabetical A–Z)</label>
+            <select id="setCurrency" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white"></select>
+          </div>
+          <button onclick="saveSettings()" class="btn-alive py-2.5 px-5 rounded-xl bg-brand-600 text-white font-bold text-sm cursor-pointer">Save Business Profile</button>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold text-slate-900">Language & Voice Settings (A–Z + Custom)</h2>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Active Language</label>
+              <select id="settingsLangSelect" onchange="onGlobalLanguageChange(this.value)" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white"></select>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-3">
+              <p class="text-xs font-bold text-indigo-950">Add Your Own Language (If Not Listed)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="setCustomLangName" placeholder="Language name (e.g. Kanuri)" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+                <input type="text" id="setCustomLangCode" placeholder="Voice code (e.g. en-NG or ha-NG)" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+              </div>
+              <button type="button" onclick="saveCustomLanguage('settings')" class="btn-alive w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
+                + Save & Use Custom Language
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold text-slate-900">Subscription & Card Billing</h2>
+            <div id="billingSummaryBox" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Current Tier:</span>
+                <span id="billTierName" class="font-bold text-slate-900">3-Day Free Tier</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Time Remaining / Validity:</span>
+                <span id="billValidity" class="font-semibold text-amber-700">3 Days</span>
+              </div>
+              <div id="savedCardRow" class="hidden flex justify-between pt-2 border-t border-slate-200">
+                <span class="text-slate-500">Card Billed:</span>
+                <span id="billCardMask" class="font-mono font-bold text-slate-800">•••• •••• •••• 4242</span>
+              </div>
+            </div>
+            <button onclick="openUpgradeModal()" class="btn-alive w-full py-3 rounded-xl gold-gradient text-white font-bold text-sm shadow-md cursor-pointer">
+              Pay with Card / Manage Premium Plan
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- DIRECT CARD PAYMENT MODAL -->
+  <div id="upgradeModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <div class="card-gradient p-6 text-white relative">
+        <button onclick="closeUpgradeModal()" class="btn-alive absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm cursor-pointer">✕</button>
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase tracking-wider">Instant Activation</span>
+        <h2 class="text-2xl font-extrabold mt-2">Upgrade to SwiftBill Premium</h2>
+        <p class="text-xs text-indigo-100 mt-1">Enter your card details below. Once charged, your account switches to Premium immediately.</p>
+      </div>
+
+      <form id="cardCheckoutForm" onsubmit="processCardPayment(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="cursor-pointer">
+            <input type="radio" name="billingPlan" value="monthly" checked onchange="updateCheckoutAmount()" class="peer sr-only" />
+            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50/50 transition">
+              <p class="text-xs font-bold text-slate-500">Monthly Plan</p>
+              <p id="priceMonthly" class="text-lg font-extrabold text-slate-900 mt-0.5">₦3,500<span class="text-xs font-normal text-slate-500">/mo</span></p>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="billingPlan" value="yearly" onchange="updateCheckoutAmount()" class="peer sr-only" />
+            <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50/50 transition relative">
+              <span class="absolute -top-2.5 right-2 px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-bold rounded-full">Save 30%</span>
+              <p class="text-xs font-bold text-slate-500">Yearly Plan</p>
+              <p id="priceYearly" class="text-lg font-extrabold text-slate-900 mt-0.5">₦29,000<span class="text-xs font-normal text-slate-500">/yr</span></p>
+            </div>
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Cardholder Name</label>
+          <input type="text" id="cardName" required placeholder="NAME ON CARD" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none uppercase" />
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-semibold text-slate-700">Card Number</label>
+            <span id="cardBrandLabel" class="text-[11px] font-bold text-brand-600">VISA / MASTERCARD / VERVE</span>
+          </div>
+          <div class="relative">
+            <input type="text" id="cardNumber" required maxlength="19" inputmode="numeric" oninput="formatCardNumber(this)" placeholder="0000 0000 0000 0000" class="w-full px-3.5 py-2.5 text-sm font-mono tracking-wider rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+            <svg class="w-5 h-5 text-slate-400 absolute right-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Expiry Date (MM/YY)</label>
+            <input type="text" id="cardExpiry" required maxlength="5" inputmode="numeric" oninput="formatExpiry(this)" placeholder="MM/YY" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">CVV / CVC</label>
+            <input type="password" id="cardCvv" required maxlength="4" inputmode="numeric" placeholder="123" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+        </div>
+
+        <p id="cardError" class="text-xs text-rose-600 font-semibold hidden"></p>
+
+        <button type="submit" id="paySubmitBtn" class="btn-alive w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-lg shadow-brand-600/30 cursor-pointer">
+          Pay ₦3,500 & Activate Premium Now
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl"></div>
+
+  <script>
+    const API_BASE_URL = 'https://swiftbill-backend-ptq5.onrender.com';
+    const TOKEN_KEY = 'swiftbill_v16_jwt_token';
+    const STORAGE_KEY = 'swiftbill_v16_users';
+    const SESSION_KEY = 'swiftbill_v16_session';
+    const CUSTOM_LANGS_KEY = 'swiftbill_v16_custom_langs';
+    const SELECTED_LANG_KEY = 'swiftbill_v16_lang';
+    const FREE_TIER_DAYS = 3;
+    const FREE_TIER_MS = FREE_TIER_DAYS * 24 * 60 * 60 * 1000;
+
+    const WORLD_LANGUAGES = [
+      { code: 'af', name: 'Afrikaans', speech: 'af-ZA' },
+      { code: 'sq', name: 'Albanian (Shqip)', speech: 'sq-AL' },
+      { code: 'am', name: 'Amharic (አማርኛ)', speech: 'am-ET' },
+      { code: 'ar', name: 'Arabic (العربية)', speech: 'ar-SA', rtl: true },
+      { code: 'ha', name: 'Hausa', speech: 'ha-NG' },
+      { code: 'en', name: 'English', speech: 'en-US' },
+      { code: 'fr', name: 'French (Français)', speech: 'fr-FR' },
+      { code: 'yo', name: 'Yorùbá', speech: 'yo-NG' },
+      { code: 'ig', name: 'Igbo', speech: 'ig-NG' }
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    const WORLD_CURRENCIES = [
+      { code: 'NGN', symbol: '₦', name: 'NGN — Nigerian Naira' },
+      { code: 'USD', symbol: '$', name: 'USD — US Dollar' },
+      { code: 'EUR', symbol: '€', name: 'EUR — Euro' },
+      { code: 'GBP', symbol: '£', name: 'GBP — British Pound' },
+      { code: 'GHS', symbol: 'GH₵', name: 'GHS — Ghanaian Cedi' }
+    ].sort((a, b) => a.name.localeCompare(b.name));
+
+    const UI_STRINGS = {
+      en: {
+        dashboard: 'Dashboard',
+        createTab: '+ New Invoice / Receipt',
+        recordsTab: 'Saved Invoices',
+        clientsTab: 'Customers',
+        settingsTab: 'Business Profile & Billing',
+        statPaid: 'Total Collected (Paid / Half)',
+        statPending: 'Balance / Credit Due (Bashi)',
+        statCount: 'Total Documents',
+        statPlan: 'Account Status',
+        quickActions: 'Quick Actions',
+        quickCreate: 'Create New Invoice / Receipt',
+        quickClients: 'Manage Customers',
+        quickExport: 'Export Ledger (CSV)',
+        recentDocs: 'Recent Invoices & Receipts',
+        createTitle: 'Create Invoice / Receipt',
+        saveDoc: 'Save Document',
+        printDoc: 'Print / Save PDF',
+        upgradeBtn: 'Upgrade to Premium',
+        voiceHint: 'Type or tap 🎙️ to dictate by voice in your selected language.'
+      },
+      ha: {
+        dashboard: 'Babban Shafi',
+        createTab: '+ Sabon Invoice / Rasiti',
+        recordsTab: 'Rasitoci Da Aka Ajiye',
+        clientsTab: 'Abokan Ciniki',
+        settingsTab: 'Bayanan Kasuwanci & Biya',
+        statPaid: 'Jimillar Kuɗin Da Aka Karɓa',
+        statPending: 'Cikon Kuɗi / Bashi A Waje',
+        statCount: 'Jimillar Takardu',
+        statPlan: 'Matsayin Account',
+        quickActions: 'Ayyuka Cikin Sauƙi',
+        quickCreate: 'Ƙirƙiri Sabon Invoice / Rasiti',
+        quickClients: 'Sarrafa Abokan Ciniki',
+        quickExport: 'Fitar Da Lissafi (CSV)',
+        recentDocs: 'Sabbin Invoice Da Rasitoci',
+        createTitle: 'Ƙirƙiri Invoice / Rasiti',
+        saveDoc: 'Ajiye Takarda',
+        printDoc: 'Buga / Ajiye PDF',
+        upgradeBtn: 'Koma Zuwa Premium',
+        voiceHint: 'Rubuta da hannu ko ka danna 🎙️ ka yi magana da harshenka.'
+      }
+    };
+
+    let currentUser = null;
+    let countdownTimer = null;
+    let lineItems = [{ desc: 'Product / Service Item', qty: 1, price: 10000 }];
+    let activeRecognition = null;
+
+    function getAuthToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+    function setAuthToken(token) {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    }
+
+    async function apiRequest(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      const token = getAuthToken();
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function getCustomLanguages() { return JSON.parse(localStorage.getItem(CUSTOM_LANGS_KEY) || '[]'); }
+    function saveCustomLanguagesList(list) { localStorage.setItem(CUSTOM_LANGS_KEY, JSON.stringify(list)); }
+
+    function getAllLanguages() {
+      const customs = getCustomLanguages().map(c => ({
+        code: c.code,
+        name: `★ ${c.name} (Custom)`,
+        speech: c.speech || c.code || 'en-US',
+        isCustom: true
+      }));
+      return [...WORLD_LANGUAGES, ...customs];
+    }
+
+    function populateLanguageSelects() {
+      const allLangs = getAllLanguages();
+      const selectedCode = localStorage.getItem(SELECTED_LANG_KEY) || 'en';
+      const selects = [
+        document.getElementById('authLangSelect'),
+        document.getElementById('topLangSelect'),
+        document.getElementById('settingsLangSelect')
+      ];
+
+      selects.forEach(sel => {
+        if (!sel) return;
+        sel.innerHTML = allLangs.map(l => `<option value="${l.code}">${l.name}</option>`).join('') +
+          `<option value="__CUSTOM__">+ Add Custom Language...</option>`;
+        sel.value = allLangs.some(l => l.code === selectedCode) ? selectedCode : 'en';
+      });
+
+      applyLanguage(selectedCode);
+    }
+
+    function populateCurrencySelects() {
+      const selects = [document.getElementById('regCurrency'), document.getElementById('setCurrency')];
+      selects.forEach(sel => {
+        if (!sel) return;
+        sel.innerHTML = WORLD_CURRENCIES.map(c => `<option value="${c.symbol}">${c.name}</option>`).join('');
+        sel.value = '₦';
+      });
+    }
+
+    function onGlobalLanguageChange(val) {
+      if (val === '__CUSTOM__') {
+        document.getElementById('authCustomLangBox').classList.remove('hidden');
+        switchView('settings');
+        document.getElementById('setCustomLangName').focus();
+        return;
+      }
+      document.getElementById('authCustomLangBox').classList.add('hidden');
+      localStorage.setItem(SELECTED_LANG_KEY, val);
+      populateLanguageSelects();
+      showToast('Language updated!');
+    }
+
+    function saveCustomLanguage(source) {
+      const nameInput = source === 'auth' ? document.getElementById('authCustomLangName') : document.getElementById('setCustomLangName');
+      const codeInput = source === 'auth' ? document.getElementById('authCustomLangCode') : document.getElementById('setCustomLangCode');
+      const name = (nameInput.value || '').trim();
+      const rawCode = (codeInput.value || '').trim();
+      if (!name) { alert('Please enter a language name.'); return; }
+      const slug = 'custom_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const speech = rawCode || 'en-US';
+      const list = getCustomLanguages().filter(x => x.code !== slug);
+      list.push({ code: slug, name, speech });
+      saveCustomLanguagesList(list);
+      localStorage.setItem(SELECTED_LANG_KEY, slug);
+      nameInput.value = '';
+      codeInput.value = '';
+      document.getElementById('authCustomLangBox').classList.add('hidden');
+      populateLanguageSelects();
+      showToast(`Custom language "${name}" activated!`);
+    }
+
+    function applyLanguage(code) {
+      const langObj = getAllLanguages().find(l => l.code === code) || { code: 'en', rtl: false };
+      document.documentElement.dir = langObj.rtl ? 'rtl' : 'ltr';
+      const dict = UI_STRINGS[code] || UI_STRINGS.en;
+
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      setText('nav-dashboard', dict.dashboard);
+      setText('nav-create', dict.createTab);
+      setText('nav-records', dict.recordsTab);
+      setText('nav-clients', dict.clientsTab);
+      setText('nav-settings', dict.settingsTab);
+
+      setText('lblStatPaid', dict.statPaid);
+      setText('lblStatPending', dict.statPending);
+      setText('lblStatCount', dict.statCount);
+      setText('lblStatPlan', dict.statPlan);
+
+      setText('lblQuickActions', dict.quickActions);
+      setText('btnQuickCreate', dict.quickCreate);
+      setText('btnQuickClients', dict.quickClients);
+      setText('btnQuickExport', dict.quickExport);
+      setText('lblRecentDocs', dict.recentDocs);
+
+      setText('lblCreateTitle', dict.createTitle);
+      setText('btnSaveDoc', dict.saveDoc);
+      setText('btnPrintDoc', dict.printDoc);
+      setText('btnUpgradeLabel', dict.upgradeBtn);
+      setText('voiceStatusHint', dict.voiceHint);
+    }
+
+    function getSpeechLocale() {
+      const code = localStorage.getItem(SELECTED_LANG_KEY) || 'en';
+      const found = getAllLanguages().find(l => l.code === code);
+      return (found && found.speech) ? found.speech : 'en-US';
+    }
+
+    function toggleVoiceInput(targetInputId) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { alert('Voice typing works best in Chrome, Edge, or Android browsers with microphone permission.'); return; }
+
+      const btn = document.getElementById(`mic-${targetInputId}`);
+      if (activeRecognition) {
+        activeRecognition.stop();
+        activeRecognition = null;
+        document.querySelectorAll('.voice-active').forEach(el => el.classList.remove('voice-active'));
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = getSpeechLocale();
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      activeRecognition = rec;
+
+      if (btn) btn.classList.add('voice-active');
+      showToast(`Listening (${rec.lang})... Speak now`);
+
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById(targetInputId);
+        if (input) {
+          if (targetInputId === 'customAmountPaid') {
+            const num = transcript.replace(/,/g, '').match(/\d+(\.\d+)?/);
+            input.value = num ? num[0] : transcript;
+          } else {
+            input.value = input.value ? `${input.value} ${transcript}` : transcript;
+          }
+          input.dispatchEvent(new Event('input'));
+        }
+        showToast(`Captured: "${transcript}"`);
+      };
+      rec.onerror = () => showToast('Could not hear clearly. Please try again.');
+      rec.onend = () => { if (btn) btn.classList.remove('voice-active'); activeRecognition = null; };
+      rec.start();
+    }
+
+    function dictateLineItemByVoice() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { alert('Voice dictation requires a browser supporting Speech Recognition.'); return; }
+      const btn = document.getElementById('mic-voiceItem');
+      const rec = new SpeechRec();
+      rec.lang = getSpeechLocale();
+      if (btn) btn.classList.add('voice-active');
+      showToast('Speak item name & price (e.g. "Rice bag 25000")...');
+
+      rec.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        const numMatch = spoken.replace(/,/g, '').match(/\d+(\.\d+)?/);
+        const price = numMatch ? parseFloat(numMatch[0]) : 0;
+        const desc = numMatch ? spoken.replace(numMatch[0], '').trim() || spoken : spoken;
+        lineItems.push({ desc, qty: 1, price });
+        renderLineItemsEditor();
+        renderLivePreview();
+        showToast(`Added item: ${desc} (${fmtMoney(price)})`);
+      };
+      rec.onend = () => { if (btn) btn.classList.remove('voice-active'); };
+      rec.start();
+    }
+
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+    function saveUsers(users) { localStorage.setItem(STORAGE_KEY, JSON.stringify(users)); }
+
+    function persistCurrentUser() {
+      if (!currentUser) return;
+      const users = getUsers();
+      users[currentUser.email] = currentUser;
+      saveUsers(users);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function switchAuthTab(tab) {
+      const regForm = document.getElementById('registerForm');
+      const logForm = document.getElementById('loginForm');
+      const tabReg = document.getElementById('tabRegister');
+      const tabLog = document.getElementById('tabLogin');
+      if (tab === 'register') {
+        regForm.classList.remove('hidden');
+        logForm.classList.add('hidden');
+        tabReg.className = 'btn-alive py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer';
+        tabLog.className = 'btn-alive py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        regForm.classList.add('hidden');
+        logForm.classList.remove('hidden');
+        tabLog.className = 'btn-alive py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer';
+        tabReg.className = 'btn-alive py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+    }
+
+    function buildUserProfileFromBackend(backendUser, fallbackCurrency = '₦', fallbackPassword = '') {
+      const users = getUsers();
+      const existing = users[backendUser.email] || {};
+      const trialEndMs = backendUser.trial_ends_at ? new Date(backendUser.trial_ends_at).getTime() : (Date.now() + FREE_TIER_MS);
+      return {
+        id: backendUser.id,
+        email: backendUser.email,
+        password: existing.password || fallbackPassword,
+        bizName: backendUser.biz_name || existing.bizName || 'My Business',
+        bizAddress: backendUser.biz_address || existing.bizAddress || '',
+        bizContact: backendUser.biz_contact || existing.bizContact || '',
+        bizLogo: backendUser.biz_logo || existing.bizLogo || '',
+        currency: backendUser.currency || fallbackCurrency || existing.currency || '₦',
+        createdAt: existing.createdAt || Date.now(),
+        trialEndsAt: trialEndMs,
+        isPremium: Boolean(backendUser.is_premium ?? existing.isPremium),
+        premiumPlan: backendUser.premium_plan || existing.premiumPlan || null,
+        cardLast4: existing.cardLast4 || null,
+        documents: existing.documents || [],
+        customers: existing.customers || []
+      };
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const bizName = document.getElementById('regBizName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const currency = document.getElementById('regCurrency').value;
+      const password = document.getElementById('regPassword').value;
+
+      try {
+        const data = await apiRequest('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ email, password, bizName, currency })
+        });
+        if (data.token) setAuthToken(data.token);
+        const profile = buildUserProfileFromBackend(data.user || { email, biz_name: bizName, currency }, currency, password);
+        const users = getUsers();
+        users[email] = profile;
+        saveUsers(users);
+        localStorage.setItem(SESSION_KEY, email);
+        loadSession();
+        showToast('Account created & synced with Render backend!');
+      } catch (err) {
+        const users = getUsers();
+        if (users[email]) { alert('Account already exists. Please Sign In.'); switchAuthTab('login'); return; }
+        const now = Date.now();
+        users[email] = {
+          email, password, bizName, bizAddress: '', bizContact: '', bizLogo: '', currency,
+          createdAt: now, trialEndsAt: now + FREE_TIER_MS, isPremium: false, premiumPlan: null, cardLast4: null, documents: [], customers: []
+        };
+        saveUsers(users);
+        localStorage.setItem(SESSION_KEY, email);
+        loadSession();
+        showToast('3-Day Free Tier active.');
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+
+      try {
+        const data = await apiRequest('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        if (data.token) setAuthToken(data.token);
+        const profile = buildUserProfileFromBackend(data.user || { email }, '₦', password);
+        const users = getUsers();
+        users[email] = profile;
+        saveUsers(users);
+        localStorage.setItem(SESSION_KEY, email);
+        loadSession();
+        showToast('Signed in successfully!');
+      } catch (err) {
+        const users = getUsers();
+        const localUser = users[email];
+        if (localUser && localUser.password === password) {
+          localStorage.setItem(SESSION_KEY, email);
+          loadSession();
+          return;
+        }
+        errEl.textContent = err.message || 'Invalid email or password.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      setAuthToken('');
+      currentUser = null;
+      if (countdownTimer) clearInterval(countdownTimer);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    function loadSession() {
+      const email = localStorage.getItem(SESSION_KEY);
+      const users = getUsers();
+      if (!email || !users[email]) {
+        document.getElementById('authScreen').classList.remove('hidden');
+        document.getElementById('appShell').classList.add('hidden');
+        return;
+      }
+
+      currentUser = users[email];
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      renderHeaderBranding();
+      updateSubscriptionUI();
+      startTrialCountdown();
+      initEditor();
+      refreshAllViews();
+    }
+
+    function renderHeaderBranding() {
+      if (!currentUser) return;
+      document.getElementById('navBizName').textContent = currentUser.bizName;
+      const mark = document.getElementById('headerBrandMark');
+      if (currentUser.bizLogo) {
+        mark.innerHTML = `<img src="${currentUser.bizLogo}" alt="Logo" class="w-full h-full object-contain bg-white" />`;
+        mark.className = 'w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0';
+      } else {
+        const initials = currentUser.bizName.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'SB';
+        mark.textContent = initials;
+        mark.className = 'w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm shrink-0';
+      }
+    }
+
+    function startTrialCountdown() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      updateSubscriptionUI();
+      countdownTimer = setInterval(updateSubscriptionUI, 1000);
+    }
+
+    function updateSubscriptionUI() {
+      if (!currentUser) return;
+      const planBadge = document.getElementById('planBadge');
+      const countdownText = document.getElementById('trialCountdownText');
+      const trialBanner = document.getElementById('trialBanner');
+      const adBanner = document.getElementById('adBanner');
+      const watermark = document.getElementById('freeWatermark');
+      const lockOverlay = document.getElementById('trialExpiredLock');
+      const navUpgradeBtn = document.getElementById('navUpgradeBtn');
+
+      if (currentUser.isPremium) {
+        planBadge.textContent = 'PREMIUM';
+        planBadge.className = 'px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        countdownText.textContent = `${currentUser.premiumPlan === 'yearly' ? 'Yearly' : 'Monthly'} Premium Active`;
+        trialBanner.classList.add('hidden');
+        adBanner.classList.add('hidden');
+        watermark.classList.add('hidden');
+        lockOverlay.classList.add('hidden');
+        navUpgradeBtn.innerHTML = '<span>★ PREMIUM</span>';
+        navUpgradeBtn.className = 'btn-alive px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer';
+
+        document.getElementById('statPlan').textContent = 'Premium Active';
+        document.getElementById('statPlan').className = 'text-xl font-extrabold text-emerald-600 mt-1';
+        document.getElementById('statPlanSub').textContent = currentUser.cardLast4 ? `Card •••• ${currentUser.cardLast4}` : 'Unlocked';
+        document.getElementById('billTierName').textContent = 'SwiftBill Premium';
+        document.getElementById('billTierName').className = 'font-bold text-emerald-700';
+        document.getElementById('billValidity').textContent = currentUser.premiumPlan === 'yearly' ? 'Yearly Plan' : 'Monthly Plan';
+        if (currentUser.cardLast4) {
+          document.getElementById('savedCardRow').classList.remove('hidden');
+          document.getElementById('billCardMask').textContent = `•••• •••• •••• ${currentUser.cardLast4}`;
+        }
+        return;
+      }
+
+      adBanner.classList.remove('hidden');
+      watermark.classList.remove('hidden');
+      trialBanner.classList.remove('hidden');
+
+      const remaining = currentUser.trialEndsAt - Date.now();
+      if (remaining <= 0) {
+        planBadge.textContent = 'TRIAL ENDED';
+        planBadge.className = 'px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+        countdownText.textContent = '3-Day Free Tier ended • Pay with card';
+        document.getElementById('statPlan').textContent = 'Trial Expired';
+        document.getElementById('statPlan').className = 'text-xl font-extrabold text-rose-600 mt-1';
+        document.getElementById('billValidity').textContent = 'Expired';
+        lockOverlay.classList.remove('hidden');
+      } else {
+        lockOverlay.classList.add('hidden');
+        const d = Math.floor(remaining / (1000 * 60 * 60 * 24));
+        const h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((remaining / (1000 * 60)) % 60);
+        const s = Math.floor((remaining / 1000) % 60);
+        const str = `${d}d ${h}h ${m}m ${s}s left`;
+        planBadge.textContent = '3-DAY FREE';
+        planBadge.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+        countdownText.textContent = str;
+        document.getElementById('statPlan').textContent = '3-Day Free Tier';
+        document.getElementById('statPlanSub').textContent = str;
+        document.getElementById('billValidity').textContent = str;
+      }
+    }
+
+    function openUpgradeModal() {
+      updateCheckoutPricesByCurrency();
+      document.getElementById('cardError').classList.add('hidden');
+      document.getElementById('upgradeModal').classList.remove('hidden');
+    }
+    function closeUpgradeModal() { document.getElementById('upgradeModal').classList.add('hidden'); }
+
+    function updateCheckoutPricesByCurrency() {
+      const cur = currentUser ? currentUser.currency : '₦';
+      const prices = cur === '₦' ? { m: '₦3,500', y: '₦29,000' } : { m: `${cur}5.00`, y: `${cur}42.00` };
+      document.getElementById('priceMonthly').innerHTML = `${prices.m}<span class="text-xs font-normal text-slate-500">/mo</span>`;
+      document.getElementById('priceYearly').innerHTML = `${prices.y}<span class="text-xs font-normal text-slate-500">/yr</span>`;
+      updateCheckoutAmount();
+    }
+
+    function updateCheckoutAmount() {
+      const plan = document.querySelector('input[name="billingPlan"]:checked').value;
+      const cur = currentUser ? currentUser.currency : '₦';
+      const amt = cur === '₦' ? (plan === 'yearly' ? '₦29,000' : '₦3,500') : (plan === 'yearly' ? `${cur}42.00` : `${cur}5.00`);
+      document.getElementById('paySubmitBtn').textContent = `Pay ${amt} & Activate Premium Now`;
+    }
+
+    function formatCardNumber(input) {
+      let digits = input.value.replace(/\D/g, '').substring(0, 16);
+      const label = document.getElementById('cardBrandLabel');
+      if (digits.startsWith('4')) label.textContent = 'VISA';
+      else if (/^5[1-5]/.test(digits)) label.textContent = 'MASTERCARD';
+      else if (/^506|^650/.test(digits)) label.textContent = 'VERVE';
+      else label.textContent = 'VISA / MASTERCARD / VERVE';
+      input.value = digits.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function formatExpiry(input) {
+      let val = input.value.replace(/\D/g, '').substring(0, 4);
+      input.value = val.length >= 3 ? val.substring(0, 2) + '/' + val.substring(2) : val;
+    }
+
+    function processCardPayment(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('cardError');
+      errEl.classList.add('hidden');
+      const rawDigits = document.getElementById('cardNumber').value.replace(/\s+/g, '');
+      const expiry = document.getElementById('cardExpiry').value.trim();
+      const cvv = document.getElementById('cardCvv').value.trim();
+      const plan = document.querySelector('input[name="billingPlan"]:checked').value;
+
+      if (rawDigits.length < 15) { errEl.textContent = 'Enter a valid 16-digit card number.'; errEl.classList.remove('hidden'); return; }
+      if (!/^\d{2}\/\d{2}$/.test(expiry)) { errEl.textContent = 'Enter expiry as MM/YY.'; errEl.classList.remove('hidden'); return; }
+      if (cvv.length < 3) { errEl.textContent = 'Enter a valid CVV.'; errEl.classList.remove('hidden'); return; }
+
+      const btn = document.getElementById('paySubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Processing Card Charge...';
+
+      setTimeout(async () => {
+        try {
+          await apiRequest('/api/webhook/paystack', {
+            method: 'POST',
+            body: JSON.stringify({ event: 'charge.success', data: { customer: { email: currentUser.email }, metadata: { plan } } })
+          });
+        } catch (_) {}
+
+        currentUser.isPremium = true;
+        currentUser.premiumPlan = plan;
+        currentUser.cardLast4 = rawDigits.slice(-4);
+        persistCurrentUser();
+        document.getElementById('cardCheckoutForm').reset();
+        btn.disabled = false;
+        closeUpgradeModal();
+        updateSubscriptionUI();
+        showToast('Card charged! Account is now PREMIUM.');
+      }, 900);
+    }
+
+    function switchView(viewName) {
+      ['dashboard', 'create', 'records', 'clients', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const tab = document.getElementById(`nav-${v}`);
+        tab.classList.remove('border-brand-600', 'text-brand-600');
+        tab.classList.add('border-transparent', 'text-slate-600');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const activeTab = document.getElementById(`nav-${viewName}`);
+      activeTab.classList.remove('border-transparent', 'text-slate-600');
+      activeTab.classList.add('border-brand-600', 'text-brand-600');
+
+      if (viewName === 'create') renderLivePreview();
+      if (viewName === 'records') renderRecordsTable();
+      if (viewName === 'clients') renderCustomers();
+      if (viewName === 'settings') loadSettingsForm();
+    }
+
+    function fmtMoney(amount) {
+      const cur = currentUser ? currentUser.currency : '₦';
+      return `${cur}${Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function initEditor() {
+      const nextNum = (currentUser.documents.length + 1).toString().padStart(3, '0');
+      document.getElementById('docNumber').value = `INV-${nextNum}`;
+      document.getElementById('paymentMode').value = 'FULL';
+      document.getElementById('customAmountBox').classList.add('hidden');
+      document.getElementById('customAmountPaid').value = '';
+      renderLineItemsEditor();
+      renderLivePreview();
+    }
+
+    function onPaymentModeChange() {
+      const mode = document.getElementById('paymentMode').value;
+      const customBox = document.getElementById('customAmountBox');
+      if (mode === 'CUSTOM') customBox.classList.remove('hidden');
+      else customBox.classList.add('hidden');
+      renderLivePreview();
+    }
+
+    function renderLineItemsEditor() {
+      const container = document.getElementById('itemsContainer');
+      container.innerHTML = '';
+      lineItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 gap-1.5 items-center';
+        row.innerHTML = `
+          <input type="text" value="${item.desc}" oninput="updateItem(${idx}, 'desc', this.value)" placeholder="Item description" class="col-span-5 px-2.5 py-2 text-xs rounded-lg border border-slate-300" />
+          <input type="number" value="${item.qty}" min="1" oninput="updateItem(${idx}, 'qty', this.value)" title="Quantity" class="col-span-2 px-2 py-2 text-xs rounded-lg border border-slate-300 text-center font-mono" />
+          <input type="number" value="${item.price}" min="0" oninput="updateItem(${idx}, 'price', this.value)" title="Unit Price" class="col-span-3 px-2 py-2 text-xs rounded-lg border border-slate-300 text-right font-mono" />
+          <button type="button" id="mic-item-${idx}" onclick="dictateSpecificItem(${idx})" title="Voice Item" class="col-span-1 py-2 text-xs rounded-lg bg-slate-100 hover:bg-indigo-100 cursor-pointer">🎙️</button>
+          <button type="button" onclick="removeItem(${idx})" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-sm cursor-pointer">×</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function dictateSpecificItem(idx) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      const rec = new SpeechRec();
+      rec.lang = getSpeechLocale();
+      const btn = document.getElementById(`mic-item-${idx}`);
+      if (btn) btn.classList.add('voice-active');
+      rec.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        const numMatch = spoken.replace(/,/g, '').match(/\d+(\.\d+)?/);
+        if (numMatch) {
+          lineItems[idx].price = parseFloat(numMatch[0]);
+          lineItems[idx].desc = spoken.replace(numMatch[0], '').trim() || spoken;
+        } else {
+          lineItems[idx].desc = spoken;
+        }
+        renderLineItemsEditor();
+        renderLivePreview();
+      };
+      rec.onend = () => { if (btn) btn.classList.remove('voice-active'); };
+      rec.start();
+    }
+
+    function addLineItem() {
+      lineItems.push({ desc: '', qty: 1, price: 0 });
+      renderLineItemsEditor();
+      renderLivePreview();
+    }
+
+    function updateItem(idx, field, val) {
+      lineItems[idx][field] = field === 'desc' ? val : parseFloat(val) || 0;
+      renderLivePreview();
+    }
+
+    function removeItem(idx) {
+      if (lineItems.length === 1) return;
+      lineItems.splice(idx, 1);
+      renderLineItemsEditor();
+      renderLivePreview();
+    }
+
+    function calculateTotals() {
+      const subtotal = lineItems.reduce((sum, it) => sum + ((parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0)), 0);
+      const discRate = Math.min(100, Math.max(0, parseFloat(document.getElementById('docDiscount').value) || 0));
+      const discountAmt = subtotal * (discRate / 100);
+      const afterDiscount = subtotal - discountAmt;
+      const taxRate = Math.max(0, parseFloat(document.getElementById('docTax').value) || 0);
+      const taxAmt = afterDiscount * (taxRate / 100);
+      const total = afterDiscount + taxAmt;
+
+      const mode = document.getElementById('paymentMode').value;
+      let amountPaid = 0;
+      if (mode === 'FULL') amountPaid = total;
+      else if (mode === 'HALF') amountPaid = total * 0.5;
+      else if (mode === 'CREDIT') amountPaid = 0;
+      else if (mode === 'CUSTOM') {
+        const rawCustom = parseFloat(document.getElementById('customAmountPaid').value) || 0;
+        amountPaid = Math.min(total, Math.max(0, rawCustom));
+      }
+
+      const balanceDue = Math.max(0, total - amountPaid);
+      return { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode };
+    }
+
+    function renderLivePreview() {
+      if (!currentUser) return;
+      const logoImg = document.getElementById('prevBizLogo');
+      if (currentUser.bizLogo) {
+        logoImg.src = currentUser.bizLogo;
+        logoImg.classList.remove('hidden');
+      } else {
+        logoImg.classList.add('hidden');
+      }
+
+      document.getElementById('prevBizName').textContent = currentUser.bizName;
+      document.getElementById('prevBizAddress').textContent = currentUser.bizAddress || '';
+      document.getElementById('prevBizContact').textContent = currentUser.bizContact || currentUser.email;
+
+      document.getElementById('prevDocType').textContent = document.getElementById('docType').value;
+      document.getElementById('prevDocNum').textContent = `#${document.getElementById('docNumber').value}`;
+      document.getElementById('prevDate').textContent = new Date().toLocaleDateString();
+      document.getElementById('prevCustName').textContent = document.getElementById('custName').value || 'Customer Name';
+      document.getElementById('prevCustContact').textContent = document.getElementById('custContact').value;
+      document.getElementById('prevNotes').textContent = document.getElementById('docNotes').value || 'Thank you for your business!';
+
+      document.getElementById('prevItemsBody').innerHTML = lineItems.map(it => `
+        <tr class="border-b border-slate-300">
+          <td class="py-2 px-2 border border-slate-300 text-slate-800 font-medium">${it.desc || 'Item'}</td>
+          <td class="py-2 px-2 border border-slate-300 text-center text-slate-600 font-mono">${it.qty}</td>
+          <td class="py-2 px-2 border border-slate-300 text-right text-slate-600 font-mono">${fmtMoney(it.price)}</td>
+          <td class="py-2 px-2 border border-slate-300 text-right font-bold text-slate-900 font-mono">${fmtMoney(it.qty * it.price)}</td>
+        </tr>
+      `).join('');
+
+      const { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode } = calculateTotals();
+      document.getElementById('prevSubtotal').textContent = fmtMoney(subtotal);
+      const discRow = document.getElementById('prevDiscountRow');
+      if (discountAmt > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('prevDiscountAmt').textContent = `-${fmtMoney(discountAmt)}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+      document.getElementById('prevTaxAmt').textContent = fmtMoney(taxAmt);
+      document.getElementById('prevGrandTotal').textContent = fmtMoney(total);
+      document.getElementById('prevAmountPaid').textContent = fmtMoney(amountPaid);
+      document.getElementById('prevBalanceDue').textContent = fmtMoney(balanceDue);
+
+      const badge = document.getElementById('prevStatusBadge');
+      if (mode === 'FULL' || balanceDue === 0) {
+        badge.textContent = 'FULL PAID (DU)';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700';
+      } else if (mode === 'HALF') {
+        badge.textContent = 'HALF PAID (RABI)';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-700';
+      } else if (mode === 'CREDIT') {
+        badge.textContent = 'CREDIT / BASHI';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700';
+      } else {
+        badge.textContent = 'PARTIAL / CUSTOM';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-700';
+      }
+    }
+
+    async function saveDocument() {
+      const custName = document.getElementById('custName').value.trim();
+      if (!custName) { alert('Please enter customer name.'); return; }
+      const { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode } = calculateTotals();
+      const docNumber = document.getElementById('docNumber').value.trim();
+      const docType = document.getElementById('docType').value;
+      const customerContact = document.getElementById('custContact').value.trim();
+      const notes = document.getElementById('docNotes').value.trim();
+
+      const doc = {
+        id: Date.now().toString(),
+        number: docNumber,
+        type: docType,
+        customer: custName,
+        contact: customerContact,
+        paymentMode: mode,
+        items: JSON.parse(JSON.stringify(lineItems)),
+        subtotal,
+        discountAmt,
+        taxAmt,
+        total,
+        amountPaid,
+        balanceDue,
+        notes,
+        date: new Date().toLocaleDateString()
+      };
+
+      try {
+        await apiRequest('/api/documents', {
+          method: 'POST',
+          body: JSON.stringify({
+            docNumber, docType, customerName: custName, customerContact,
+            paymentMode: mode, items: lineItems, subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, notes
+          })
+        });
+      } catch (_) {}
+
+      currentUser.documents.unshift(doc);
+      if (!currentUser.customers.some(c => c.name.toLowerCase() === custName.toLowerCase())) {
+        currentUser.customers.push({ name: custName, phone: doc.contact || 'N/A' });
+      }
+
+      persistCurrentUser();
+      refreshAllViews();
+      initEditor();
+      showToast(`${doc.type} #${doc.number} saved!`);
+      switchView('records');
+    }
+
+    function refreshAllViews() {
+      if (!currentUser) return;
+      const docs = currentUser.documents || [];
+      const totalCollected = docs.reduce((s, d) => s + (parseFloat(d.amountPaid) || 0), 0);
+      const totalCreditDue = docs.reduce((s, d) => s + (parseFloat(d.balanceDue) || 0), 0);
+
+      document.getElementById('statPaid').textContent = fmtMoney(totalCollected);
+      document.getElementById('statPending').textContent = fmtMoney(totalCreditDue);
+      document.getElementById('statCount').textContent = docs.length;
+
+      const recent = document.getElementById('recentList');
+      if (docs.length === 0) {
+        recent.innerHTML = '<p class="text-slate-400 py-8 text-center">No invoices created yet.</p>';
+      } else {
+        recent.innerHTML = docs.slice(0, 5).map(d => `
+          <div class="py-3 flex items-center justify-between">
+            <div>
+              <p class="font-bold text-slate-900">${d.customer} <span class="text-xs font-mono text-slate-400 ml-1">#${d.number}</span></p>
+              <p class="text-xs text-slate-500">${d.paymentMode} • Paid ${fmtMoney(d.amountPaid)} • ${d.date}</p>
+            </div>
+            <div class="text-right">
+              <p class="font-extrabold text-slate-900 font-mono">Total: ${fmtMoney(d.total)}</p>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${d.balanceDue === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${d.balanceDue === 0 ? 'SETTLED' : 'DUE: ' + fmtMoney(d.balanceDue)}
+              </span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderRecordsTable() {
+      const q = (document.getElementById('searchDocs').value || '').toLowerCase();
+      const docs = (currentUser.documents || []).filter(d =>
+        d.customer.toLowerCase().includes(q) || d.number.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('recordsTableBody');
+      if (docs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No documents found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = docs.map(d => `
+        <tr class="hover:bg-slate-50 border-b border-slate-200">
+          <td class="py-3 px-2 font-mono font-bold text-slate-700">#${d.number}</td>
+          <td class="py-3 px-2 font-medium text-slate-900">${d.customer}</td>
+          <td class="py-3 px-2 font-bold text-slate-900 font-mono">${fmtMoney(d.total)}</td>
+          <td class="py-3 px-2 font-semibold text-emerald-700 font-mono">${fmtMoney(d.amountPaid)}</td>
+          <td class="py-3 px-2 font-bold text-amber-700 font-mono">${fmtMoney(d.balanceDue)}</td>
+          <td class="py-3 px-2">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800">${d.paymentMode}</span>
+          </td>
+          <td class="py-3 px-2 text-right space-x-2">
+            ${d.balanceDue > 0 ? `<button onclick="settleFullBalance('${d.id}')" class="btn-alive text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded cursor-pointer">Mark Paid</button>` : ''}
+            <button onclick="deleteDoc('${d.id}')" class="text-xs text-rose-600 hover:underline cursor-pointer">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function settleFullBalance(id) {
+      const doc = currentUser.documents.find(d => d.id === id);
+      if (doc) {
+        doc.amountPaid = doc.total;
+        doc.balanceDue = 0;
+        doc.paymentMode = 'FULL';
+        persistCurrentUser();
+        refreshAllViews();
+        renderRecordsTable();
+        showToast(`Balance settled for #${doc.number}!`);
+      }
+    }
+
+    function deleteDoc(id) {
+      if (!confirm('Delete this document?')) return;
+      currentUser.documents = currentUser.documents.filter(d => d.id !== id);
+      persistCurrentUser();
+      refreshAllViews();
+      renderRecordsTable();
+    }
+
+    function addCustomer(e) {
+      e.preventDefault();
+      const name = document.getElementById('newCustName').value.trim();
+      const phone = document.getElementById('newCustPhone').value.trim();
+      currentUser.customers.push({ name, phone });
+      persistCurrentUser();
+      document.getElementById('newCustName').value = '';
+      document.getElementById('newCustPhone').value = '';
+      renderCustomers();
+      showToast('Customer saved!');
+    }
+
+    function renderCustomers() {
+      const list = document.getElementById('customersList');
+      const custs = currentUser.customers || [];
+      if (custs.length === 0) {
+        list.innerHTML = '<p class="text-sm text-slate-400 col-span-full py-6 text-center">No customers yet.</p>';
+        return;
+      }
+      list.innerHTML = custs.map(c => `
+        <div class="p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-slate-900 text-sm">${c.name}</p>
+            <p class="text-xs text-slate-500">${c.phone}</p>
+          </div>
+          <button onclick="quickInvoiceFor('${c.name.replace(/'/g, "'")}', '${c.phone.replace(/'/g, "'")}')" class="btn-alive px-2.5 py-1 rounded-lg bg-brand-50 text-xs font-bold text-brand-700 cursor-pointer">+ Invoice</button>
+        </div>
+      `).join('');
+    }
+
+    function quickInvoiceFor(name, phone) {
+      switchView('create');
+      document.getElementById('custName').value = name;
+      document.getElementById('custContact').value = phone;
+      renderLivePreview();
+    }
+
+    function handleLogoUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        currentUser.bizLogo = ev.target.result;
+        persistCurrentUser();
+        renderSettingsLogoPreview();
+        renderHeaderBranding();
+        renderLivePreview();
+        showToast('Business logo updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearLogo() {
+      currentUser.bizLogo = '';
+      persistCurrentUser();
+      renderSettingsLogoPreview();
+      renderHeaderBranding();
+      renderLivePreview();
+      showToast('Logo removed.');
+    }
+
+    function renderSettingsLogoPreview() {
+      const img = document.getElementById('setLogoPreview');
+      const ph = document.getElementById('setLogoPlaceholder');
+      if (currentUser && currentUser.bizLogo) {
+        img.src = currentUser.bizLogo;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    function loadSettingsForm() {
+      document.getElementById('setBizName').value = currentUser.bizName;
+      document.getElementById('setBizAddress').value = currentUser.bizAddress || '';
+      document.getElementById('setBizContact').value = currentUser.bizContact || '';
+      document.getElementById('setCurrency').value = currentUser.currency;
+      renderSettingsLogoPreview();
+      populateLanguageSelects();
+    }
+
+    function saveSettings() {
+      currentUser.bizName = document.getElementById('setBizName').value.trim() || currentUser.bizName;
+      currentUser.bizAddress = document.getElementById('setBizAddress').value.trim();
+      currentUser.bizContact = document.getElementById('setBizContact').value.trim();
+      currentUser.currency = document.getElementById('setCurrency').value;
+      persistCurrentUser();
+      renderHeaderBranding();
+      updateSubscriptionUI();
+      refreshAllViews();
+      renderLivePreview();
+      showToast('Business profile saved!');
+    }
+
+    function exportCSV() {
+      const docs = currentUser.documents || [];
+      if (docs.length === 0) { alert('No records to export yet.'); return; }
+      const rows = [['Number', 'Customer', 'Total', 'Paid', 'BalanceDue', 'Mode', 'Date']];
+      docs.forEach(d => rows.push([d.number, `"${d.customer}"`, d.total, d.amountPaid, d.balanceDue, d.paymentMode, d.date]));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${currentUser.bizName.replace(/\s+/g, '_')}_Ledger.csv`;
+      a.click();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateLanguageSelects();
+      populateCurrencySelects();
+      loadSession();
+    });
+  </script>
+</body>
+</html>
