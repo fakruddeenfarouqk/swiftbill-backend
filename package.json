@@ -1,9 +1,16 @@
+
 {
   "name": "swiftbill-backend",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SwiftBill Professional Business Management and Invoicing System",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
