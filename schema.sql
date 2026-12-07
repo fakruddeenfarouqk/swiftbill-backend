@@ -1,4 +1,3 @@
-
 -- SwiftBill Database Schema
 -- PostgreSQL
 -- Safe to execute more than once.
@@ -12,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
     biz_contact VARCHAR(255) DEFAULT '',
     biz_logo TEXT DEFAULT '',
     currency VARCHAR(10) DEFAULT 'NGN',
+    region VARCHAR(10) DEFAULT 'NG',
     is_premium BOOLEAN DEFAULT FALSE,
     premium_plan VARCHAR(20),
     trial_ends_at TIMESTAMP,
@@ -22,6 +22,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS biz_address TEXT DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS biz_contact TEXT DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS biz_logo TEXT DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS currency VARCHAR(10) DEFAULT 'NGN';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS region VARCHAR(10) DEFAULT 'NG';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_premium BOOLEAN DEFAULT FALSE;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS premium_plan VARCHAR(20);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMP;
@@ -76,3 +77,6 @@ ON customers(user_id, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_document_items_document
 ON document_items(document_id);
+```[cite: 8]
+
+<FollowUp label="Na turo `schema.sql`. Kana so na turo `server.js` yanzu?" query="Ee, turo min full code din server.js da Turanci."/>
