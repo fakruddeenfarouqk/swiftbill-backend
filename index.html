@@ -78,17 +78,6 @@
           </select>
         </div>
 
-        <div id="authCustomLangBox" class="hidden mb-3 p-2.5 rounded-xl bg-white/10 border border-white/20 text-left space-y-2">
-          <p class="text-[11px] font-bold text-amber-300">Add Custom Language</p>
-          <div class="grid grid-cols-2 gap-1.5">
-            <input type="text" id="authCustomLangName" placeholder="Language name" class="px-2.5 py-1.5 text-xs rounded-lg bg-white text-slate-900" />
-            <input type="text" id="authCustomLangCode" placeholder="Voice code (e.g. ha-NG)" class="px-2.5 py-1.5 text-xs rounded-lg bg-white text-slate-900" />
-          </div>
-          <button type="button" onclick="saveCustomLanguage('auth')" class="btn-alive w-full py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">
-            Save & Use Language
-          </button>
-        </div>
-
         <!-- SWIFTBILL APP LOGO & ICON -->
         <div class="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center mx-auto mb-3 shadow-lg">
           <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -198,7 +187,7 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <select id="topLangSelect" onchange="onGlobalLanguageChange(this.value)" title="Select Language (Hausa, English, A–Z or Custom)" class="px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500 max-w-[165px]"></select>
+          <select id="topLangSelect" onchange="onGlobalLanguageChange(this.value)" title="Select Language" class="px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500 max-w-[165px]"></select>
 
           <button id="navUpgradeBtn" onclick="openUpgradeModal()" class="btn-alive px-3.5 py-2 rounded-xl gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
@@ -210,11 +199,10 @@
         </div>
       </div>
 
-      <!-- SUB-NAV TABS -->
+      <!-- SUB-NAV TABS (Dashboard & Profile only; New Document is launched from Dashboard Quick Actions) -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto border-t border-slate-100">
         <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-brand-600 text-brand-600 whitespace-nowrap cursor-pointer">Dashboard</button>
-        <button onclick="switchView('create')" id="nav-create" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">+ New Document</button>
-        <button onclick="switchView('settings')" id="nav-settings" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Business Profile & Billing</button>
+        <button onclick="switchView('settings')" id="nav-settings" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">Profile</button>
       </div>
     </header>
 
@@ -275,7 +263,7 @@
           <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5 h-fit">
             <h3 id="lblQuickActions" class="font-bold text-slate-900">Quick Actions</h3>
             <button onclick="switchView('create')" class="btn-alive w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
-              <span id="btnQuickCreate">Create New Document</span>
+              <span id="btnQuickCreate">New Document</span>
               <span>→</span>
             </button>
             <button onclick="exportCSV()" class="btn-alive w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
@@ -290,20 +278,26 @@
               <input type="text" id="searchDocs" oninput="renderDashboardDocuments()" placeholder="Search customer or #number..." class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 w-full sm:w-64" />
             </div>
             <div id="recentList" class="divide-y divide-slate-100 text-sm">
-              <p id="emptyDocsMsg" class="text-slate-400 py-8 text-center">No documents yet. Click "+ New Document" to start.</p>
+              <p id="emptyDocsMsg" class="text-slate-400 py-8 text-center">No documents yet. Use Quick Actions -> New Document to start.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 2: CREATE INVOICE / RECEIPT -->
+      <!-- VIEW 2: CREATE INVOICE / RECEIPT (Opened from Dashboard Quick Actions -> New Document) -->
       <section id="view-create" class="hidden space-y-6">
+        <div class="flex items-center justify-between no-print">
+          <button onclick="switchView('dashboard')" class="btn-alive px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">
+            ← Back to Dashboard
+          </button>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5 no-print">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <h2 id="lblCreateTitle" class="text-lg font-extrabold text-slate-900">Create Document</h2>
-                <p id="voiceStatusHint" class="text-[11px] text-slate-500">Type or tap any 🎙️ Mic button to dictate by voice in your language.</p>
+                <h2 id="lblCreateTitle" class="text-lg font-extrabold text-slate-900">New Document</h2>
+                <p id="voiceStatusHint" class="text-[11px] text-slate-500">Type or tap any 🎙️ Mic button to dictate by voice.</p>
               </div>
               <div id="docTypeSelectorWrap" class="flex items-center gap-2">
                 <select id="docType" onchange="onDocTypeChange()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
@@ -488,150 +482,91 @@
         </div>
       </section>
 
-      <!-- VIEW 3: BUSINESS PROFILE, MODE, CURRENCY, SIGNATURE, LANGUAGE, PASSWORD & BILLING -->
-      <section id="view-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-          <h2 id="lblProfileTitle" class="text-lg font-extrabold text-slate-900">Business Profile, Logo & Signature</h2>
+      <!-- VIEW 3: USER PROFILE (Shows only user details, selections & inputs) -->
+      <section id="view-settings" class="hidden max-w-2xl mx-auto">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 id="lblProfileTitle" class="text-lg font-extrabold text-slate-900">Profile</h2>
+            <span id="profileEmailDisplay" class="text-xs font-mono text-slate-500"></span>
+          </div>
 
-          <!-- LOGO UPLOAD + COPY/PASTE + TAKE PHOTO -->
-          <div id="logoDropZone" tabindex="0" onpaste="handleLogoPaste(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <div class="flex items-center gap-4">
-              <img id="setLogoPreview" src="" alt="Logo Preview" class="hidden w-16 h-16 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0" />
-              <div id="setLogoPlaceholder" class="w-16 h-16 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
-                <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M17 13h26v38l-4.3-3-4.3 3-4.4-3-4.4 3-4.3-3L17 51V13z" fill="#4f46e5"/>
-                  <path d="M23 23h14M23 30h14M23 37h8" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-                  <circle cx="46" cy="46" r="11" fill="#f59e0b"/>
-                  <path d="M42.5 46.5l2.5 2.5 4.8-5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+          <!-- SIMPLE '+' PHOTO PICKER -->
+          <div class="flex items-center gap-4">
+            <div class="relative shrink-0">
+              <img id="setLogoPreview" src="" alt="Profile Photo" class="hidden w-16 h-16 rounded-2xl object-cover border border-slate-200 bg-slate-50" />
+              <div id="setLogoPlaceholder" class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
               </div>
-              <div class="flex-1 min-w-0">
-                <label class="block text-xs font-bold text-slate-800 mb-1.5">Business Logo (Upload, Paste, or Take Photo)</label>
-                <div class="flex flex-wrap gap-2">
-                  <label class="btn-alive px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">
-                    📁 Upload File
-                    <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleLogoUpload(this)" class="hidden" />
-                  </label>
-                  <label class="btn-alive px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">
-                    📷 Take Photo
-                    <input type="file" id="logoCameraInput" accept="image/*" capture="environment" onchange="handleLogoUpload(this)" class="hidden" />
-                  </label>
-                  <button type="button" onclick="pasteLogoFromClipboard()" class="btn-alive px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold cursor-pointer">
-                    📋 Paste Logo
-                  </button>
-                  <button type="button" onclick="clearLogo()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold cursor-pointer">
-                    Remove
-                  </button>
-                </div>
-                <p class="mt-1.5 text-[11px] text-slate-500">Upload image, snap a photo directly, or copy an image and tap Paste Logo (or Ctrl+V).</p>
-              </div>
+              <label title="Add or take photo" class="btn-alive absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center text-base font-bold shadow cursor-pointer">
+                +
+                <input type="file" id="logoFileInput" accept="image/*" capture="environment" onchange="handleLogoUpload(this)" class="hidden" />
+              </label>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p id="profileBizSummary" class="font-bold text-slate-900 text-sm truncate">—</p>
+              <p id="profileModeSummary" class="text-xs text-slate-500 mt-0.5">—</p>
+              <button type="button" onclick="clearLogo()" class="mt-1 text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">Remove photo</button>
             </div>
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
-            <input type="text" id="setBizName" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+            <input type="text" id="setBizName" oninput="syncProfileSummary()" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Business Address</label>
-            <textarea id="setBizAddress" rows="2" placeholder="e.g. No. 12 Ahmadu Bello Way, Abuja" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Address</label>
+            <textarea id="setBizAddress" rows="2" oninput="syncProfileSummary()" placeholder="e.g. No. 12 Ahmadu Bello Way, Abuja" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email / Website</label>
-            <input type="text" id="setBizContact" placeholder="e.g. +234 800 000 0000 • contact@company.com" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email</label>
+            <input type="text" id="setBizContact" oninput="syncProfileSummary()" placeholder="e.g. +234 800 000 0000" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Document Mode (Zaɓin Takarda)</label>
-              <select id="setDocMode" onchange="onDocModeSettingChange(this.value)" class="w-full px-3 py-2 text-sm rounded-xl border border-brand-300 bg-brand-50/40 font-bold text-slate-900">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Document Mode</label>
+              <select id="setDocMode" onchange="onDocModeSettingChange(this.value)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold">
                 <option value="BOTH">Invoice & Receipt</option>
                 <option value="INVOICE">Invoice Only</option>
                 <option value="RECEIPT">Receipt Only</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Currency (Kudin Lissafi)</label>
-              <select id="setCurrency" onchange="onCurrencySettingChange(this)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-bold"></select>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
+              <select id="setCurrency" onchange="onCurrencySettingChange(this)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold"></select>
             </div>
           </div>
           <input type="text" id="setCustomCurrInput" oninput="syncCustomCurrencySelect('setCurrency', this.value)" placeholder="Rubuta alamar kudi (ex: ₦, CFA, GH₵)" class="hidden w-full px-3 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
 
           <!-- SIGNATURE PAD -->
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
-              <label class="block text-xs font-bold text-slate-800">Signature (Sa Hannu)</label>
+              <label class="block text-xs font-bold text-slate-700">Signature</label>
               <div class="flex gap-3">
                 <button type="button" onclick="clearSignaturePad()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Clear</button>
-                <button type="button" onclick="saveSignaturePad()" class="text-xs font-bold text-brand-700 hover:underline cursor-pointer">Save Signature</button>
+                <button type="button" onclick="saveSignaturePad()" class="text-xs font-bold text-brand-700 hover:underline cursor-pointer">Save</button>
               </div>
             </div>
-            <canvas id="signatureCanvas" width="420" height="110" class="w-full h-28 bg-white border border-slate-300 rounded-xl touch-none cursor-crosshair"></canvas>
-            <p class="text-[11px] text-slate-500">Draw your signature above with your finger or mouse, then tap Save Signature.</p>
+            <canvas id="signatureCanvas" width="420" height="100" class="w-full h-24 bg-white border border-slate-300 rounded-xl touch-none cursor-crosshair"></canvas>
           </div>
 
-          <button onclick="saveSettings()" class="btn-alive py-2.5 px-5 rounded-xl bg-brand-600 text-white font-bold text-sm cursor-pointer">Save Business Profile</button>
-        </div>
-
-        <div class="space-y-6">
-          <!-- LANGUAGE SELECTOR IN PROFILE -->
-          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold text-slate-900">Language & Voice Settings (Zaɓin Yare)</h2>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Active Language</label>
-              <select id="settingsLangSelect" onchange="onGlobalLanguageChange(this.value)" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold"></select>
-            </div>
-            <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-3">
-              <p class="text-xs font-bold text-indigo-950">Add Custom Language</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input type="text" id="setCustomLangName" placeholder="Language name" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
-                <input type="text" id="setCustomLangCode" placeholder="Voice code (e.g. ha-NG)" class="px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
-              </div>
-              <button type="button" onclick="saveCustomLanguage('settings')" class="btn-alive w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
-                + Save & Use Custom Language
-              </button>
-            </div>
-          </div>
-
-          <!-- CHANGE PASSWORD -->
-          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold text-slate-900">Change Password</h2>
+          <!-- PASSWORD CHANGE -->
+          <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Current Password</label>
-              <div class="relative">
-                <input type="password" id="currentPassInput" placeholder="Enter current password" class="w-full pr-10 px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
-                <button type="button" onclick="togglePasswordVisibility('currentPassInput', this)" title="Show / Hide Password" class="absolute right-2.5 top-1.5 text-base cursor-pointer">👁️</button>
-              </div>
+              <input type="password" id="currentPassInput" placeholder="Current password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
-              <div class="relative">
-                <input type="password" id="newPassInput" minlength="6" placeholder="Enter new password" class="w-full pr-10 px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
-                <button type="button" onclick="togglePasswordVisibility('newPassInput', this)" title="Show / Hide Password" class="absolute right-2.5 top-1.5 text-base cursor-pointer">👁️</button>
-              </div>
+              <input type="password" id="newPassInput" minlength="6" placeholder="New password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
             </div>
-            <button type="button" onclick="handleChangePassword()" class="btn-alive w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">Update Password</button>
           </div>
 
-          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold text-slate-900">Subscription & Card Billing</h2>
-            <div id="billingSummaryBox" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-sm">
-              <div class="flex justify-between">
-                <span class="text-slate-500">Current Tier:</span>
-                <span id="billTierName" class="font-bold text-slate-900">3-Day Free Tier</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Time Remaining / Validity:</span>
-                <span id="billValidity" class="font-semibold text-amber-700">3 Days</span>
-              </div>
-              <div id="savedCardRow" class="hidden flex justify-between pt-2 border-t border-slate-200">
-                <span class="text-slate-500">Card Billed:</span>
-                <span id="billCardMask" class="font-mono font-bold text-slate-800">•••• •••• •••• 4242</span>
-              </div>
-            </div>
-            <button onclick="openUpgradeModal()" class="btn-alive w-full py-3 rounded-xl gold-gradient text-white font-bold text-sm shadow-md cursor-pointer">
-              Pay with Card / Manage Premium Plan
-            </button>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="saveSettings()" class="btn-alive flex-1 py-2.5 px-5 rounded-xl bg-brand-600 text-white font-bold text-sm cursor-pointer">Save Profile</button>
+            <button type="button" onclick="handleChangePassword()" class="btn-alive py-2.5 px-4 rounded-xl bg-slate-900 text-white font-bold text-xs cursor-pointer">Update Password</button>
           </div>
         </div>
       </section>
@@ -723,11 +658,10 @@
 
   <script>
     const API_BASE_URL = 'https://swiftbill-backend-ptq5.onrender.com';
-    const TOKEN_KEY = 'swiftbill_v16_jwt_token';
-    const STORAGE_KEY = 'swiftbill_v16_users';
-    const SESSION_KEY = 'swiftbill_v16_session';
-    const CUSTOM_LANGS_KEY = 'swiftbill_v16_custom_langs';
-    const SELECTED_LANG_KEY = 'swiftbill_v16_lang';
+    const TOKEN_KEY = 'swiftbill_v17_jwt_token';
+    const STORAGE_KEY = 'swiftbill_v17_users';
+    const SESSION_KEY = 'swiftbill_v17_session';
+    const SELECTED_LANG_KEY = 'swiftbill_v17_lang';
     const FREE_TIER_DAYS = 3;
     const FREE_TIER_MS = FREE_TIER_DAYS * 24 * 60 * 60 * 1000;
 
@@ -752,63 +686,60 @@
       { code: 'JPY', symbol: '¥', name: 'JPY — Japanese Yen (¥)' },
       { code: 'NGN', symbol: '₦', name: 'NGN — Nigerian Naira (₦)' },
       { code: 'USD', symbol: '$', name: 'USD — US Dollar ($)' },
-      { code: 'CUSTOM', symbol: '__CUSTOM__', name: '+ Custom Currency (Rubuta Kalar Kudi)...' }
+      { code: 'CUSTOM', symbol: '__CUSTOM__', name: '+ Custom Currency...' }
     ];
 
     const UI_STRINGS = {
       en: {
         dashboard: 'Dashboard',
-        createTab: '+ New Document',
-        settingsTab: 'Business Profile & Billing',
+        settingsTab: 'Profile',
         statPaid: 'Total Collected',
         statPending: 'Balance Due',
         statCount: 'Total Documents',
         statPlan: 'Account Status',
         quickActions: 'Quick Actions',
-        quickCreate: 'Create New Document',
+        quickCreate: 'New Document',
         quickExport: 'Export Ledger (CSV)',
         recentDocs: 'Saved Documents',
-        createTitle: 'Create Document',
+        createTitle: 'New Document',
         saveDoc: 'Save Document',
         printDoc: 'Print / Save PDF',
         upgradeBtn: 'Upgrade to Premium',
-        voiceHint: 'Type or tap any 🎙️ Mic button to dictate by voice in your language.'
+        voiceHint: 'Type or tap any 🎙️ Mic button to dictate by voice.'
       },
       ha: {
-        dashboard: 'Babban Shafi (Dashboard)',
-        createTab: '+ Sabon Takarda',
-        settingsTab: 'Bayanan Kasuwanci & Saituna',
-        statPaid: 'Jimillar Kudin da Aka Karba',
-        statPending: 'Cikon Kudi / Bashi',
-        statCount: 'Jimillar Takardu',
-        statPlan: 'Matsayin Account',
-        quickActions: 'Ayyuka Cikin Sauki',
-        quickCreate: 'Kirkiro Sabon Takarda',
-        quickExport: 'Fitar da Bayanai (CSV)',
-        recentDocs: 'Dukkan Takardun Da Aka Ajiye',
-        createTitle: 'Kirkiro Sabon Takarda',
-        saveDoc: 'Ajiye Takarda',
-        printDoc: 'Buga / Ajiye PDF',
-        upgradeBtn: 'Haɓaka zuwa Premium',
-        voiceHint: 'Rubuta da hannunka ko ka danna 🎙️ don yin magana da murya.'
+        dashboard: 'Dashboard',
+        settingsTab: 'Profile',
+        statPaid: 'Total Collected',
+        statPending: 'Balance Due',
+        statCount: 'Total Documents',
+        statPlan: 'Account Status',
+        quickActions: 'Quick Actions',
+        quickCreate: 'New Document',
+        quickExport: 'Export Ledger (CSV)',
+        recentDocs: 'Saved Documents',
+        createTitle: 'New Document',
+        saveDoc: 'Save Document',
+        printDoc: 'Print / Save PDF',
+        upgradeBtn: 'Upgrade to Premium',
+        voiceHint: 'Rubuta ko danna 🎙️ don yin magana da murya.'
       },
       de: {
         dashboard: 'Übersicht',
-        createTab: '+ Neues Dokument',
-        settingsTab: 'Unternehmensprofil & Abrechnung',
-        statPaid: 'Gesamtbetrag erhalten',
-        statPending: 'Offener Betrag / Kredit',
-        statCount: 'Dokumente gesamt',
-        statPlan: 'Kontostatus',
-        quickActions: 'Schnellaktionen',
-        quickCreate: 'Neues Dokument erstellen',
-        quickExport: 'Buchhaltung exportieren (CSV)',
-        recentDocs: 'Gespeicherte Dokumente',
-        createTitle: 'Dokument erstellen',
-        saveDoc: 'Dokument speichern',
-        printDoc: 'Drucken / PDF speichern',
-        upgradeBtn: 'Auf Premium upgraden',
-        voiceHint: 'Tippen oder 🎙️ für Spracheingabe in Ihrer gewählten Sprache.'
+        settingsTab: 'Profile',
+        statPaid: 'Total Collected',
+        statPending: 'Balance Due',
+        statCount: 'Total Documents',
+        statPlan: 'Account Status',
+        quickActions: 'Quick Actions',
+        quickCreate: 'New Document',
+        quickExport: 'Export Ledger (CSV)',
+        recentDocs: 'Saved Documents',
+        createTitle: 'New Document',
+        saveDoc: 'Save Document',
+        printDoc: 'Print / Save PDF',
+        upgradeBtn: 'Upgrade to Premium',
+        voiceHint: 'Tippen oder 🎙️ für Spracheingabe.'
       }
     };
 
@@ -839,12 +770,7 @@
       return ['BOTH', 'INVOICE', 'RECEIPT'].includes(m) ? m : 'BOTH';
     }
 
-    function getModeLabel(mode = getDocMode(), lang = localStorage.getItem(SELECTED_LANG_KEY) || 'ha') {
-      if (lang === 'ha') {
-        if (mode === 'INVOICE') return 'Invoice Kawai';
-        if (mode === 'RECEIPT') return 'Receipt Kawai';
-        return 'Invoice & Receipt';
-      }
+    function getModeLabel(mode = getDocMode()) {
       if (mode === 'INVOICE') return 'Invoice Only';
       if (mode === 'RECEIPT') return 'Receipt Only';
       return 'Invoice & Receipt';
@@ -853,59 +779,30 @@
     function applyDocModeUI() {
       if (!currentUser) return;
       const mode = getDocMode();
-      const lang = localStorage.getItem(SELECTED_LANG_KEY) || 'ha';
-      const isHa = lang === 'ha';
-
       const badge = document.getElementById('docModeBadge');
-      if (badge) badge.textContent = getModeLabel(mode, lang).toUpperCase();
+      if (badge) badge.textContent = getModeLabel(mode).toUpperCase();
 
       const docTypeSel = document.getElementById('docType');
       const docTypeWrap = document.getElementById('docTypeSelectorWrap');
 
       if (docTypeSel) {
         if (mode === 'INVOICE') {
-          docTypeSel.innerHTML = `<option value="INVOICE">${isHa ? 'INVOICE' : 'INVOICE'}</option>`;
+          docTypeSel.innerHTML = `<option value="INVOICE">INVOICE</option>`;
           docTypeSel.value = 'INVOICE';
           if (docTypeWrap) docTypeWrap.classList.add('hidden');
         } else if (mode === 'RECEIPT') {
-          docTypeSel.innerHTML = `<option value="RECEIPT">${isHa ? 'RECEIPT' : 'RECEIPT'}</option>`;
+          docTypeSel.innerHTML = `<option value="RECEIPT">RECEIPT</option>`;
           docTypeSel.value = 'RECEIPT';
           if (docTypeWrap) docTypeWrap.classList.add('hidden');
         } else {
           const prevVal = docTypeSel.value || 'RECEIPT';
           docTypeSel.innerHTML = `
-            <option value="RECEIPT">${isHa ? 'RECEIPT' : 'RECEIPT'}</option>
-            <option value="INVOICE">${isHa ? 'INVOICE' : 'INVOICE'}</option>
+            <option value="RECEIPT">RECEIPT</option>
+            <option value="INVOICE">INVOICE</option>
           `;
           docTypeSel.value = prevVal;
           if (docTypeWrap) docTypeWrap.classList.remove('hidden');
         }
-      }
-
-      const createTab = document.getElementById('nav-create');
-      const quickCreate = document.getElementById('btnQuickCreate');
-      const createTitle = document.getElementById('lblCreateTitle');
-      const recentDocsTitle = document.getElementById('lblRecentDocs');
-      const subStatCount = document.getElementById('subStatCount');
-
-      const labelText = isHa
-        ? (mode === 'INVOICE' ? 'Sabon Invoice' : mode === 'RECEIPT' ? 'Sabon Receipt' : 'Sabon Takarda')
-        : (mode === 'INVOICE' ? 'New Invoice' : mode === 'RECEIPT' ? 'New Receipt' : 'New Document');
-
-      if (createTab) createTab.textContent = `+ ${labelText}`;
-      if (quickCreate) quickCreate.textContent = isHa ? `Kirkiro ${labelText}` : `Create ${labelText}`;
-      if (createTitle) createTitle.textContent = isHa ? `Kirkiro ${labelText}` : `Create ${labelText}`;
-
-      if (recentDocsTitle) {
-        recentDocsTitle.textContent = isHa
-          ? (mode === 'INVOICE' ? 'Dukkan Invoices Din Ka' : mode === 'RECEIPT' ? 'Dukkan Receipts Din Ka' : 'Dukkan Takardun Da Aka Ajiye')
-          : (mode === 'INVOICE' ? 'All Invoices' : mode === 'RECEIPT' ? 'All Receipts' : 'Saved Documents');
-      }
-
-      if (subStatCount) {
-        subStatCount.textContent = isHa
-          ? (mode === 'INVOICE' ? 'Invoices da aka fitar' : mode === 'RECEIPT' ? 'Receipts da aka fitar' : 'Takardun da aka fitar')
-          : (mode === 'INVOICE' ? 'Invoices issued' : mode === 'RECEIPT' ? 'Receipts issued' : 'Documents issued');
       }
 
       const currentDocNum = document.getElementById('docNumber') ? document.getElementById('docNumber').value.trim() : '';
@@ -914,6 +811,7 @@
       } else {
         renderLivePreview();
       }
+      syncProfileSummary();
     }
 
     function onDocModeSettingChange(newMode) {
@@ -922,11 +820,7 @@
       persistCurrentUser();
       applyDocModeUI();
       refreshAllViews();
-      showToast(
-        localStorage.getItem(SELECTED_LANG_KEY) === 'ha'
-          ? `Manhajar ta koma yanayin: ${getModeLabel(currentUser.docMode, 'ha')}`
-          : `App switched to mode: ${getModeLabel(currentUser.docMode, 'en')}`
-      );
+      showToast(`Mode: ${getModeLabel(currentUser.docMode)}`);
     }
 
     function onCurrencySettingChange(selectEl) {
@@ -938,11 +832,8 @@
         refreshAllViews();
         renderLivePreview();
         updateCheckoutPricesByCurrency();
-        showToast(
-          localStorage.getItem(SELECTED_LANG_KEY) === 'ha'
-            ? `An canza kudin lissafi zuwa (${currentUser.currency})`
-            : `Currency switched to (${currentUser.currency})`
-        );
+        syncProfileSummary();
+        showToast(`Currency: ${currentUser.currency}`);
       }
     }
 
@@ -967,9 +858,7 @@
       } else {
         customInput.classList.add('hidden');
       }
-      if (selectEl.id === 'setCurrency') {
-        renderLivePreview();
-      }
+      if (selectEl.id === 'setCurrency') renderLivePreview();
     }
 
     function syncCustomCurrencySelect(selectId, customVal) {
@@ -982,6 +871,7 @@
         refreshAllViews();
         renderLivePreview();
         updateCheckoutPricesByCurrency();
+        syncProfileSummary();
       }
     }
 
@@ -1016,35 +906,14 @@
       }
     }
 
-    function getCustomLanguages() { return JSON.parse(localStorage.getItem(CUSTOM_LANGS_KEY) || '[]'); }
-    function saveCustomLanguagesList(list) { localStorage.setItem(CUSTOM_LANGS_KEY, JSON.stringify(list)); }
-
-    function getAllLanguages() {
-      const customs = getCustomLanguages().map(c => ({
-        code: c.code,
-        name: `★ ${c.name} (Custom)`,
-        speech: c.speech || c.code || 'en-GB',
-        isCustom: true
-      }));
-      return [...WORLD_LANGUAGES, ...customs];
-    }
-
     function populateLanguageSelects() {
-      const allLangs = getAllLanguages();
       const selectedCode = localStorage.getItem(SELECTED_LANG_KEY) || 'ha';
-      const selects = [
-        document.getElementById('authLangSelect'),
-        document.getElementById('topLangSelect'),
-        document.getElementById('settingsLangSelect')
-      ];
-
+      const selects = [document.getElementById('authLangSelect'), document.getElementById('topLangSelect')];
       selects.forEach(sel => {
         if (!sel) return;
-        sel.innerHTML = allLangs.map(l => `<option value="${l.code}">${l.name}</option>`).join('') +
-          `<option value="__CUSTOM__">+ Add Custom Language...</option>`;
-        sel.value = allLangs.some(l => l.code === selectedCode) ? selectedCode : 'ha';
+        sel.innerHTML = WORLD_LANGUAGES.map(l => `<option value="${l.code}">${l.name}</option>`).join('');
+        sel.value = WORLD_LANGUAGES.some(l => l.code === selectedCode) ? selectedCode : 'ha';
       });
-
       applyLanguage(selectedCode);
     }
 
@@ -1058,43 +927,14 @@
     }
 
     function onGlobalLanguageChange(val) {
-      if (val === '__CUSTOM__') {
-        document.getElementById('authCustomLangBox').classList.remove('hidden');
-        if (currentUser) switchView('settings');
-        const customNameEl = document.getElementById('setCustomLangName');
-        if (customNameEl) customNameEl.focus();
-        return;
-      }
-      document.getElementById('authCustomLangBox').classList.add('hidden');
       localStorage.setItem(SELECTED_LANG_KEY, val);
       populateLanguageSelects();
       applyDocModeUI();
       refreshAllViews();
-      showToast(val === 'ha' ? 'An sauya yare zuwa Hausa!' : 'Language updated!');
-    }
-
-    function saveCustomLanguage(source) {
-      const nameInput = source === 'auth' ? document.getElementById('authCustomLangName') : document.getElementById('setCustomLangName');
-      const codeInput = source === 'auth' ? document.getElementById('authCustomLangCode') : document.getElementById('setCustomLangCode');
-      const name = (nameInput.value || '').trim();
-      const rawCode = (codeInput.value || '').trim();
-      if (!name) { alert('Please enter a language name.'); return; }
-      const slug = 'custom_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-      const speech = rawCode || 'en-GB';
-      const list = getCustomLanguages().filter(x => x.code !== slug);
-      list.push({ code: slug, name, speech });
-      saveCustomLanguagesList(list);
-      localStorage.setItem(SELECTED_LANG_KEY, slug);
-      nameInput.value = '';
-      codeInput.value = '';
-      document.getElementById('authCustomLangBox').classList.add('hidden');
-      populateLanguageSelects();
-      applyDocModeUI();
-      showToast(`Custom language "${name}" activated!`);
     }
 
     function applyLanguage(code) {
-      const langObj = getAllLanguages().find(l => l.code === code) || { code: 'ha', rtl: false };
+      const langObj = WORLD_LANGUAGES.find(l => l.code === code) || { code: 'ha', rtl: false };
       document.documentElement.dir = langObj.rtl ? 'rtl' : 'ltr';
       const dict = UI_STRINGS[code] || UI_STRINGS.en;
 
@@ -1104,19 +944,15 @@
       };
 
       setText('nav-dashboard', dict.dashboard);
-      setText('nav-create', dict.createTab);
       setText('nav-settings', dict.settingsTab);
-
       setText('lblStatPaid', dict.statPaid);
       setText('lblStatPending', dict.statPending);
       setText('lblStatCount', dict.statCount);
       setText('lblStatPlan', dict.statPlan);
-
       setText('lblQuickActions', dict.quickActions);
       setText('btnQuickCreate', dict.quickCreate);
       setText('btnQuickExport', dict.quickExport);
       setText('lblRecentDocs', dict.recentDocs);
-
       setText('lblCreateTitle', dict.createTitle);
       setText('btnSaveDoc', dict.saveDoc);
       setText('btnPrintDoc', dict.printDoc);
@@ -1128,7 +964,7 @@
 
     function getSpeechLocale() {
       const code = localStorage.getItem(SELECTED_LANG_KEY) || 'ha';
-      const found = getAllLanguages().find(l => l.code === code);
+      const found = WORLD_LANGUAGES.find(l => l.code === code);
       return (found && found.speech) ? found.speech : 'ha-NG';
     }
 
@@ -1151,7 +987,7 @@
       activeRecognition = rec;
 
       if (btn) btn.classList.add('voice-active');
-      showToast(`Listening (${rec.lang})... Speak now`);
+      showToast(`Listening (${rec.lang})...`);
 
       rec.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
@@ -1165,31 +1001,28 @@
           }
           input.dispatchEvent(new Event('input'));
         }
-        showToast(`Captured: "${transcript}"`);
       };
-      rec.onerror = () => showToast('Could not hear clearly. Please try again.');
+      rec.onerror = () => showToast('Could not hear clearly.');
       rec.onend = () => { if (btn) btn.classList.remove('voice-active'); activeRecognition = null; };
       rec.start();
     }
 
     function dictateLineItemByVoice() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { alert('Voice dictation requires a browser supporting Speech Recognition.'); return; }
+      if (!SpeechRec) return;
       const btn = document.getElementById('mic-voiceItem');
       const rec = new SpeechRec();
       rec.lang = getSpeechLocale();
       if (btn) btn.classList.add('voice-active');
-      showToast('Speak item name & price...');
 
       rec.onresult = (event) => {
         const spoken = event.results[0][0].transcript;
         const numMatch = spoken.replace(/,/g, '').match(/\d+(\.\d+)?/);
         const price = numMatch ? parseFloat(numMatch[0]) : '';
         const desc = numMatch ? spoken.replace(numMatch[0], '').trim() || spoken : spoken;
-        lineItems.push({ desc, qty: 1, price });
+        lineItems.push({ desc, qty: '', price });
         renderLineItemsEditor();
         renderLivePreview();
-        showToast(`Added item: ${desc} (${fmtMoney(price)})`);
       };
       rec.onend = () => { if (btn) btn.classList.remove('voice-active'); };
       rec.start();
@@ -1222,7 +1055,7 @@
         balanceDue: Number(d.balanceDue || 0), notes: d.notes || '',
         date: d.date || '', business: d.business || {},
         items: Array.isArray(d.items) ? d.items.map(i => ({
-          desc: i.desc || '', qty: Number(i.qty || 0), price: Number(i.price || 0)
+          desc: i.desc || '', qty: i.qty === '' ? '' : Number(i.qty || 0), price: i.price === '' ? '' : Number(i.price || 0)
         })) : []
       };
     }
@@ -1259,7 +1092,7 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3200);
+      setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
     function switchAuthTab(tab) {
@@ -1323,9 +1156,9 @@
         saveUsers(users);
         localStorage.setItem(SESSION_KEY, email);
         loadSession();
-        showToast('Account created & synced!');
+        showToast('Account created!');
       } catch (err) {
-        showToast(`Account was not created: ${err.message}.`);
+        showToast(`Error: ${err.message}`);
       }
     }
 
@@ -1349,9 +1182,9 @@
         saveUsers(users);
         localStorage.setItem(SESSION_KEY, email);
         loadSession();
-        showToast('Signed in successfully!');
+        showToast('Signed in!');
       } catch (err) {
-        errEl.textContent = `Sign-in failed: ${err.message}.`;
+        errEl.textContent = err.message;
         errEl.classList.remove('hidden');
       }
     }
@@ -1360,7 +1193,7 @@
       const currentPassword = document.getElementById('currentPassInput').value;
       const newPassword = document.getElementById('newPassInput').value;
       if (!currentPassword || !newPassword) {
-        showToast('Enter both current and new password.');
+        showToast('Enter current and new password.');
         return;
       }
       try {
@@ -1370,9 +1203,9 @@
         });
         document.getElementById('currentPassInput').value = '';
         document.getElementById('newPassInput').value = '';
-        showToast('Password updated successfully!');
+        showToast('Password updated!');
       } catch (err) {
-        showToast(`Could not update password: ${err.message}`);
+        showToast(err.message);
       }
     }
 
@@ -1408,9 +1241,7 @@
       refreshAllViews();
       try {
         await syncAccountData();
-      } catch (err) {
-        showToast(`Could not sync cloud data: ${err.message}.`);
-      }
+      } catch (_) {}
     }
 
     function renderHeaderBranding() {
@@ -1463,13 +1294,6 @@
         document.getElementById('statPlan').textContent = 'Premium Active';
         document.getElementById('statPlan').className = 'text-xl font-extrabold text-emerald-600 mt-1';
         document.getElementById('statPlanSub').textContent = currentUser.cardLast4 ? `Card •••• ${currentUser.cardLast4}` : 'Unlocked';
-        document.getElementById('billTierName').textContent = 'SwiftBill Premium';
-        document.getElementById('billTierName').className = 'font-bold text-emerald-700';
-        document.getElementById('billValidity').textContent = currentUser.premiumPlan === 'yearly' ? 'Yearly Plan' : 'Monthly Plan';
-        if (currentUser.cardLast4) {
-          document.getElementById('savedCardRow').classList.remove('hidden');
-          document.getElementById('billCardMask').textContent = `•••• •••• •••• ${currentUser.cardLast4}`;
-        }
         return;
       }
 
@@ -1484,7 +1308,6 @@
         countdownText.textContent = '3-Day Free Tier ended • Pay with card';
         document.getElementById('statPlan').textContent = 'Trial Expired';
         document.getElementById('statPlan').className = 'text-xl font-extrabold text-rose-600 mt-1';
-        document.getElementById('billValidity').textContent = 'Expired';
         lockOverlay.classList.remove('hidden');
       } else {
         lockOverlay.classList.add('hidden');
@@ -1498,7 +1321,6 @@
         countdownText.textContent = str;
         document.getElementById('statPlan').textContent = '3-Day Free Tier';
         document.getElementById('statPlanSub').textContent = str;
-        document.getElementById('billValidity').textContent = str;
       }
     }
 
@@ -1511,9 +1333,8 @@
 
     function updateCheckoutPricesByCurrency() {
       const cur = currentUser ? currentUser.currency : '₦';
-      const prices = { m: `${cur}9,000`, y: `${cur}75,000` };
-      document.getElementById('priceMonthly').innerHTML = `${prices.m}<span class="text-xs font-normal text-slate-500">/mo</span>`;
-      document.getElementById('priceYearly').innerHTML = `${prices.y}<span class="text-xs font-normal text-slate-500">/yr</span>`;
+      document.getElementById('priceMonthly').innerHTML = `${cur}9,000<span class="text-xs font-normal text-slate-500">/mo</span>`;
+      document.getElementById('priceYearly').innerHTML = `${cur}75,000<span class="text-xs font-normal text-slate-500">/yr</span>`;
       updateCheckoutAmount();
     }
 
@@ -1542,24 +1363,25 @@
     function processCardPayment(e) {
       e.preventDefault();
       const errEl = document.getElementById('cardError');
-      errEl.textContent = 'Online card payments are not configured. No card has been charged and your plan has not changed. The application owner must connect and verify a payment provider first.';
+      errEl.textContent = 'Online card payments are not configured yet.';
       errEl.classList.remove('hidden');
-      const btn = document.getElementById('paySubmitBtn');
-      btn.disabled = true;
-      btn.textContent = 'Online payments not configured';
     }
 
     function switchView(viewName) {
       ['dashboard', 'create', 'settings'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.add('hidden');
+        const sec = document.getElementById(`view-${v}`);
+        if (sec) sec.classList.add('hidden');
         const tab = document.getElementById(`nav-${v}`);
         if (tab) {
           tab.classList.remove('border-brand-600', 'text-brand-600');
           tab.classList.add('border-transparent', 'text-slate-600');
         }
       });
-      document.getElementById(`view-${viewName}`).classList.remove('hidden');
-      const activeTab = document.getElementById(`nav-${viewName}`);
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      const activeTabId = viewName === 'create' ? 'nav-dashboard' : `nav-${viewName}`;
+      const activeTab = document.getElementById(activeTabId);
       if (activeTab) {
         activeTab.classList.remove('border-transparent', 'text-slate-600');
         activeTab.classList.add('border-brand-600', 'text-brand-600');
@@ -1573,9 +1395,15 @@
       if (viewName === 'settings') loadSettingsForm();
     }
 
+    // Whole numbers without .00
     function fmtMoney(amount) {
       const cur = currentUser ? currentUser.currency : '₦';
-      return `${cur}${Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const val = Number(amount || 0);
+      const hasDecimals = Math.abs(val % 1) > 0.0001;
+      return `${cur}${val.toLocaleString('en-US', {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: 2
+      })}`;
     }
 
     function generateDocNumber() {
@@ -1850,9 +1678,7 @@
         if (saved && saved.document && saved.document.id) {
           doc.id = String(saved.document.id);
         }
-      } catch (err) {
-        showToast('Saved locally on this device.');
-      }
+      } catch (_) {}
 
       currentUser.documents = currentUser.documents || [];
       currentUser.documents.unshift(doc);
@@ -1897,13 +1723,9 @@
       );
 
       if (docs.length === 0) {
-        const isHa = (localStorage.getItem(SELECTED_LANG_KEY) || 'ha') === 'ha';
-        recent.innerHTML = `<p class="text-slate-400 py-8 text-center">${isHa ? 'Babu takardu a wannan sashin tukuna. Danna "+ Sabon Takarda" don farawa.' : 'No documents found in this mode yet. Click "+ New Document" to begin.'}</p>`;
+        recent.innerHTML = `<p class="text-slate-400 py-8 text-center">No documents yet. Click "New Document" under Quick Actions.</p>`;
         return;
       }
-
-      const activeCur = currentUser.currency || '₦';
-      const money = v => `${safeText(activeCur)}${(Number(v) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
       recent.innerHTML = docs.map(d => {
         return `
@@ -1913,10 +1735,10 @@
                 <span class="px-2 py-0.5 text-[10px] font-extrabold rounded bg-slate-900 text-white">${safeText(d.type || 'RECEIPT')}</span>
                 <p class="font-bold text-slate-900">${safeText(d.customer)} <span class="text-xs font-mono text-slate-500 ml-1">#${safeText(d.number)}</span></p>
               </div>
-              <p class="text-xs text-slate-500 mt-1">${safeText(d.paymentMode)} • Paid ${money(d.amountPaid)} • ${safeText(d.date)}</p>
+              <p class="text-xs text-slate-500 mt-1">${safeText(d.paymentMode)} • Paid ${fmtMoney(d.amountPaid)} • ${safeText(d.date)}</p>
             </div>
             <div class="text-right space-y-1">
-              <p class="font-extrabold text-slate-900 font-mono">Total: ${money(d.total)}</p>
+              <p class="font-extrabold text-slate-900 font-mono">Total: ${fmtMoney(d.total)}</p>
               <div class="flex items-center justify-end gap-2">
                 <button onclick="openSavedDocument('${d.id}')" class="text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg cursor-pointer">View</button>
                 <button onclick="quickPrintDocument('${d.id}')" class="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg cursor-pointer">Print</button>
@@ -1944,9 +1766,15 @@
         signatureImg: currentUser.signatureImg || '',
         currency: currentUser.currency || '₦'
       };
-      const curSymbol = currentUser.currency || biz.currency || '₦';
       const sigSrc = biz.signatureImg || currentUser.signatureImg || '';
-      const money = value => `${safeText(curSymbol)}${(Number(value) || 0).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+      const money = value => {
+        const v = Number(value || 0);
+        const hasDec = Math.abs(v % 1) > 0.0001;
+        return `${safeText(currentUser.currency || biz.currency || '₦')}${v.toLocaleString(undefined, {
+          minimumFractionDigits: hasDec ? 2 : 0,
+          maximumFractionDigits: 2
+        })}`;
+      };
       const items = Array.isArray(doc.items) ? doc.items : [];
       const typeLabel = safeText(doc.type || 'RECEIPT');
       const logo = biz.logo ? `<img src="${biz.logo}" alt="Business logo" style="width:72px;height:72px;object-fit:contain;border:1px solid #d1d5db;padding:5px;border-radius:8px">` : '';
@@ -1989,7 +1817,7 @@
 
     function openSavedDocument(id) {
       const doc = (currentUser.documents || []).find(item => String(item.id) === String(id));
-      if (!doc) { showToast('This saved document could not be found.'); return; }
+      if (!doc) { showToast('Document not found.'); return; }
       activeHistoryDocument = doc;
       document.getElementById('modalDocTitle').textContent = `${doc.type || 'RECEIPT'} #${doc.number}`;
       document.getElementById('historyPaper').innerHTML = buildDocumentPaperHTML(doc);
@@ -2015,7 +1843,7 @@
       const paper = document.getElementById('historyPaper');
       if (!paper || !activeHistoryDocument) return;
       const w = window.open('', '_blank');
-      if (!w) { showToast('Allow pop-ups to print this document.'); return; }
+      if (!w) { showToast('Allow pop-ups to print.'); return; }
       w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>SwiftBill ${safeText(activeHistoryDocument.number)}</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:Arial,sans-serif;color:#111827;margin:0}table{break-inside:auto}tr{break-inside:avoid}img{max-width:100%}</style></head><body>${paper.innerHTML}<script>window.onload=()=>{window.print()}<\/script></body></html>`);
       w.document.close();
     }
@@ -2025,8 +1853,6 @@
       const d = activeHistoryDocument;
       const paper = document.getElementById('historyPaper');
       const businessName = (d.business && d.business.name) || currentUser.bizName || 'Business';
-      const docCur = currentUser.currency || (d.business && d.business.currency) || '₦';
-      const fmtDocMoney = v => `${docCur}${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const fileName = `${String(d.type || 'document').toLowerCase()}-${String(d.number || 'copy').replace(/[^a-z0-9_-]/gi, '-')}.html`;
       const standalone = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeText(d.type)} #${safeText(d.number)}</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:Arial,sans-serif;color:#111827;margin:20px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #64748b;padding:9px;overflow-wrap:anywhere}img{max-width:76px;max-height:76px}@media print{body{margin:0}}</style></head><body>${paper.innerHTML}</body></html>`;
       const file = new File([standalone], fileName, { type: 'text/html' });
@@ -2035,18 +1861,14 @@
           await navigator.share({ title: `${d.type || 'Receipt'} #${d.number} — ${businessName}`, files: [file] });
           return;
         }
-        const message = `${d.type || 'RECEIPT'} #${d.number}\nBusiness: ${businessName}\nCustomer: ${d.customer}\nDate: ${d.date}\nTotal: ${fmtDocMoney(d.total)}\nPaid: ${fmtDocMoney(d.amountPaid)}\nBalance: ${fmtDocMoney(d.balanceDue)}`;
+        const message = `${d.type || 'RECEIPT'} #${d.number}\nBusiness: ${businessName}\nCustomer: ${d.customer}\nTotal: ${fmtMoney(d.total)}\nPaid: ${fmtMoney(d.amountPaid)}\nBalance: ${fmtMoney(d.balanceDue)}`;
         if (navigator.share) {
           await navigator.share({ title: `${d.type || 'Receipt'} #${d.number}`, text: message });
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(message);
-          showToast('Document summary copied!');
-        } else {
-          window.prompt('Copy this document summary:', message);
+          showToast('Copied!');
         }
-      } catch (err) {
-        if (err && err.name !== 'AbortError') showToast('Sharing was not available. Try Print / Save PDF instead.');
-      }
+      } catch (_) {}
     }
 
     async function deleteDoc(id) {
@@ -2057,54 +1879,44 @@
       currentUser.documents = (currentUser.documents || []).filter(d => String(d.id) !== String(id));
       persistCurrentUser();
       refreshAllViews();
-      showToast('Document deleted.');
+      showToast('Deleted.');
     }
 
     function applyLogoFromBlob(blob) {
       if (!blob || !blob.type || !blob.type.startsWith('image/')) {
-        showToast('Please choose or paste an image file such as JPG or PNG.');
+        showToast('Choose an image file.');
         return;
       }
       if (blob.size > 5 * 1024 * 1024) {
-        showToast('Logo is too large. Please choose an image under 5 MB.');
+        showToast('Image must be under 5 MB.');
         return;
       }
       const reader = new FileReader();
-      reader.onerror = () => {
-        showToast('Could not read this image. Check your browser file/photo access and try again.');
-      };
       reader.onload = event => {
         const image = new Image();
-        image.onerror = () => {
-          showToast('This image could not be opened. Try another JPG or PNG file.');
-        };
         image.onload = () => {
           const canvas = document.createElement('canvas');
           const scale = Math.min(1, 600 / Math.max(image.width, image.height));
           canvas.width = Math.max(1, Math.round(image.width * scale));
           canvas.height = Math.max(1, Math.round(image.height * scale));
           const ctx = canvas.getContext('2d');
-          if (!ctx) { showToast('Your browser could not process this image.'); return; }
+          if (!ctx) return;
           ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-          try {
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-            currentUser.bizLogo = dataUrl;
-            persistCurrentUser();
-            renderSettingsLogoPreview();
-            renderHeaderBranding();
-            renderLivePreview();
-            showToast('Business logo saved.');
-            apiRequest('/api/profile', {
-              method: 'PATCH',
-              body: JSON.stringify({
-                bizName: currentUser.bizName, bizAddress: currentUser.bizAddress || '',
-                bizContact: currentUser.bizContact || '', bizLogo: dataUrl,
-                currency: currentUser.currency || '₦'
-              })
-            }).catch(() => {});
-          } catch (error) {
-            showToast('Could not save logo. Try a smaller image.');
-          }
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          currentUser.bizLogo = dataUrl;
+          persistCurrentUser();
+          renderSettingsLogoPreview();
+          renderHeaderBranding();
+          renderLivePreview();
+          showToast('Photo saved!');
+          apiRequest('/api/profile', {
+            method: 'PATCH',
+            body: JSON.stringify({
+              bizName: currentUser.bizName, bizAddress: currentUser.bizAddress || '',
+              bizContact: currentUser.bizContact || '', bizLogo: dataUrl,
+              currency: currentUser.currency || '₦'
+            })
+          }).catch(() => {});
         };
         image.src = event.target.result;
       };
@@ -2118,46 +1930,12 @@
       input.value = '';
     }
 
-    function handleLogoPaste(event) {
-      const items = event && event.clipboardData && event.clipboardData.items;
-      if (!items) return;
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].type && items[i].type.startsWith('image/')) {
-          event.preventDefault();
-          const blob = items[i].getAsFile();
-          if (blob) { applyLogoFromBlob(blob); return; }
-        }
-      }
-    }
-
-    async function pasteLogoFromClipboard() {
-      if (navigator.clipboard && navigator.clipboard.read) {
-        try {
-          const clipboardItems = await navigator.clipboard.read();
-          for (const item of clipboardItems) {
-            const imgType = item.types.find(t => t.startsWith('image/'));
-            if (imgType) {
-              const blob = await item.getType(imgType);
-              applyLogoFromBlob(blob);
-              return;
-            }
-          }
-          showToast('No image found on clipboard. Copy an image first or tap Paste inside the logo box.');
-          return;
-        } catch (_) {}
-      }
-      const zone = document.getElementById('logoDropZone');
-      if (zone) zone.focus();
-      showToast('Tap and hold inside the Logo box to Paste, or press Ctrl+V / Cmd+V.');
-    }
-
     async function clearLogo() {
       currentUser.bizLogo = '';
       persistCurrentUser();
       renderSettingsLogoPreview();
       renderHeaderBranding();
       renderLivePreview();
-      showToast('Logo removed.');
       try {
         await apiRequest('/api/profile', {
           method: 'PATCH',
@@ -2240,15 +2018,12 @@
     }
 
     function clearSignaturePad() {
-      if (sigCtx && sigCanvas) {
-        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-      }
+      if (sigCtx && sigCanvas) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
       if (currentUser) {
         currentUser.signatureImg = '';
         persistCurrentUser();
         renderLivePreview();
       }
-      showToast('Signature cleared.');
     }
 
     function saveSignaturePad() {
@@ -2259,8 +2034,22 @@
       showToast('Signature saved!');
     }
 
+    function syncProfileSummary() {
+      if (!currentUser) return;
+      const emailEl = document.getElementById('profileEmailDisplay');
+      const bizEl = document.getElementById('profileBizSummary');
+      const modeEl = document.getElementById('profileModeSummary');
+      const nameVal = (document.getElementById('setBizName') ? document.getElementById('setBizName').value : '') || currentUser.bizName || '';
+      const modeVal = document.getElementById('setDocMode') ? document.getElementById('setDocMode').value : getDocMode();
+      const curVal = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', currentUser.currency || '₦');
+
+      if (emailEl) emailEl.textContent = currentUser.email || '';
+      if (bizEl) bizEl.textContent = nameVal;
+      if (modeEl) modeEl.textContent = `${getModeLabel(modeVal)} • ${curVal}`;
+    }
+
     function loadSettingsForm() {
-      document.getElementById('setBizName').value = currentUser.bizName;
+      document.getElementById('setBizName').value = currentUser.bizName || '';
       document.getElementById('setBizAddress').value = currentUser.bizAddress || '';
       document.getElementById('setBizContact').value = currentUser.bizContact || '';
       if (document.getElementById('setDocMode')) {
@@ -2269,7 +2058,7 @@
       setCurrencySelectValue('setCurrency', 'setCustomCurrInput', currentUser.currency || '₦');
       renderSettingsLogoPreview();
       initSignaturePad();
-      populateLanguageSelects();
+      syncProfileSummary();
     }
 
     async function saveSettings() {
@@ -2288,7 +2077,8 @@
       refreshAllViews();
       renderLivePreview();
       updateCheckoutPricesByCurrency();
-      showToast('Business profile saved.');
+      syncProfileSummary();
+      showToast('Profile saved!');
 
       try {
         await apiRequest('/api/profile', {
