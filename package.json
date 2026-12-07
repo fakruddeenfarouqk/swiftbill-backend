@@ -1,4 +1,3 @@
-
 {
   "name": "swiftbill-backend",
   "version": "2.0.0",
@@ -21,3 +20,6 @@
     "pg": "^8.12.0"
   }
 }
+```[cite: 13]
+
+<FollowUp label="Na turo `package.json`. Kana so na turo `schema.sql` yanzu?" query="Ee, turo min full code din schema.sql da Turanci."/>
