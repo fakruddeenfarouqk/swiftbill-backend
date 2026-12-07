@@ -5,14 +5,16 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const path = require('path');
+const fs = require('fs');
 const { Pool } = require('pg');
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-secret-change-in-production-min-32-chars';
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
-if (IS_PRODUCTION && (!JWT_SECRET || JWT_SECRET.length < 32)) {
+if (IS_PRODUCTION && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) {
   throw new Error('A secure JWT_SECRET of at least 32 characters is required.');
 }
 
@@ -29,7 +31,7 @@ app.disable('x-powered-by');
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin || !allowedOrigins.length || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
     return callback(new Error('Origin is not allowed.'));
@@ -44,6 +46,8 @@ app.use(express.json({
     req.rawBody = Buffer.from(buffer);
   }
 }));
+
+app.use(express.static(path.join(__dirname)));
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -83,7 +87,7 @@ function rateLimit({ windowMs = 900000, max = 30 } = {}) {
 
 const publicUserFields = `
   id, email, biz_name, biz_address, biz_contact,
-  biz_logo, currency, is_premium, premium_plan,
+  biz_logo, currency, region, is_premium, premium_plan,
   trial_ends_at, created_at
 `;
 
@@ -117,7 +121,8 @@ function userFromRow(row) {
     biz_address: row.biz_address || '',
     biz_contact: row.biz_contact || '',
     biz_logo: row.biz_logo || '',
-    currency: row.currency || '€',
+    currency: row.currency || '₦',
+    region: row.region || 'NG',
     is_premium: Boolean(row.is_premium),
     premium_plan: row.premium_plan || null,
     trial_ends_at: row.trial_ends_at,
@@ -150,11 +155,8 @@ function authenticateToken(req, res, next) {
 }
 
 async function initDB() {
-  const schema = require('fs').readFileSync(
-    require('path').join(__dirname, 'schema.sql'),
-    'utf8'
-  );
-
+  const schemaPath = path.join(__dirname, 'schema.sql');
+  const schema = fs.readFileSync(schemaPath, 'utf8');
   await pool.query(schema);
   console.log('SwiftBill database initialized.');
 }
@@ -233,7 +235,8 @@ app.post(
       ? req.body.password
       : '';
     const bizName = cleanString(req.body.bizName, 255);
-    const currency = cleanString(req.body.currency || '€', 10);
+    const currency = cleanString(req.body.currency || '₦', 10);
+    const region = cleanString(req.body.region || 'NG', 10).toUpperCase() || 'NG';
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({
@@ -262,10 +265,10 @@ app.post(
 
       const result = await pool.query(
         `INSERT INTO users
-         (email, password_hash, biz_name, currency, trial_ends_at)
-         VALUES ($1, $2, $3, $4, $5)
+         (email, password_hash, biz_name, currency, region, trial_ends_at)
+         VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING ${publicUserFields}`,
-        [email, passwordHash, bizName, currency, trialEndsAt]
+        [email, passwordHash, bizName, currency, region, trialEndsAt]
       );
 
       const user = userFromRow(result.rows[0]);
@@ -277,7 +280,6 @@ app.post(
       );
 
       res.status(201).json({ token, user });
-
     } catch (error) {
       if (error.code === '23505') {
         return res.status(409).json({
@@ -344,7 +346,6 @@ app.post(
       );
 
       res.json({ token, user });
-
     } catch (error) {
       console.error('Login error:', error);
 
@@ -354,6 +355,51 @@ app.post(
     }
   }
 );
+
+app.post('/api/auth/change-password', authenticateToken, async (req, res) => {
+  const currentPassword = typeof req.body.currentPassword === 'string'
+    ? req.body.currentPassword
+    : '';
+  const newPassword = typeof req.body.newPassword === 'string'
+    ? req.body.newPassword
+    : '';
+
+  if (newPassword.length < 8) {
+    return res.status(400).json({
+      error: 'New password must contain at least 8 characters.'
+    });
+  }
+
+  try {
+    const found = await pool.query(
+      'SELECT id, password_hash FROM users WHERE id = $1',
+      [req.user.userId]
+    );
+
+    if (!found.rows.length) {
+      return res.status(404).json({ error: 'Account not found.' });
+    }
+
+    const row = found.rows[0];
+    if (currentPassword) {
+      const matches = await bcrypt.compare(currentPassword, row.password_hash);
+      if (!matches) {
+        return res.status(401).json({ error: 'Current password is incorrect.' });
+      }
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 12);
+    await pool.query(
+      'UPDATE users SET password_hash = $1 WHERE id = $2',
+      [newHash, req.user.userId]
+    );
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Password change error:', error);
+    res.status(500).json({ error: 'Could not update password.' });
+  }
+});
 
 app.get('/api/profile', authenticateToken, async (req, res) => {
   try {
@@ -372,7 +418,6 @@ app.get('/api/profile', authenticateToken, async (req, res) => {
     res.json({
       user: userFromRow(result.rows[0])
     });
-
   } catch (error) {
     console.error('Profile error:', error);
 
@@ -386,7 +431,8 @@ app.patch('/api/profile', authenticateToken, async (req, res) => {
   const bizName = cleanString(req.body.bizName, 255);
   const bizAddress = cleanString(req.body.bizAddress, 2000);
   const bizContact = cleanString(req.body.bizContact, 255);
-  const currency = cleanString(req.body.currency, 10) || '€';
+  const currency = cleanString(req.body.currency, 10) || '₦';
+  const region = cleanString(req.body.region || 'NG', 10).toUpperCase() || 'NG';
   const bizLogo = typeof req.body.bizLogo === 'string'
     ? req.body.bizLogo.trim()
     : '';
@@ -416,8 +462,8 @@ app.patch('/api/profile', authenticateToken, async (req, res) => {
     const result = await pool.query(
       `UPDATE users
        SET biz_name=$1, biz_address=$2, biz_contact=$3,
-       biz_logo=$4, currency=$5
-       WHERE id=$6
+       biz_logo=$4, currency=$5, region=$6
+       WHERE id=$7
        RETURNING ${publicUserFields}`,
       [
         bizName,
@@ -425,6 +471,7 @@ app.patch('/api/profile', authenticateToken, async (req, res) => {
         bizContact,
         bizLogo,
         currency,
+        region,
         req.user.userId
       ]
     );
@@ -438,13 +485,39 @@ app.patch('/api/profile', authenticateToken, async (req, res) => {
     res.json({
       user: userFromRow(result.rows[0])
     });
-
   } catch (error) {
     console.error('Profile update error:', error);
 
     res.status(500).json({
       error: 'Business profile could not be saved.'
     });
+  }
+});
+
+app.post('/api/subscription/upgrade', authenticateToken, async (req, res) => {
+  const plan = cleanString(req.body.plan || 'monthly', 20).toLowerCase();
+  const validPlan = plan === 'yearly' ? 'yearly' : 'monthly';
+
+  try {
+    const result = await pool.query(
+      `UPDATE users
+       SET is_premium = TRUE, premium_plan = $1
+       WHERE id = $2
+       RETURNING ${publicUserFields}`,
+      [validPlan, req.user.userId]
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).json({ error: 'Account not found.' });
+    }
+
+    res.json({
+      success: true,
+      user: userFromRow(result.rows[0])
+    });
+  } catch (error) {
+    console.error('Subscription upgrade error:', error);
+    res.status(500).json({ error: 'Could not activate Premium plan.' });
   }
 });
 
@@ -459,7 +532,6 @@ app.get('/api/customers', authenticateToken, async (req, res) => {
     );
 
     res.json({ customers: result.rows });
-
   } catch (error) {
     console.error('Customer fetch error:', error);
 
@@ -490,7 +562,6 @@ app.post('/api/customers', authenticateToken, async (req, res) => {
     res.status(201).json({
       customer: result.rows[0]
     });
-
   } catch (error) {
     console.error('Customer save error:', error);
 
@@ -521,14 +592,12 @@ app.get('/api/documents', authenticateToken, async (req, res) => {
     }
 
     res.json({ documents });
-
   } catch (error) {
     console.error('History error:', error);
 
     res.status(500).json({
       error: 'Could not load document history.'
     });
-
   } finally {
     client.release();
   }
@@ -551,14 +620,12 @@ app.get('/api/documents/:id', authenticateToken, async (req, res) => {
     }
 
     res.json({ document });
-
   } catch (error) {
     console.error('Document fetch error:', error);
 
     res.status(500).json({
       error: 'Could not load document.'
     });
-
   } finally {
     client.release();
   }
@@ -759,7 +826,6 @@ app.post('/api/documents', authenticateToken, async (req, res) => {
       success: true,
       document
     });
-
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
 
@@ -774,7 +840,6 @@ app.post('/api/documents', authenticateToken, async (req, res) => {
     res.status(500).json({
       error: error.message || 'Document could not be saved.'
     });
-
   } finally {
     client.release();
   }
@@ -842,14 +907,12 @@ app.patch(
         balanceDue,
         paymentMode: mode
       });
-
     } catch (error) {
       await client.query('ROLLBACK').catch(() => {});
 
       res.status(400).json({
         error: error.message || 'Payment update failed.'
       });
-
     } finally {
       client.release();
     }
@@ -875,7 +938,6 @@ app.delete(
       }
 
       res.json({ success: true });
-
     } catch (error) {
       console.error('Document delete error:', error);
 
@@ -942,3 +1004,6 @@ module.exports = {
   pool,
   initDB
 };
+```[cite: 9]
+
+<FollowUp label="Na turo `server.js`. Kana so na turo cikakken `index.html` yanzu?" query="Ee, turo min full code din index.html da Turanci."/>
