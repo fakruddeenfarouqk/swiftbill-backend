@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ha">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,7 +28,7 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
-      #printArea { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+      #printArea, #historyPaper { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
     }
     .btn-alive {
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
@@ -120,7 +120,7 @@
               <select id="regCurrency" onchange="checkCustomCurrencySelect(this, 'regCustomCurrInput')" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none bg-white"></select>
             </div>
           </div>
-          <input type="text" id="regCustomCurrInput" placeholder="Rubuta alamar kudi (ex: ₦, CFA, GH₵)" class="hidden w-full px-3.5 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
+          <input type="text" id="regCustomCurrInput" placeholder="Enter currency symbol (e.g. ₦, CFA, GH₵)" class="hidden w-full px-3.5 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
           <div>
             <label id="lblRegPass" class="block text-xs font-semibold text-slate-700 mb-1">Create Password</label>
             <div class="relative">
@@ -167,7 +167,7 @@
               <path d="M17 13h26v38l-4.3-3-4.3 3-4.4-3-4.4 3-4.3-3L17 51V13z" fill="#ffffff"/>
               <path d="M23 23h14M23 30h14M23 37h8" stroke="#4f46e5" stroke-width="3.2" stroke-linecap="round"/>
               <circle cx="46" cy="46" r="11" fill="#f59e0b"/>
-              <path d="M42.5 46.5l2.5 2.5 4.8-5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M42.5 46.5l2.5 2.5 4.8-5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
           <div class="min-w-0">
@@ -672,6 +672,16 @@
       } catch (_) {}
     }
 
+    function safeText(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
     const WORLD_LANGUAGES = [
       { code: 'ar', name: 'Arabic (العربية)', speech: 'ar-SA', rtl: true },
       { code: 'zh', name: 'Chinese (中文)', speech: 'zh-CN' },
@@ -762,260 +772,68 @@
         logSubmit: 'Sign In to Dashboard'
       },
       ha: {
-        authSubtitle: 'Rasiti da Invoice Cikin Sauki da Bibiyar Biyan Kuɗi',
-        tabRegister: 'Ƙirƙiri Account',
-        tabLogin: 'Shiga',
-        regBiz: 'Sunan Kasuwanci / Kamfani',
-        regEmail: 'Adireshin Imel',
-        regMode: 'Yanayin Takarda',
-        regCurr: 'Kuɗi (₦ / Na Kanka)',
-        regPass: 'Ƙirƙiri Kalmar Sirri',
-        logEmail: 'Adireshin Imel',
-        logPass: 'Kalmar Sirri',
+        authSubtitle: 'Instant Receipts, Invoices & Customer Payment Tracking',
+        tabRegister: 'Create Account',
+        tabLogin: 'Sign In',
+        regBiz: 'Business / Company Name',
+        regEmail: 'Email Address',
+        regMode: 'Document Mode',
+        regCurr: 'Currency (₦ / Custom)',
+        regPass: 'Create Password',
+        logEmail: 'Email Address',
+        logPass: 'Password',
         modeBoth: 'Invoice & Receipt',
         modeInvoice: 'Invoice Only',
         modeReceipt: 'Receipt Only',
-        dashboard: 'Babban Shafi',
+        dashboard: 'Dashboard',
         settingsTab: 'Profile',
-        statCount: 'Adadin Takardu',
-        statPlan: 'Matsayin Account',
-        subCount: 'Takardun da aka rubuta',
-        quickActions: 'Ayyuka Cikin Sauki',
-        quickCreate: 'Sabon Takarda',
-        quickExport: 'Fitar da Bayanai (CSV)',
-        recentDocs: 'Takardun Da Aka Ajiye',
-        searchPlaceholder: 'Nemi abokin ciniki ko #lamba...',
-        createTitle: 'Sabon Takarda',
-        custName: 'Sunan Abokin Ciniki',
-        custContact: 'Lambar Waya / Imel',
-        docNum: 'Lambar Takarda',
-        newNum: 'Sabuwa #',
-        paymentMode: 'Yanayin Biya',
-        payFull: 'Biyan Kuɗi Duka (100%)',
-        payHalf: 'Rabin Kuɗi (50%)',
-        payCredit: 'Bashi / Daga Baya (0 Paid)',
-        payCustom: 'Kuɗi Na Musamman',
-        customPaid: 'Kuɗin Da Aka Biya Yanzu',
-        itemsSection: 'Kayan / Ayyuka',
-        voiceItem: '🎙️ Murya',
-        addItem: '+ Ƙara Abu',
-        taxRate: 'Haraji / VAT (%)',
-        discountRate: 'Rangwame (%)',
-        notes: 'Bayani / Sharudda',
-        saveDoc: 'Ajiye Takarda',
-        printDoc: 'Buga / Ajiye PDF',
-        upgradeBtn: 'Haɓaka zuwa Premium',
-        bannerPay: 'Biya da Kati Yanzu →',
-        voiceHint: 'Rubuta ko danna 🎙️ don yin magana da murya.',
-        backDash: '← Koma Babban Shafi',
+        statCount: 'Total Documents',
+        statPlan: 'Account Status',
+        subCount: 'Documents issued',
+        quickActions: 'Quick Actions',
+        quickCreate: 'New Document',
+        quickExport: 'Export Ledger (CSV)',
+        recentDocs: 'Saved Documents',
+        searchPlaceholder: 'Search customer or #number...',
+        createTitle: 'New Document',
+        custName: 'Customer Name',
+        custContact: 'Customer Phone / Email',
+        docNum: 'Document Number',
+        newNum: 'New #',
+        paymentMode: 'Payment Mode',
+        payFull: 'Full Payment (100%)',
+        payHalf: 'Half Payment (50%)',
+        payCredit: 'Credit / Net Terms (0 Paid)',
+        payCustom: 'Custom Amount',
+        customPaid: 'Amount Paid Now',
+        itemsSection: 'Items / Services',
+        voiceItem: '🎙️ Voice Item',
+        addItem: '+ Add Item',
+        taxRate: 'Tax / VAT (%)',
+        discountRate: 'Discount (%)',
+        notes: 'Notes / Terms',
+        saveDoc: 'Save Document',
+        printDoc: 'Print / Save PDF',
+        upgradeBtn: 'Upgrade to Premium',
+        bannerPay: 'Pay with Card Now →',
+        voiceHint: 'Type or tap any 🎙️ Mic button to dictate by voice.',
+        backDash: '← Back to Dashboard',
         profileTitle: 'Profile',
-        setBiz: 'Sunan Kasuwanci',
-        setAddr: 'Adireshi',
-        setContact: 'Waya / Imel',
-        setMode: 'Yanayin Takarda',
-        setCurr: 'Kuɗi',
-        setSig: 'Sa hannu (Signature)',
-        currPass: 'Kalmar Sirrin Yanzu',
-        newPass: 'Sabuwar Kalmar Sirri',
-        saveProfile: 'Ajiye Profile',
-        updatePass: 'Sabunta Kalmar Sirri',
-        removePhoto: 'Cire hoto',
-        clearSig: 'Share',
-        saveSig: 'Ajiye',
-        regSubmit: 'Fara Kyauta na Kwana 3',
-        logSubmit: 'Shiga Cikin Manhaja'
-      },
-      fr: {
-        authSubtitle: 'Reçus, factures et suivi des paiements clients',
-        tabRegister: 'Créer un compte',
-        tabLogin: 'Connexion',
-        regBiz: 'Nom de l’entreprise',
-        regEmail: 'Adresse e-mail',
-        regMode: 'Mode de document',
-        regCurr: 'Devise (₦ / Personnalisée)',
-        regPass: 'Créer un mot de passe',
-        logEmail: 'Adresse e-mail',
-        logPass: 'Mot de passe',
-        modeBoth: 'Invoice & Receipt',
-        modeInvoice: 'Invoice Only',
-        modeReceipt: 'Receipt Only',
-        dashboard: 'Tableau de bord',
-        settingsTab: 'Profil',
-        statCount: 'Total documents',
-        statPlan: 'Statut du compte',
-        subCount: 'Documents émis',
-        quickActions: 'Actions rapides',
-        quickCreate: 'Nouveau document',
-        quickExport: 'Exporter CSV',
-        recentDocs: 'Documents enregistrés',
-        searchPlaceholder: 'Rechercher client ou #numéro...',
-        createTitle: 'Nouveau document',
-        custName: 'Nom du client',
-        custContact: 'Téléphone / E-mail client',
-        docNum: 'Numéro de document',
-        newNum: 'Nouveau #',
-        paymentMode: 'Mode de paiement',
-        payFull: 'Paiement intégral (100%)',
-        payHalf: 'Moitié (50%)',
-        payCredit: 'Crédit (0 payé)',
-        payCustom: 'Montant personnalisé',
-        customPaid: 'Montant payé maintenant',
-        itemsSection: 'Articles / Services',
-        voiceItem: '🎙️ Dicter article',
-        addItem: '+ Ajouter',
-        taxRate: 'Taxe / TVA (%)',
-        discountRate: 'Remise (%)',
-        notes: 'Notes / Conditions',
-        saveDoc: 'Enregistrer',
-        printDoc: 'Imprimer / PDF',
-        upgradeBtn: 'Passer à Premium',
-        bannerPay: 'Payer par carte →',
-        voiceHint: 'Saisissez ou appuyez sur 🎙️ pour dicter.',
-        backDash: '← Retour',
-        profileTitle: 'Profil',
-        setBiz: 'Nom de l’entreprise',
-        setAddr: 'Adresse',
-        setContact: 'Téléphone / E-mail',
-        setMode: 'Mode de document',
-        setCurr: 'Devise',
+        setBiz: 'Business Name',
+        setAddr: 'Address',
+        setContact: 'Phone / Email',
+        setMode: 'Document Mode',
+        setCurr: 'Currency',
         setSig: 'Signature',
-        currPass: 'Mot de passe actuel',
-        newPass: 'Nouveau mot de passe',
-        saveProfile: 'Enregistrer le profil',
-        updatePass: 'Mettre à jour le mot de passe',
-        removePhoto: 'Supprimer la photo',
-        clearSig: 'Effacer',
-        saveSig: 'Enregistrer',
-        regSubmit: 'Essai gratuit de 3 jours',
-        logSubmit: 'Connexion'
-      },
-      es: {
-        authSubtitle: 'Recibos, facturas y control de pagos de clientes',
-        tabRegister: 'Crear cuenta',
-        tabLogin: 'Iniciar sesión',
-        regBiz: 'Nombre de empresa',
-        regEmail: 'Correo electrónico',
-        regMode: 'Modo de documento',
-        regCurr: 'Moneda (₦ / Personalizada)',
-        regPass: 'Crear contraseña',
-        logEmail: 'Correo electrónico',
-        logPass: 'Contraseña',
-        modeBoth: 'Invoice & Receipt',
-        modeInvoice: 'Invoice Only',
-        modeReceipt: 'Receipt Only',
-        dashboard: 'Panel',
-        settingsTab: 'Perfil',
-        statCount: 'Total documentos',
-        statPlan: 'Estado de cuenta',
-        subCount: 'Documentos emitidos',
-        quickActions: 'Acciones rápidas',
-        quickCreate: 'Nuevo documento',
-        quickExport: 'Exportar CSV',
-        recentDocs: 'Documentos guardados',
-        searchPlaceholder: 'Buscar cliente o #número...',
-        createTitle: 'Nuevo documento',
-        custName: 'Nombre del cliente',
-        custContact: 'Teléfono / Correo del cliente',
-        docNum: 'Número de documento',
-        newNum: 'Nuevo #',
-        paymentMode: 'Modo de pago',
-        payFull: 'Pago total (100%)',
-        payHalf: 'Mitad (50%)',
-        payCredit: 'Crédito (0 pagado)',
-        payCustom: 'Monto personalizado',
-        customPaid: 'Pagado ahora',
-        itemsSection: 'Artículos / Servicios',
-        voiceItem: '🎙️ Voz artículo',
-        addItem: '+ Agregar',
-        taxRate: 'Impuesto / IVA (%)',
-        discountRate: 'Descuento (%)',
-        notes: 'Notas / Términos',
-        saveDoc: 'Guardar documento',
-        printDoc: 'Imprimir / PDF',
-        upgradeBtn: 'Mejorar a Premium',
-        bannerPay: 'Pagar con tarjeta →',
-        voiceHint: 'Escribe o toca 🎙️ para dictar por voz.',
-        backDash: '← Volver al panel',
-        profileTitle: 'Perfil',
-        setBiz: 'Nombre de empresa',
-        setAddr: 'Dirección',
-        setContact: 'Teléfono / Correo',
-        setMode: 'Modo de documento',
-        setCurr: 'Moneda',
-        setSig: 'Firma',
-        currPass: 'Contraseña actual',
-        newPass: 'Nueva contraseña',
-        saveProfile: 'Guardar perfil',
-        updatePass: 'Actualizar contraseña',
-        removePhoto: 'Quitar foto',
-        clearSig: 'Borrar',
-        saveSig: 'Guardar',
-        regSubmit: 'Prueba gratis de 3 días',
-        logSubmit: 'Iniciar sesión'
-      },
-      de: {
-        authSubtitle: 'Belege, Rechnungen und Zahlungsübersicht',
-        tabRegister: 'Konto erstellen',
-        tabLogin: 'Anmelden',
-        regBiz: 'Firmenname',
-        regEmail: 'E-Mail-Adresse',
-        regMode: 'Dokumentmodus',
-        regCurr: 'Währung (₦ / Benutzerdefiniert)',
-        regPass: 'Passwort erstellen',
-        logEmail: 'E-Mail-Adresse',
-        logPass: 'Passwort',
-        modeBoth: 'Invoice & Receipt',
-        modeInvoice: 'Invoice Only',
-        modeReceipt: 'Receipt Only',
-        dashboard: 'Übersicht',
-        settingsTab: 'Profil',
-        statCount: 'Dokumente gesamt',
-        statPlan: 'Kontostatus',
-        subCount: 'Ausgestellte Dokumente',
-        quickActions: 'Schnellaktionen',
-        quickCreate: 'Neues Dokument',
-        quickExport: 'CSV exportieren',
-        recentDocs: 'Gespeicherte Dokumente',
-        searchPlaceholder: 'Kunde oder #Nummer suchen...',
-        createTitle: 'Neues Dokument',
-        custName: 'Kundenname',
-        custContact: 'Telefon / E-Mail Kunde',
-        docNum: 'Dokumentnummer',
-        newNum: 'Neu #',
-        paymentMode: 'Zahlungsart',
-        payFull: 'Vollzahlung (100%)',
-        payHalf: 'Hälfte (50%)',
-        payCredit: 'Kredit (0 bezahlt)',
-        payCustom: 'Eigener Betrag',
-        customPaid: 'Jetzt bezahlt',
-        itemsSection: 'Positionen / Leistungen',
-        voiceItem: '🎙️ Sprache Position',
-        addItem: '+ Hinzufügen',
-        taxRate: 'Steuer / MwSt. (%)',
-        discountRate: 'Rabatt (%)',
-        notes: 'Notizen / Bedingungen',
-        saveDoc: 'Dokument speichern',
-        printDoc: 'Drucken / PDF',
-        upgradeBtn: 'Auf Premium upgraden',
-        bannerPay: 'Jetzt mit Karte zahlen →',
-        voiceHint: 'Tippen oder 🎙️ für Spracheingabe.',
-        backDash: '← Zurück zur Übersicht',
-        profileTitle: 'Profil',
-        setBiz: 'Firmenname',
-        setAddr: 'Adresse',
-        setContact: 'Telefon / E-Mail',
-        setMode: 'Dokumentmodus',
-        setCurr: 'Währung',
-        setSig: 'Unterschrift',
-        currPass: 'Aktuelles Passwort',
-        newPass: 'Neues Passwort',
-        saveProfile: 'Profil speichern',
-        updatePass: 'Passwort aktualisieren',
-        removePhoto: 'Foto entfernen',
-        clearSig: 'Löschen',
-        saveSig: 'Speichern',
-        regSubmit: '3 Tage kostenlos starten',
-        logSubmit: 'Anmelden'
+        currPass: 'Current Password',
+        newPass: 'New Password',
+        saveProfile: 'Save Profile',
+        updatePass: 'Update Password',
+        removePhoto: 'Remove photo',
+        clearSig: 'Clear',
+        saveSig: 'Save',
+        regSubmit: 'Start 3-Day Free Tier',
+        logSubmit: 'Sign In to Dashboard'
       }
     };
 
@@ -1177,12 +995,12 @@
     }
 
     function populateLanguageSelects() {
-      const selectedCode = safeGetItem(SELECTED_LANG_KEY) || 'ha';
+      const selectedCode = safeGetItem(SELECTED_LANG_KEY) || 'en';
       const selects = [document.getElementById('authLangSelect'), document.getElementById('topLangSelect')];
       selects.forEach(sel => {
         if (!sel) return;
         sel.innerHTML = WORLD_LANGUAGES.map(l => `<option value="${l.code}">${l.name}</option>`).join('');
-        sel.value = WORLD_LANGUAGES.some(l => l.code === selectedCode) ? selectedCode : 'ha';
+        sel.value = WORLD_LANGUAGES.some(l => l.code === selectedCode) ? selectedCode : 'en';
       });
       applyLanguage(selectedCode);
     }
@@ -1206,7 +1024,7 @@
     }
 
     function applyLanguage(code) {
-      const langObj = WORLD_LANGUAGES.find(l => l.code === code) || { code: 'ha', rtl: false };
+      const langObj = WORLD_LANGUAGES.find(l => l.code === code) || { code: 'en', rtl: false };
       document.documentElement.dir = langObj.rtl ? 'rtl' : 'ltr';
       const dict = UI_STRINGS[code] || UI_STRINGS.en;
 
@@ -1300,9 +1118,9 @@
     }
 
     function getSpeechLocale() {
-      const code = safeGetItem(SELECTED_LANG_KEY) || 'ha';
+      const code = safeGetItem(SELECTED_LANG_KEY) || 'en';
       const found = WORLD_LANGUAGES.find(l => l.code === code);
-      return (found && found.speech) ? found.speech : 'ha-NG';
+      return (found && found.speech) ? found.speech : 'en-US';
     }
 
     function toggleVoiceInput(targetInputId) {
@@ -1338,14 +1156,14 @@
           input.dispatchEvent(new Event('input'));
         }
       };
-      rec.onerror = () => {};
+      rec.onerror = () => { showToast('Voice error. Try again.'); };
       rec.onend = () => { if (btn) btn.classList.remove('voice-active'); activeRecognition = null; };
-      try { rec.start(); } catch (_) {}
+      try { rec.start(); } catch (_) { if (btn) btn.classList.remove('voice-active'); }
     }
 
     function dictateLineItemByVoice() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return;
+      if (!SpeechRec) { showToast('Voice input not supported here.'); return; }
       const btn = document.getElementById('mic-voiceItem');
       const rec = new SpeechRec();
       rec.lang = getSpeechLocale();
@@ -1360,8 +1178,9 @@
         renderLineItemsEditor();
         renderLivePreview();
       };
+      rec.onerror = () => { showToast('Voice error. Try again.'); };
       rec.onend = () => { if (btn) btn.classList.remove('voice-active'); };
-      try { rec.start(); } catch (_) {}
+      try { rec.start(); } catch (_) { if (btn) btn.classList.remove('voice-active'); }
     }
 
     function getUsers() {
@@ -1559,7 +1378,7 @@
             <path d="M17 13h26v38l-4.3-3-4.3 3-4.4-3-4.4 3-4.3-3L17 51V13z" fill="#ffffff"/>
             <path d="M23 23h14M23 30h14M23 37h8" stroke="#4f46e5" stroke-width="3.2" stroke-linecap="round"/>
             <circle cx="46" cy="46" r="11" fill="#f59e0b"/>
-            <path d="M42.5 46.5l2.5 2.5 4.8-5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M42.5 46.5l2.5 2.5 4.8-5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         `;
         mark.className = 'w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0';
@@ -1633,8 +1452,8 @@
 
     function updateCheckoutPricesByCurrency() {
       const cur = currentUser ? currentUser.currency : '₦';
-      document.getElementById('priceMonthly').innerHTML = `${cur}9,000<span class="text-xs font-normal text-slate-500">/mo</span>`;
-      document.getElementById('priceYearly').innerHTML = `${cur}75,000<span class="text-xs font-normal text-slate-500">/yr</span>`;
+      document.getElementById('priceMonthly').innerHTML = `${safeText(cur)}9,000<span class="text-xs font-normal text-slate-500">/mo</span>`;
+      document.getElementById('priceYearly').innerHTML = `${safeText(cur)}75,000<span class="text-xs font-normal text-slate-500">/yr</span>`;
       updateCheckoutAmount();
     }
 
@@ -1710,8 +1529,8 @@
       if (viewName === 'settings') loadSettingsForm();
     }
 
-    function fmtMoney(amount) {
-      const cur = currentUser ? currentUser.currency : '₦';
+    function fmtMoney(amount, symbolOverride) {
+      const cur = symbolOverride || (currentUser ? currentUser.currency : '₦');
       const val = Number(amount || 0);
       const hasDecimals = Math.abs(val % 1) > 0.0001;
       return `${cur}${val.toLocaleString('en-US', {
@@ -1746,11 +1565,14 @@
     function initEditor() {
       applyDocModeUI();
       generateDocNumber();
+      if (document.getElementById('custName')) document.getElementById('custName').value = '';
+      if (document.getElementById('custContact')) document.getElementById('custContact').value = '';
       if (document.getElementById('paymentMode')) document.getElementById('paymentMode').value = 'FULL';
       if (document.getElementById('customAmountBox')) document.getElementById('customAmountBox').classList.add('hidden');
       if (document.getElementById('customAmountPaid')) document.getElementById('customAmountPaid').value = '';
       if (document.getElementById('docTax')) document.getElementById('docTax').value = '';
       if (document.getElementById('docDiscount')) document.getElementById('docDiscount').value = '';
+      if (document.getElementById('docNotes')) document.getElementById('docNotes').value = '';
       lineItems = [{ desc: '', qty: '', price: '' }];
       renderLineItemsEditor();
       renderLivePreview();
@@ -1815,7 +1637,7 @@
 
     function dictateSpecificItem(idx) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return;
+      if (!SpeechRec) { showToast('Voice input not supported here.'); return; }
       const rec = new SpeechRec();
       rec.lang = getSpeechLocale();
       const btn = document.getElementById(`mic-item-${idx}`);
@@ -1832,8 +1654,9 @@
         renderLineItemsEditor();
         renderLivePreview();
       };
+      rec.onerror = () => { showToast('Voice error. Try again.'); };
       rec.onend = () => { if (btn) btn.classList.remove('voice-active'); };
-      try { rec.start(); } catch (_) {}
+      try { rec.start(); } catch (_) { if (btn) btn.classList.remove('voice-active'); }
     }
 
     function addLineItem() {
@@ -1976,4 +1799,375 @@
 
     function saveDocument() {
       if (!currentUser) return;
-      const custName = document.getElement
+      const custName = (document.getElementById('custName').value || '').trim() || 'Walk-in Customer';
+      const custContact = (document.getElementById('custContact').value || '').trim();
+      const docNum = (document.getElementById('docNumber').value || '').trim() || `REC-${Date.now().toString().slice(-6)}`;
+
+      const appMode = getDocMode();
+      let type = document.getElementById('docType').value;
+      if (appMode === 'INVOICE') type = 'INVOICE';
+      else if (appMode === 'RECEIPT') type = 'RECEIPT';
+
+      const { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode } = calculateTotals();
+
+      const doc = {
+        id: Date.now().toString(),
+        docNumber: docNum,
+        docType: type,
+        customerName: custName,
+        customerContact: custContact,
+        createdAt: new Date().toISOString(),
+        items: JSON.parse(JSON.stringify(lineItems)),
+        subtotal,
+        discountRate: parseFloat(document.getElementById('docDiscount').value) || 0,
+        discountAmt,
+        taxRate: parseFloat(document.getElementById('docTax').value) || 0,
+        taxAmt,
+        total,
+        paymentMode: mode,
+        amountPaid,
+        balanceDue,
+        notes: document.getElementById('docNotes').value || '',
+        currencySymbol: currentUser.currency || '₦'
+      };
+
+      if (!currentUser.documents) currentUser.documents = [];
+      currentUser.documents.unshift(doc);
+      persistCurrentUser();
+
+      showToast(`Saved #${docNum}`);
+      initEditor();
+      switchView('dashboard');
+    }
+
+    function refreshAllViews() {
+      if (!currentUser) return;
+      renderDashboardDocuments();
+      updateSubscriptionUI();
+    }
+
+    function renderDashboardDocuments() {
+      if (!currentUser) return;
+      const listEl = document.getElementById('recentList');
+      const countEl = document.getElementById('statCount');
+      const query = (document.getElementById('searchDocs').value || '').toLowerCase().trim();
+
+      const docs = currentUser.documents || [];
+      if (countEl) countEl.textContent = docs.length;
+
+      const filtered = docs.filter(d =>
+        (d.customerName || '').toLowerCase().includes(query) ||
+        (d.docNumber || '').toLowerCase().includes(query)
+      );
+
+      if (!listEl) return;
+      if (filtered.length === 0) {
+        listEl.innerHTML = docs.length === 0
+          ? `<p id="emptyDocsMsg" class="text-slate-400 py-8 text-center">No documents yet. Click "New Document" under Quick Actions.</p>`
+          : `<p class="text-slate-400 py-8 text-center text-xs">No documents match search.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(d => {
+        const dt = new Date(d.createdAt).toLocaleDateString();
+        const cur = d.currencySymbol || currentUser.currency || '₦';
+        const badgeBg = d.balanceDue === 0 ? 'bg-emerald-100 text-emerald-800' : (d.amountPaid > 0 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800');
+        const badgeTxt = d.balanceDue === 0 ? 'PAID' : (d.amountPaid > 0 ? `BAL: ${fmtMoney(d.balanceDue, cur)}` : 'UNPAID');
+
+        return `
+          <div class="py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 rounded-xl px-2 transition cursor-pointer" onclick="viewHistoryDocument('${safeText(d.id)}')">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${safeText(d.customerName)}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-700">#${safeText(d.docNumber)}</span>
+                <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${safeText(d.docType)}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${safeText(dt)} • ${d.items ? d.items.length : 0} items</p>
+            </div>
+            <div class="text-right">
+              <p class="font-bold font-mono text-slate-900">${safeText(fmtMoney(d.total, cur))}</p>
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeBg} mt-0.5">${safeText(badgeTxt)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function viewHistoryDocument(docId) {
+      if (!currentUser || !currentUser.documents) return;
+      const doc = currentUser.documents.find(d => d.id === docId);
+      if (!doc) return;
+      activeHistoryDocument = doc;
+
+      const paper = document.getElementById('historyPaper');
+      const cur = doc.currencySymbol || currentUser.currency || '₦';
+
+      paper.innerHTML = `
+        <div class="flex justify-between items-start border-b-2 border-slate-900 pb-5 mb-5 gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">${safeText(currentUser.bizName)}</h3>
+            <p class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">${safeText(currentUser.bizAddress || '')}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${safeText(currentUser.bizContact || currentUser.email)}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="px-3 py-1.5 rounded-md bg-slate-900 text-white font-extrabold text-xs tracking-wider">${safeText(doc.docType)}</span>
+            <p class="text-xs font-mono font-bold text-slate-700 mt-1">#${safeText(doc.docNumber)}</p>
+            <p class="text-[11px] text-slate-400">${safeText(new Date(doc.createdAt).toLocaleDateString())}</p>
+          </div>
+        </div>
+
+        <div class="mb-5 flex justify-between items-end gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Billed To / Received From</p>
+            <p class="text-sm font-bold text-slate-900">${safeText(doc.customerName)}</p>
+            <p class="text-xs text-slate-500">${safeText(doc.customerContact || '')}</p>
+          </div>
+          <div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700">${doc.balanceDue === 0 ? 'FULL PAID' : 'PARTIAL / UNPAID'}</span>
+          </div>
+        </div>
+
+        <table class="w-full text-xs mb-5 border-collapse border border-slate-500">
+          <thead>
+            <tr class="bg-slate-100 text-slate-800 text-left border-b border-slate-400">
+              <th style="width:42%" class="py-2 px-2 border border-slate-500 font-bold">Item / Description</th>
+              <th style="width:12%" class="py-2 px-2 border border-slate-500 font-bold text-center">Qty</th>
+              <th style="width:22%" class="py-2 px-2 border border-slate-500 font-bold text-right">Price</th>
+              <th style="width:24%" class="py-2 px-2 border border-slate-500 font-bold text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-300">
+            ${(doc.items || []).map(it => `
+              <tr class="border-b border-slate-300">
+                <td class="py-2 px-2 border border-slate-300 font-medium">${safeText(it.desc || 'Item')}</td>
+                <td class="py-2 px-2 border border-slate-300 text-center font-mono">${safeText(it.qty || '—')}</td>
+                <td class="py-2 px-2 border border-slate-300 text-right font-mono">${safeText(fmtMoney(it.price || 0, cur))}</td>
+                <td class="py-2 px-2 border border-slate-300 text-right font-bold font-mono">${safeText(fmtMoney(Number(it.qty || 0) * Number(it.price || 0), cur))}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="border-t-2 border-slate-900 pt-3 space-y-1.5 text-xs">
+          <div class="flex justify-between text-slate-600"><span>Subtotal</span><span class="font-mono">${safeText(fmtMoney(doc.subtotal || 0, cur))}</span></div>
+          <div class="flex justify-between text-slate-600"><span>Tax / VAT</span><span class="font-mono">${safeText(fmtMoney(doc.taxAmt || 0, cur))}</span></div>
+          <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-300"><span>Grand Total</span><span class="font-mono">${safeText(fmtMoney(doc.total || 0, cur))}</span></div>
+          <div class="flex justify-between text-xs font-bold text-emerald-700 pt-1"><span>Amount Paid Now</span><span class="font-mono">${safeText(fmtMoney(doc.amountPaid || 0, cur))}</span></div>
+          <div class="flex justify-between text-sm font-extrabold text-amber-700 pt-1 border-t border-dashed border-slate-300"><span>Balance Due</span><span class="font-mono">${safeText(fmtMoney(doc.balanceDue || 0, cur))}</span></div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-dashed border-slate-300 flex items-end justify-between gap-4">
+          <p class="text-xs text-slate-500">${safeText(doc.notes || 'Thank you for your business!')}</p>
+        </div>
+      `;
+
+      document.getElementById('modalDocTitle').textContent = `${doc.docType} #${doc.docNumber}`;
+      document.getElementById('historyPreviewModal').classList.remove('hidden');
+    }
+
+    function closeHistoryPreview() { document.getElementById('historyPreviewModal').classList.add('hidden'); }
+    function printHistoryDocument() { window.print(); }
+
+    function shareHistoryDocument() {
+      if (!activeHistoryDocument) return;
+      const cur = activeHistoryDocument.currencySymbol || (currentUser && currentUser.currency) || '₦';
+      const text = `${activeHistoryDocument.docType} #${activeHistoryDocument.docNumber} for ${activeHistoryDocument.customerName}. Total: ${fmtMoney(activeHistoryDocument.total, cur)}`;
+      if (navigator.share) {
+        navigator.share({ title: `Document #${activeHistoryDocument.docNumber}`, text }).catch(() => {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Document info copied!')).catch(() => showToast(text));
+      } else {
+        showToast(text);
+      }
+    }
+
+    function exportCSV() {
+      if (!currentUser || !currentUser.documents || currentUser.documents.length === 0) {
+        showToast('No documents to export.');
+        return;
+      }
+      const headers = ['DocNumber', 'DocType', 'Date', 'CustomerName', 'CustomerContact', 'Subtotal', 'TaxAmt', 'Total', 'AmountPaid', 'BalanceDue'];
+      const rows = currentUser.documents.map(d => [
+        `"${String(d.docNumber || '').replace(/"/g, '""')}"`,
+        `"${String(d.docType || '').replace(/"/g, '""')}"`,
+        `"${String(d.createdAt || '').replace(/"/g, '""')}"`,
+        `"${String(d.customerName || '').replace(/"/g, '""')}"`,
+        `"${String(d.customerContact || '').replace(/"/g, '""')}"`,
+        d.subtotal || 0,
+        d.taxAmt || 0,
+        d.total || 0,
+        d.amountPaid || 0,
+        d.balanceDue || 0
+      ]);
+      const csvStr = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SwiftBill_Ledger_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV!');
+    }
+
+    function loadSettingsForm() {
+      if (!currentUser) return;
+      document.getElementById('profileEmailDisplay').textContent = currentUser.email;
+      document.getElementById('setBizName').value = currentUser.bizName || '';
+      document.getElementById('setBizAddress').value = currentUser.bizAddress || '';
+      document.getElementById('setBizContact').value = currentUser.bizContact || '';
+      document.getElementById('setDocMode').value = getDocMode();
+      setCurrencySelectValue('setCurrency', 'setCustomCurrInput', currentUser.currency || '₦');
+
+      const prevLogo = document.getElementById('setLogoPreview');
+      const placeHolder = document.getElementById('setLogoPlaceholder');
+      if (currentUser.bizLogo) {
+        prevLogo.src = currentUser.bizLogo;
+        prevLogo.classList.remove('hidden');
+        placeHolder.classList.add('hidden');
+      } else {
+        prevLogo.classList.add('hidden');
+        placeHolder.classList.remove('hidden');
+      }
+
+      initSignaturePad();
+      syncProfileSummary();
+    }
+
+    function syncProfileSummary() {
+      if (!currentUser) return;
+      const bName = (document.getElementById('setBizName').value || currentUser.bizName || '').trim();
+      document.getElementById('profileBizSummary').textContent = bName || 'Global Enterprise';
+      document.getElementById('profileModeSummary').textContent = `${getModeLabel(getDocMode())} • ${currentUser.currency || '₦'}`;
+    }
+
+    function triggerDevicePhotoPicker() {
+      const input = document.getElementById('logoFileInput');
+      if (input) input.click();
+    }
+
+    function handleLogoUpload(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (currentUser) {
+          currentUser.bizLogo = e.target.result;
+          persistCurrentUser();
+          renderHeaderBranding();
+          loadSettingsForm();
+          renderLivePreview();
+          showToast('Photo uploaded!');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearLogo() {
+      if (currentUser) {
+        currentUser.bizLogo = '';
+        persistCurrentUser();
+        renderHeaderBranding();
+        loadSettingsForm();
+        renderLivePreview();
+        showToast('Photo removed.');
+      }
+    }
+
+    let isDrawing = false;
+    function initSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function startDraw(e) {
+        isDrawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function draw(e) {
+        if (!isDrawing) return;
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function stopDraw() { isDrawing = false; }
+
+      canvas.onmousedown = startDraw;
+      canvas.onmousemove = draw;
+      canvas.onmouseup = stopDraw;
+      canvas.onmouseleave = stopDraw;
+      canvas.ontouchstart = (e) => { e.preventDefault(); startDraw(e); };
+      canvas.ontouchmove = (e) => { e.preventDefault(); draw(e); };
+      canvas.ontouchend = stopDraw;
+
+      if (currentUser && currentUser.signatureImg) {
+        const img = new Image();
+        img.onload = () => { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
+        img.src = currentUser.signatureImg;
+      }
+    }
+
+    function clearSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (currentUser) {
+        currentUser.signatureImg = '';
+        persistCurrentUser();
+        renderLivePreview();
+        showToast('Signature cleared.');
+      }
+    }
+
+    function saveSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas || !currentUser) return;
+      currentUser.signatureImg = canvas.toDataURL();
+      persistCurrentUser();
+      renderLivePreview();
+      showToast('Signature saved!');
+    }
+
+    function saveSettings() {
+      if (!currentUser) return;
+      currentUser.bizName = (document.getElementById('setBizName').value || '').trim() || 'Global Enterprise';
+      currentUser.bizAddress = (document.getElementById('setBizAddress').value || '').trim();
+      currentUser.bizContact = (document.getElementById('setBizContact').value || '').trim();
+      currentUser.docMode = document.getElementById('setDocMode').value;
+      currentUser.currency = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', '₦');
+      persistCurrentUser();
+
+      renderHeaderBranding();
+      applyDocModeUI();
+      renderLivePreview();
+      showToast('Profile updated!');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateLanguageSelects();
+      populateCurrencySelects();
+      loadSession();
+    });
+  </script>
+</body>
+</html>
