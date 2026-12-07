@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ha">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,9 +26,28 @@
   </script>
   <style>
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; }
-      #printArea, #historyPaper { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+      body * {
+        visibility: hidden !important;
+      }
+      body.printing-active-doc #activePrintSheet,
+      body.printing-active-doc #activePrintSheet * {
+        visibility: visible !important;
+      }
+      body.printing-active-doc #activePrintSheet {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 12mm !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
     }
     .btn-alive {
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
@@ -53,19 +72,46 @@
       color: #ffffff !important;
       animation: pulse 1s infinite;
     }
-    .grid-cell {
+    .receipt-sheet {
+      background: #ffffff;
       border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 18px;
+      color: #0f172a;
+    }
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .receipt-table th,
+    .receipt-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+    .receipt-head-dark th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .receipt-head-light th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 800;
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-brand-600 selection:text-white">
 
-  <!-- TOP FREE TIER BANNER -->
+  <!-- TOP FREE TIER AD BANNER (HIDDEN FOR PREMIUM USERS) -->
   <div id="adBanner" class="bg-gradient-to-r from-indigo-950 via-brand-900 to-indigo-950 text-white text-xs py-2 px-4 text-center no-print border-b border-indigo-800/60">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
-      <span id="topFreeBadge" class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold tracking-wide uppercase text-[10px] border border-amber-400/30">3-Day Free Tier</span>
-      <span id="adBannerText">Enjoy 3 days free access to SwiftBill. Upgrade anytime with your card for <strong>Premium</strong>.</span>
-      <button type="button" id="btnAdUpgrade" onclick="openUpgradeModal()" class="underline font-bold text-amber-300 hover:text-amber-200 ml-1 cursor-pointer">Upgrade Now →</button>
+      <span id="topFreeBadge" class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold tracking-wide uppercase text-[10px] border border-amber-400/30">Free</span>
+      <span id="adRegionBadge" class="px-2 py-0.5 rounded bg-white/10 text-indigo-100 font-semibold text-[10px] border border-white/15">Nigeria</span>
+      <span id="adBannerText">Free tier includes regional ads. Upgrade to Premium for ad-free access.</span>
+      <button type="button" id="btnAdUpgrade" onclick="openUpgradeModal()" class="underline font-bold text-amber-300 hover:text-amber-200 ml-1 cursor-pointer">Upgrade</button>
     </div>
   </div>
 
@@ -74,11 +120,17 @@
     <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
       <div class="card-gradient p-7 text-white text-center relative">
         <div class="flex items-center justify-between gap-2 mb-3">
-          <span id="authFreeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-indigo-100 text-[11px] font-semibold border border-white/15">
-            3-Day Free Tier Included
+          <span id="authRegionTag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-indigo-100 text-[11px] font-semibold border border-white/15">
+            Nigeria
           </span>
-          <select id="authLangSelect" onchange="onGlobalLanguageChange(this.value)" title="Select Language" class="px-2.5 py-1 rounded-lg bg-white/15 text-white text-[11px] font-bold border border-white/25 outline-none cursor-pointer">
-          </select>
+
+          <!-- GLOBE LANGUAGE ICON BUTTON -->
+          <div class="relative">
+            <button type="button" onclick="toggleLangPopover('authLangMenu')" title="Language" aria-label="Language" class="btn-alive w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+            </button>
+            <div id="authLangMenu" class="hidden absolute right-0 mt-2 w-48 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 text-left max-h-64 overflow-y-auto"></div>
+          </div>
         </div>
 
         <div class="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center mx-auto mb-3 shadow-lg">
@@ -119,20 +171,21 @@
               </select>
             </div>
             <div>
-              <label id="lblRegCurr" class="block text-xs font-semibold text-slate-700 mb-1">Currency (₦ / Custom)</label>
+              <label id="lblRegCurr" class="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
               <select id="regCurrency" onchange="checkCustomCurrencySelect(this, 'regCustomCurrInput')" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none bg-white"></select>
             </div>
           </div>
-          <input type="text" id="regCustomCurrInput" placeholder="₦, CFA, GH₵" class="hidden w-full px-3.5 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
+          <input type="text" id="regCustomCurrInput" placeholder="₦, GH₵, £" class="hidden w-full px-3.5 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
           <div>
-            <label id="lblRegPass" class="block text-xs font-semibold text-slate-700 mb-1">Create Password</label>
+            <label id="lblRegPass" class="block text-xs font-semibold text-slate-700 mb-1">Create Password (8+ chars)</label>
             <div class="relative">
-              <input type="password" id="regPassword" required minlength="1" placeholder="••••••••" class="w-full pr-10 px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
+              <input type="password" id="regPassword" required minlength="8" placeholder="••••••••" class="w-full pr-10 px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
               <button type="button" onclick="togglePasswordVisibility('regPassword', this)" title="Show / Hide Password" class="absolute right-3 top-2.5 text-base cursor-pointer">👁️</button>
             </div>
           </div>
+          <p id="registerError" class="text-xs text-rose-600 font-medium hidden"></p>
           <button type="submit" id="btnRegSubmit" class="btn-alive w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 cursor-pointer">
-            Start 3-Day Free Tier
+            Start Free
           </button>
         </form>
 
@@ -163,10 +216,10 @@
 
     <!-- TOP NAVIGATION BAR -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="headerBrandMark" class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm overflow-hidden shrink-0" title="SwiftBill">
-            <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="headerBrandMark" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm overflow-hidden shrink-0" title="SwiftBill">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M17 13h26v38l-4.3-3-4.3 3-4.4-3-4.4 3-4.3-3L17 51V13z" fill="#ffffff"/>
               <path d="M23 23h14M23 30h14M23 37h8" stroke="#4f46e5" stroke-width="3.2" stroke-linecap="round"/>
               <circle cx="46" cy="46" r="11" fill="#f59e0b"/>
@@ -174,12 +227,12 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
               <span id="navBizName" class="font-bold text-slate-900 text-sm sm:text-base truncate">Global Enterprise</span>
-              <span id="planBadge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
-                FREE TIER
+              <span id="planBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                FREE
               </span>
-              <span id="docModeBadge" class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+              <span id="docModeBadge" class="hidden md:inline-block px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
                 INVOICE & RECEIPT
               </span>
             </div>
@@ -187,13 +240,20 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <select id="topLangSelect" onchange="onGlobalLanguageChange(this.value)" title="Select Language" class="px-2.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500 max-w-[165px]"></select>
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <!-- GLOBE LANGUAGE ICON BUTTON ON THE SIDE -->
+          <div class="relative">
+            <button type="button" onclick="toggleLangPopover('topLangMenu')" title="Language" aria-label="Language" class="btn-alive w-9 h-9 rounded-full bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-brand-700 border border-slate-200 flex items-center justify-center cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+            </button>
+            <div id="topLangMenu" class="hidden absolute right-0 mt-2 w-48 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 text-left max-h-64 overflow-y-auto"></div>
+          </div>
 
-          <button type="button" id="navUpgradeBtn" onclick="openUpgradeModal()" class="btn-alive px-3.5 py-2 rounded-xl gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-            <span id="btnUpgradeLabel">Upgrade to Premium</span>
+          <button type="button" id="navUpgradeBtn" onclick="openUpgradeModal()" class="btn-alive px-3 py-2 rounded-xl gold-gradient text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <span id="btnUpgradeLabel">Upgrade</span>
           </button>
+
           <button type="button" id="btnLogout" onclick="logout()" title="Sign Out" class="btn-alive p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           </button>
@@ -207,36 +267,36 @@
       </div>
     </header>
 
-    <!-- TRIAL BANNER -->
+    <!-- FREE TIER AD NOTICE BANNER (HIDDEN FOR PREMIUM USERS) -->
     <div id="trialBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 no-print">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 text-amber-900">
           <span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-          <span id="trialBannerMsg" class="font-medium">3-Day Free Tier active. Pay with your card anytime to unlock Premium permanently.</span>
+          <span id="trialBannerMsg" class="font-medium">Free tier active with regional ads. Upgrade to Premium to remove ads.</span>
         </div>
-        <button type="button" id="btnBannerPay" onclick="openUpgradeModal()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white font-bold cursor-pointer">Pay with Card Now →</button>
+        <button type="button" id="btnBannerPay" onclick="openUpgradeModal()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white font-bold cursor-pointer">Upgrade</button>
       </div>
     </div>
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 relative">
 
-      <!-- LOCK OVERLAY WHEN 3-DAY FREE TIER EXPIRES -->
-      <div id="trialExpiredLock" class="hidden fixed inset-0 z-40 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <!-- LOCK OVERLAY WHEN FREE PERIOD ENDS -->
+      <div id="trialExpiredLock" class="hidden fixed inset-0 z-40 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-6 sm:p-8 text-center border border-slate-200">
           <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
           </div>
-          <h2 id="lockTitle" class="text-xl font-extrabold text-slate-900 mb-2">Your 3-Day Free Tier Has Ended</h2>
-          <p id="lockDesc" class="text-sm text-slate-600 mb-6">Enter your card details to activate SwiftBill Premium.</p>
+          <h2 id="lockTitle" class="text-xl font-extrabold text-slate-900 mb-2">Free Period Ended</h2>
+          <p id="lockDesc" class="text-sm text-slate-600 mb-6">Upgrade to SwiftBill Premium to continue without ads.</p>
           <button type="button" id="btnLockUnlock" onclick="openUpgradeModal()" class="btn-alive w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-600/30 cursor-pointer">
-            Enter Card Details & Unlock Premium
+            Upgrade to Premium
           </button>
         </div>
       </div>
 
       <!-- VIEW 1: DASHBOARD -->
-      <section id="view-dashboard" class="space-y-6">
+      <section id="view-dashboard" class="space-y-6 no-print">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
             <p id="lblStatCount" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Documents</p>
@@ -245,9 +305,23 @@
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-200 transition">
             <p id="lblStatPlan" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Account Status</p>
-            <p id="statPlan" class="text-xl font-extrabold text-brand-600 mt-1">3-Day Free Tier</p>
-            <p id="statPlanSub" class="text-xs text-slate-500 mt-1">Upgrade with card anytime</p>
+            <p id="statPlan" class="text-xl font-extrabold text-brand-600 mt-1">Free</p>
+            <p id="statPlanSub" class="text-xs text-slate-500 mt-1">Ad-free on Premium</p>
           </div>
+        </div>
+
+        <!-- REGIONAL AD CARD FOR FREE USERS ONLY -->
+        <div id="regionalAdCard" class="p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-800/60 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-extrabold uppercase border border-amber-400/30">AD</span>
+              <span id="regionalAdTitle" class="text-xs sm:text-sm font-bold text-white truncate">Local SME Logistics & POS Partners — Nigeria</span>
+            </div>
+            <p id="regionalAdBody" class="text-xs text-indigo-200">Fast delivery & business support across Nigeria on the Free plan. Upgrade to Premium for ad-free billing.</p>
+          </div>
+          <button type="button" onclick="openUpgradeModal()" class="btn-alive px-3.5 py-2 rounded-xl gold-gradient text-white text-xs font-extrabold shrink-0 cursor-pointer">
+            Premium
+          </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -255,11 +329,11 @@
             <h3 id="lblQuickActions" class="font-bold text-slate-900">Quick Actions</h3>
             <button type="button" onclick="openNewDocumentScreen()" class="btn-alive w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
               <span id="btnQuickCreate">New Document</span>
-              <span>→</span>
+              <span>+</span>
             </button>
             <button type="button" onclick="exportCSV()" class="btn-alive w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
               <span id="btnQuickExport">Export Ledger (CSV)</span>
-              <span>↓</span>
+              <span>CSV</span>
             </button>
           </div>
 
@@ -279,7 +353,7 @@
       <section id="view-create" class="hidden space-y-6">
         <div class="flex items-center justify-between no-print">
           <button type="button" id="btnBackDash" onclick="switchView('dashboard')" class="btn-alive px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">
-            ← Back to Dashboard
+            Back to Dashboard
           </button>
         </div>
 
@@ -288,7 +362,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h2 id="lblCreateTitle" class="text-lg font-extrabold text-slate-900">New Document</h2>
-                <p id="voiceStatusHint" class="text-[11px] text-slate-500">🎙️</p>
+                <p id="voiceStatusHint" class="text-[11px] text-slate-500">Voice dictation supported</p>
               </div>
               <div id="docTypeSelectorWrap" class="flex items-center gap-2">
                 <select id="docType" onchange="onDocTypeChange()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
@@ -303,14 +377,14 @@
                 <label id="lblCustName" class="block text-xs font-semibold text-slate-700 mb-1">Customer Name</label>
                 <div class="flex gap-1.5">
                   <input type="text" id="custName" oninput="renderLivePreview()" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
-                  <button type="button" id="mic-custName" onclick="toggleVoiceInput('custName')" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                  <button type="button" id="mic-custName" onclick="toggleVoiceInput('custName')" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-xs font-bold cursor-pointer">Mic</button>
                 </div>
               </div>
               <div>
                 <label id="lblCustContact" class="block text-xs font-semibold text-slate-700 mb-1">Customer Phone / Email</label>
                 <div class="flex gap-1.5">
                   <input type="text" id="custContact" oninput="renderLivePreview()" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
-                  <button type="button" id="mic-custContact" onclick="toggleVoiceInput('custContact')" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                  <button type="button" id="mic-custContact" onclick="toggleVoiceInput('custContact')" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-xs font-bold cursor-pointer">Mic</button>
                 </div>
               </div>
               <div>
@@ -338,7 +412,7 @@
               </div>
               <div class="flex gap-1.5">
                 <input type="number" id="customAmountPaid" min="0" step="0.01" oninput="renderLivePreview()" class="flex-1 px-3 py-2 text-sm font-mono font-bold rounded-lg border border-indigo-300 bg-white" />
-                <button type="button" id="mic-customAmountPaid" onclick="toggleVoiceInput('customAmountPaid')" class="btn-alive px-2.5 py-2 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                <button type="button" id="mic-customAmountPaid" onclick="toggleVoiceInput('customAmountPaid')" class="btn-alive px-2.5 py-2 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 text-xs font-bold cursor-pointer">Mic</button>
               </div>
             </div>
 
@@ -347,7 +421,7 @@
                 <label id="lblItemsSection" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Items / Services</label>
                 <div class="flex items-center gap-2">
                   <button type="button" id="mic-voiceItem" onclick="dictateLineItemByVoice()" class="btn-alive px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">
-                    🎙️ Voice Item
+                    Voice Item
                   </button>
                   <button type="button" id="btnAddItem" onclick="addLineItem()" class="btn-alive px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold cursor-pointer">
                     + Add Item
@@ -370,151 +444,47 @@
                 <label id="lblNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes / Terms</label>
                 <div class="flex gap-1.5">
                   <input type="text" id="docNotes" oninput="renderLivePreview()" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300" />
-                  <button type="button" id="mic-docNotes" onclick="toggleVoiceInput('docNotes')" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-sm cursor-pointer">🎙️</button>
+                  <button type="button" id="mic-docNotes" onclick="toggleVoiceInput('docNotes')" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-xs font-bold cursor-pointer">Mic</button>
                 </div>
               </div>
             </div>
+
+            <p id="docFormError" class="text-xs text-rose-600 font-semibold hidden"></p>
 
             <div class="flex flex-wrap gap-3 pt-2">
               <button type="button" id="btnSaveDoc" onclick="saveDocument()" class="btn-alive flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md cursor-pointer">
                 Save Document
               </button>
-              <button type="button" id="btnPrintDoc" onclick="window.print()" class="btn-alive py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
+              <button type="button" id="btnPrintDoc" onclick="printDraftDocument()" class="btn-alive py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
                 Print / Save PDF
+              </button>
+              <button type="button" id="btnShareDraftDoc" onclick="shareDraftDocument()" class="btn-alive py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer">
+                Share
               </button>
             </div>
           </div>
 
-          <!-- LIVE RECEIPT / INVOICE PREVIEW WITH REAL ROWS & COLUMNS -->
+          <!-- LIVE RECEIPT / INVOICE PREVIEW -->
           <div class="lg:col-span-5">
-            <div id="printArea" class="bg-white p-5 sm:p-7 rounded-2xl border border-slate-300 shadow-sm relative overflow-hidden">
-              <!-- SELLER / SHOP PROFILE HEADER ROW -->
-              <table class="w-full border-collapse mb-4">
-                <tbody>
-                  <tr>
-                    <td class="grid-cell p-3.5 align-top bg-slate-50/70">
-                      <div class="flex items-start gap-3">
-                        <img id="prevBizLogo" src="" alt="Shop Logo" class="hidden w-14 h-14 rounded-xl object-contain border border-slate-300 bg-white p-1 shrink-0" />
-                        <div class="min-w-0">
-                          <p id="prevSellerTag" class="text-[10px] font-bold uppercase tracking-wider text-brand-700">Seller / Business Profile</p>
-                          <h3 id="prevBizName" class="text-base font-extrabold text-slate-900 break-words">Business Name</h3>
-                          <p id="prevBizAddress" class="text-xs text-slate-600 mt-0.5 whitespace-pre-line break-words"></p>
-                          <p id="prevBizContact" class="text-xs font-semibold text-slate-700 mt-0.5 break-words"></p>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="grid-cell p-3.5 align-top text-right bg-slate-50 w-[36%]">
-                      <span id="prevDocType" class="inline-block px-3 py-1 rounded-md bg-slate-900 text-white font-extrabold text-xs tracking-wider">RECEIPT</span>
-                      <p id="prevDocNum" class="text-xs font-mono font-bold text-slate-800 mt-1.5">#REC-001</p>
-                      <p id="prevDate" class="text-[11px] text-slate-500 mt-0.5"></p>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <!-- CUSTOMER DETAILS ROW & COLUMN -->
-              <table class="w-full border-collapse mb-4 text-xs">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-800">
-                    <th id="prevCustHeader" class="grid-cell py-2 px-3 text-left font-extrabold">Customer Details</th>
-                    <th id="prevStatusHeader" class="grid-cell py-2 px-3 text-right font-extrabold w-[34%]">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="grid-cell p-3 align-middle">
-                      <p class="text-sm font-extrabold text-slate-900"><span id="prevCustName">Customer Name</span></p>
-                      <p id="prevCustContact" class="text-xs font-semibold text-slate-600 mt-0.5"></p>
-                    </td>
-                    <td class="grid-cell p-3 align-middle text-right">
-                      <span id="prevStatusBadge" class="inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700">PAID</span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <!-- ITEMS TABLE (TRUE ROWS & COLUMNS) -->
-              <table class="w-full text-xs mb-4 border-collapse">
-                <thead>
-                  <tr class="bg-slate-900 text-white">
-                    <th id="thItem" style="width:42%" class="grid-cell py-2 px-2.5 text-left font-bold">Item</th>
-                    <th id="thQty" style="width:12%" class="grid-cell py-2 px-2 text-center font-bold">Qty</th>
-                    <th id="thPrice" style="width:22%" class="grid-cell py-2 px-2 text-right font-bold">Price</th>
-                    <th id="thAmount" style="width:24%" class="grid-cell py-2 px-2 text-right font-bold">Amount</th>
-                  </tr>
-                </thead>
-                <tbody id="prevItemsBody"></tbody>
-              </table>
-
-              <!-- TOTALS & PAYMENT GRID (ROWS & COLUMNS) -->
-              <table class="w-full text-xs border-collapse mb-4">
-                <tbody>
-                  <tr>
-                    <td id="lblPrevSubtotal" class="grid-cell py-2 px-3 text-slate-600 font-semibold">Subtotal</td>
-                    <td id="prevSubtotal" class="grid-cell py-2 px-3 text-right font-mono font-bold text-slate-800 w-[40%]">—</td>
-                  </tr>
-                  <tr id="prevDiscountRow" class="hidden">
-                    <td id="lblPrevDiscount" class="grid-cell py-2 px-3 text-emerald-700 font-semibold">Discount</td>
-                    <td id="prevDiscountAmt" class="grid-cell py-2 px-3 text-right font-mono font-bold text-emerald-700">—</td>
-                  </tr>
-                  <tr>
-                    <td id="lblPrevTax" class="grid-cell py-2 px-3 text-slate-600 font-semibold">Tax / VAT</td>
-                    <td id="prevTaxAmt" class="grid-cell py-2 px-3 text-right font-mono font-bold text-slate-800">—</td>
-                  </tr>
-                  <tr class="bg-slate-100">
-                    <td id="lblPrevGrandTotal" class="grid-cell py-2.5 px-3 text-sm font-extrabold text-slate-900">Grand Total</td>
-                    <td id="prevGrandTotal" class="grid-cell py-2.5 px-3 text-sm text-right font-mono font-extrabold text-slate-900">—</td>
-                  </tr>
-                  <tr>
-                    <td id="lblPrevPaid" class="grid-cell py-2 px-3 font-bold text-emerald-700">Amount Paid</td>
-                    <td id="prevAmountPaid" class="grid-cell py-2 px-3 text-right font-mono font-extrabold text-emerald-700">—</td>
-                  </tr>
-                  <tr class="bg-amber-50/70">
-                    <td id="lblPrevBalance" class="grid-cell py-2 px-3 font-extrabold text-amber-800">Balance Due</td>
-                    <td id="prevBalanceDue" class="grid-cell py-2 px-3 text-right font-mono font-extrabold text-amber-800">—</td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <!-- NOTES & SIGNATURE ROW -->
-              <table class="w-full text-xs border-collapse">
-                <tbody>
-                  <tr>
-                    <td class="grid-cell p-3 align-bottom">
-                      <p id="prevNotes" class="text-xs text-slate-600"></p>
-                    </td>
-                    <td class="grid-cell p-3 align-bottom text-right w-[42%]">
-                      <div id="prevSigBox" class="hidden mb-1">
-                        <img id="prevSigImg" src="" alt="Signature" class="h-10 max-w-[120px] object-contain ml-auto" />
-                      </div>
-                      <div class="w-24 border-b border-slate-400 mb-1 ml-auto"></div>
-                      <p id="lblAuthSig" class="text-[10px] text-slate-500 font-bold uppercase">Signature</p>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div id="freeWatermark" class="mt-4 pt-2 text-center text-[10px] text-slate-400">
-                SwiftBill • 3-Day Free Tier
-              </div>
-            </div>
+            <div id="liveDraftSheet" class="receipt-sheet shadow-sm"></div>
           </div>
         </div>
       </section>
 
       <!-- VIEW 3: USER PROFILE -->
-      <section id="view-settings" class="hidden max-w-2xl mx-auto">
+      <section id="view-settings" class="hidden max-w-2xl mx-auto no-print">
         <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 id="lblProfileTitle" class="text-lg font-extrabold text-slate-900">Profile</h2>
             <span id="profileEmailDisplay" class="text-xs font-mono text-slate-500"></span>
           </div>
 
-          <div class="flex items-center gap-4">
+          <!-- LOGO UPLOADER -->
+          <div id="logoDropZone" ondragover="handleLogoDragOver(event)" ondragleave="handleLogoDragLeave(event)" ondrop="handleLogoDrop(event)" class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex items-center gap-4 transition">
             <div class="relative shrink-0">
-              <img id="setLogoPreview" src="" alt="Profile Photo" class="hidden w-16 h-16 rounded-2xl object-cover border border-slate-200 bg-slate-50" />
-              <div id="setLogoPlaceholder" class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <img id="setLogoPreview" src="" alt="Shop Logo" class="hidden w-16 h-16 rounded-2xl object-contain border border-slate-300 bg-white p-1" />
+              <div id="setLogoPlaceholder" class="w-16 h-16 rounded-2xl bg-white text-slate-500 flex items-center justify-center border border-slate-300">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
               </div>
               <button type="button" id="btnUploadPhotoPlus" onclick="triggerDevicePhotoPicker()" class="btn-alive absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center text-base font-bold shadow cursor-pointer">+</button>
               <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(this)" class="hidden" />
@@ -522,26 +492,33 @@
             <div class="flex-1 min-w-0">
               <p id="profileBizSummary" class="font-bold text-slate-900 text-sm truncate">—</p>
               <p id="profileModeSummary" class="text-xs text-slate-500 mt-0.5">—</p>
-              <button type="button" id="btnRemovePhoto" onclick="clearLogo()" class="mt-1 text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">Remove photo</button>
+              <div class="flex flex-wrap items-center gap-3 mt-2">
+                <button type="button" id="btnUploadLogoAction" onclick="triggerDevicePhotoPicker()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">
+                  + Upload Logo
+                </button>
+                <button type="button" id="btnRemovePhoto" onclick="clearLogo()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+                  Remove photo
+                </button>
+              </div>
             </div>
           </div>
 
           <div>
             <label id="lblSetBiz" class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
-            <input type="text" id="setBizName" oninput="syncProfileSummary()" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+            <input type="text" id="setBizName" oninput="syncProfileSummary(); renderLivePreview();" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
 
           <div>
             <label id="lblSetAddr" class="block text-xs font-semibold text-slate-700 mb-1">Address</label>
-            <textarea id="setBizAddress" rows="2" oninput="syncProfileSummary()" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+            <textarea id="setBizAddress" rows="2" oninput="syncProfileSummary(); renderLivePreview();" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300"></textarea>
           </div>
 
           <div>
             <label id="lblSetContact" class="block text-xs font-semibold text-slate-700 mb-1">Phone / Email</label>
-            <input type="text" id="setBizContact" oninput="syncProfileSummary()" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
+            <input type="text" id="setBizContact" oninput="syncProfileSummary(); renderLivePreview();" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label id="lblSetMode" class="block text-xs font-semibold text-slate-700 mb-1">Document Mode</label>
               <select id="setDocMode" onchange="onDocModeSettingChange(this.value)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold">
@@ -553,6 +530,10 @@
             <div>
               <label id="lblSetCurr" class="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
               <select id="setCurrency" onchange="onCurrencySettingChange(this)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold"></select>
+            </div>
+            <div>
+              <label id="lblSetRegion" class="block text-xs font-semibold text-slate-700 mb-1">Country / Region</label>
+              <select id="setRegionSelect" onchange="onRegionSettingChange(this.value)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold"></select>
             </div>
           </div>
           <input type="text" id="setCustomCurrInput" oninput="syncCustomCurrencySelect('setCurrency', this.value)" class="hidden w-full px-3 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
@@ -574,8 +555,8 @@
               <input type="password" id="currentPassInput" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
             </div>
             <div>
-              <label id="lblNewPass" class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
-              <input type="password" id="newPassInput" minlength="1" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+              <label id="lblNewPass" class="block text-xs font-semibold text-slate-700 mb-1">New Password (8+)</label>
+              <input type="password" id="newPassInput" minlength="8" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
             </div>
           </div>
 
@@ -589,11 +570,14 @@
     </main>
   </div>
 
+  <!-- DEDICATED PRINT CONTAINER -->
+  <div id="activePrintSheet" class="hidden"></div>
+
   <!-- DIRECT CARD PAYMENT MODAL -->
-  <div id="upgradeModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="upgradeModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="max-w-lg w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-8">
       <div class="card-gradient p-6 text-white relative">
-        <button type="button" onclick="closeUpgradeModal()" class="btn-alive absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm cursor-pointer">✕</button>
+        <button type="button" onclick="closeUpgradeModal()" class="btn-alive absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm cursor-pointer">X</button>
         <span id="modalInstantBadge" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase tracking-wider">Instant</span>
         <h2 id="modalUpgradeTitle" class="text-2xl font-extrabold mt-2">Upgrade to SwiftBill Premium</h2>
         <p id="modalUpgradeDesc" class="text-xs text-indigo-100 mt-1"></p>
@@ -665,19 +649,33 @@
           <button type="button" id="btnModalClose" onclick="closeHistoryPreview()" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Close</button>
         </div>
       </div>
-      <div class="p-3 sm:p-6 bg-slate-100"><div id="historyPaper" class="bg-white max-w-[210mm] mx-auto p-5 sm:p-8 border border-slate-300"></div></div>
+      <div class="p-3 sm:p-6 bg-slate-100">
+        <div id="historyPaper" class="max-w-[210mm] mx-auto"></div>
+      </div>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl no-print"></div>
 
   <script>
-    const STORAGE_KEY = 'swiftbill_direct_v6_users';
-    const SESSION_KEY = 'swiftbill_direct_v6_session';
-    const SELECTED_LANG_KEY = 'swiftbill_direct_v6_lang';
+    const TOKEN_KEY = 'swiftbill_backend_token_v1';
+    const USER_CACHE_KEY = 'swiftbill_backend_user_v1';
+    const DOCS_CACHE_KEY = 'swiftbill_backend_docs_v1';
+    const SELECTED_LANG_KEY = 'swiftbill_direct_v8_lang';
+    const SELECTED_REGION_KEY = 'swiftbill_direct_v8_region';
     const FREE_TIER_DAYS = 3;
     const FREE_TIER_MS = FREE_TIER_DAYS * 24 * 60 * 60 * 1000;
     const memoryStore = {};
+
+    function getApiBase() {
+      const meta = document.querySelector('meta[name="swiftbill-api"]');
+      const metaUrl = meta ? (meta.getAttribute('content') || '').trim() : '';
+      if (metaUrl) return metaUrl.replace(/\/+$/, '');
+      if (window.location.origin && window.location.origin.startsWith('http')) {
+        return window.location.origin.replace(/\/+$/, '');
+      }
+      return 'http://localhost:5000';
+    }
 
     function safeGetItem(key) {
       try {
@@ -707,6 +705,30 @@
       } catch (_) {}
     }
 
+    async function apiFetch(path, options = {}) {
+      const token = safeGetItem(TOKEN_KEY);
+      const headers = Object.assign({
+        'Content-Type': 'application/json'
+      }, options.headers || {});
+
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      const response = await fetch(`${getApiBase()}${path}`, {
+        ...options,
+        headers
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const err = new Error(data.error || `Request failed (${response.status})`);
+        err.status = response.status;
+        throw err;
+      }
+      return data;
+    }
+
     function safeText(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -715,6 +737,100 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    const REGIONS_DATA = {
+      NG: {
+        code: 'NG',
+        name: 'Nigeria',
+        currency: '₦',
+        adEnTitle: 'Local SME Logistics & POS Partners — Nigeria',
+        adEnBody: 'Fast delivery & business support across Nigeria on the Free plan. Upgrade to Premium for ad-free billing.',
+        adHaTitle: 'Talla ta Yankin Najeriya — Kayayyaki da Ayyukan Kasuwanci',
+        adHaBody: 'Ana nuna wannan talla a tsarin Free na yankin Najeriya. Haɓaka zuwa Premium don cire talla gaba ɗaya.'
+      },
+      GH: {
+        code: 'GH',
+        name: 'Ghana',
+        currency: 'GH₵',
+        adEnTitle: 'Ghana Business & Retail Suppliers',
+        adEnBody: 'Regional merchant promotions for Free users in Ghana. Go Premium to remove all ads.',
+        adHaTitle: 'Talla ta Yankin Ghana — Kasuwanci da Kayayyaki',
+        adHaBody: 'Talla ta yankin Ghana ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
+      },
+      KE: {
+        code: 'KE',
+        name: 'Kenya',
+        currency: 'KSh',
+        adEnTitle: 'East Africa Merchant & Delivery Network',
+        adEnBody: 'Regional partner offers for Free accounts in Kenya. Upgrade to Premium for zero ads.',
+        adHaTitle: 'Talla ta Yankin Kenya — Ayyukan Kasuwanci',
+        adHaBody: 'Talla ta yankin Kenya ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
+      },
+      GB: {
+        code: 'GB',
+        name: 'United Kingdom',
+        currency: '£',
+        adEnTitle: 'UK Small Business Accounting & Supplies',
+        adEnBody: 'Regional partner notices for Free users in the UK. Upgrade to Premium to remove ads.',
+        adHaTitle: 'Talla ta Yankin UK — Ayyukan Kasuwanci',
+        adHaBody: 'Talla ta yankin UK ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
+      },
+      US: {
+        code: 'US',
+        name: 'United States',
+        currency: '$',
+        adEnTitle: 'US Merchant Supplies & Shipping Partners',
+        adEnBody: 'Regional sponsor message for Free accounts in the US. Upgrade to Premium for ad-free access.',
+        adHaTitle: 'Talla ta Yankin US — Kayayyaki da Kasuwanci',
+        adHaBody: 'Talla ta yankin US ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
+      },
+      SA: {
+        code: 'SA',
+        name: 'Saudi Arabia',
+        currency: 'SAR',
+        adEnTitle: 'Gulf Trade & Wholesale Suppliers',
+        adEnBody: 'Regional sponsor offers for Free users. Upgrade to Premium for ad-free billing.',
+        adHaTitle: 'Talla ta Yankin Saudi Arabia — Kasuwanci',
+        adHaBody: 'Talla ta yankin Saudi Arabia ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
+      },
+      GLOBAL: {
+        code: 'GLOBAL',
+        name: 'Global / International',
+        currency: '$',
+        adEnTitle: 'Global Trade & Business Tools',
+        adEnBody: 'Sponsored notice on the Free tier. Upgrade to Premium to enjoy SwiftBill without ads.',
+        adHaTitle: 'Talla ta Duniya — Ayyukan Kasuwanci',
+        adHaBody: 'Talla a tsarin Free. Haɓaka zuwa Premium don cire dukkan talla.'
+      }
+    };
+
+    function detectUserRegionCode() {
+      const saved = safeGetItem(SELECTED_REGION_KEY);
+      if (saved && REGIONS_DATA[saved]) return saved;
+
+      try {
+        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+        if (tz.includes('lagos')) return 'NG';
+        if (tz.includes('accra')) return 'GH';
+        if (tz.includes('nairobi')) return 'KE';
+        if (tz.includes('london')) return 'GB';
+        if (tz.includes('riyadh')) return 'SA';
+        if (tz.includes('america/') || tz.includes('new_york') || tz.includes('chicago') || tz.includes('los_angeles')) return 'US';
+      } catch (_) {}
+
+      const navLang = (navigator.language || '').toLowerCase();
+      if (navLang.includes('ha') || navLang.includes('ng')) return 'NG';
+      if (navLang.includes('en-gb')) return 'GB';
+      if (navLang.includes('en-us')) return 'US';
+      return 'NG';
+    }
+
+    function getActiveRegion() {
+      const code = (currentUser && currentUser.region && REGIONS_DATA[currentUser.region])
+        ? currentUser.region
+        : detectUserRegionCode();
+      return REGIONS_DATA[code] || REGIONS_DATA.GLOBAL;
     }
 
     const WORLD_LANGUAGES = [
@@ -735,26 +851,28 @@
       { code: 'CNY', symbol: '¥', name: 'CNY — Chinese Yuan (¥)' },
       { code: 'EUR', symbol: '€', name: 'EUR — Euro (€)' },
       { code: 'GBP', symbol: '£', name: 'GBP — British Pound (£)' },
+      { code: 'GHS', symbol: 'GH₵', name: 'GHS — Ghanaian Cedi (GH₵)' },
       { code: 'JPY', symbol: '¥', name: 'JPY — Japanese Yen (¥)' },
+      { code: 'KES', symbol: 'KSh', name: 'KES — Kenyan Shilling (KSh)' },
       { code: 'NGN', symbol: '₦', name: 'NGN — Nigerian Naira (₦)' },
+      { code: 'SAR', symbol: 'SAR', name: 'SAR — Saudi Riyal (SAR)' },
       { code: 'USD', symbol: '$', name: 'USD — US Dollar ($)' },
       { code: 'CUSTOM', symbol: '__CUSTOM__', name: '+ Custom Currency...' }
     ];
 
     const UI_STRINGS = {
       en: {
-        freeTierBadge: '3-Day Free Tier',
-        freeTierIncluded: '3-Day Free Tier Included',
-        adBanner: 'Enjoy 3 days free access to SwiftBill. Upgrade anytime with your card for Premium.',
-        upgradeNow: 'Upgrade Now →',
+        freeTierBadge: 'Free',
+        adBanner: 'Free tier includes regional ads. Upgrade to Premium for ad-free access.',
+        upgradeNow: 'Upgrade',
         authSubtitle: 'Instant Receipts, Invoices & Customer Payment Tracking',
         tabRegister: 'Create Account',
         tabLogin: 'Sign In',
         regBiz: 'Business / Company Name',
         regEmail: 'Email Address',
         regMode: 'Document Mode',
-        regCurr: 'Currency (₦ / Custom)',
-        regPass: 'Create Password',
+        regCurr: 'Currency',
+        regPass: 'Create Password (8+ chars)',
         logEmail: 'Email Address',
         logPass: 'Password',
         modeBoth: 'Invoice & Receipt',
@@ -762,15 +880,15 @@
         modeReceipt: 'Receipt Only',
         dashboard: 'Dashboard',
         settingsTab: 'Profile',
-        trialBanner: '3-Day Free Tier active. Pay with your card anytime to unlock Premium permanently.',
-        bannerPay: 'Pay with Card Now →',
-        lockTitle: 'Your 3-Day Free Tier Has Ended',
-        lockDesc: 'Enter your card details to activate SwiftBill Premium.',
-        lockBtn: 'Enter Card Details & Unlock Premium',
+        trialBanner: 'Free tier active with regional ads. Upgrade to Premium to remove ads.',
+        bannerPay: 'Upgrade',
+        lockTitle: 'Free Period Ended',
+        lockDesc: 'Upgrade to SwiftBill Premium to continue without ads.',
+        lockBtn: 'Upgrade to Premium',
         statCount: 'Total Documents',
         subCount: 'Documents issued',
         statPlan: 'Account Status',
-        statPlanSub: 'Upgrade with card anytime',
+        statPlanSub: 'Ad-free on Premium',
         quickActions: 'Quick Actions',
         quickCreate: 'New Document',
         quickExport: 'Export Ledger (CSV)',
@@ -779,7 +897,7 @@
         emptyDocs: 'No documents yet. Click "New Document" to start.',
         noMatch: 'No documents match search.',
         createTitle: 'New Document',
-        voiceHint: 'Type or tap any 🎙️ Mic button to dictate by voice.',
+        voiceHint: 'Type or tap Mic to dictate by voice.',
         custName: 'Customer Name',
         custContact: 'Customer Phone / Email',
         docNum: 'Document Number',
@@ -792,7 +910,7 @@
         customPaid: 'Amount Paid Now',
         autoBal: 'Auto balance',
         itemsSection: 'Items / Services',
-        voiceItem: '🎙️ Voice Item',
+        voiceItem: 'Voice Item',
         addItem: '+ Add Item',
         itemCardTitle: 'Item',
         itemLabel: 'Item',
@@ -806,8 +924,9 @@
         defaultNotes: 'Thank you for your business!',
         saveDoc: 'Save Document',
         printDoc: 'Print / Save PDF',
-        upgradeBtn: 'Upgrade to Premium',
-        sellerTag: 'Seller / Shop Profile',
+        btnShare: 'Share',
+        upgradeBtn: 'Upgrade',
+        sellerTag: 'SELLER / SHOP PROFILE',
         defaultBiz: 'Business Name',
         defaultCust: 'Customer Name',
         custHeader: 'Customer Details',
@@ -822,8 +941,7 @@
         grandTotal: 'Grand Total',
         amountPaid: 'Amount Paid',
         balanceDue: 'Balance Due',
-        authSig: 'Signature',
-        watermark: 'SwiftBill • 3-Day Free Tier',
+        authSig: 'SIGNATURE',
         statusDraft: 'DRAFT',
         statusPaidFull: 'PAID IN FULL',
         statusHalfPaid: 'HALF PAID',
@@ -832,26 +950,28 @@
         badgePaid: 'PAID',
         badgeUnpaid: 'UNPAID',
         badgeBal: 'BAL',
-        backDash: '← Back to Dashboard',
+        backDash: 'Back to Dashboard',
         profileTitle: 'Profile',
+        uploadLogoBtn: '+ Upload Logo',
         setBiz: 'Business Name',
         setAddr: 'Address',
         setContact: 'Phone / Email',
         setMode: 'Document Mode',
         setCurr: 'Currency',
+        setRegion: 'Country / Region',
         setSig: 'Signature',
         currPass: 'Current Password',
-        newPass: 'New Password',
+        newPass: 'New Password (8+)',
         saveProfile: 'Save Profile',
         updatePass: 'Update Password',
         removePhoto: 'Remove photo',
         clearSig: 'Clear',
         saveSig: 'Save',
-        regSubmit: 'Start 3-Day Free Tier',
+        regSubmit: 'Start Free',
         logSubmit: 'Sign In to Dashboard',
         modalInstant: 'Instant Activation',
         modalUpgradeTitle: 'Upgrade to SwiftBill Premium',
-        modalUpgradeDesc: 'Enter your card details below.',
+        modalUpgradeDesc: 'No ads on Premium. Enter your card details below.',
         planMonthly: 'Monthly Plan',
         planYearly: 'Yearly Plan',
         saveBadge: 'Save 30%',
@@ -860,39 +980,37 @@
         cardExp: 'Expiry Date (MM/YY)',
         cardCvv: 'CVV / CVC',
         payBtnPrefix: 'Pay',
-        payBtnSuffix: '& Activate Premium Now',
+        payBtnSuffix: '& Go Ad-Free',
         modalDocSub: 'Saved document preview',
         btnPrint: 'Print / PDF',
-        btnShare: 'Share',
         btnClose: 'Close',
-        toastSaved: 'Saved',
-        toastProfileUpdated: 'Profile updated!',
+        toastSaved: 'Saved to database',
+        toastProfileUpdated: 'Profile saved to database!',
         toastPassUpdated: 'Password updated!',
         toastWrongPass: 'Incorrect password.',
         toastSigSaved: 'Signature saved!',
         toastSigCleared: 'Signature cleared.',
-        toastPhotoUploaded: 'Photo uploaded!',
-        toastPhotoRemoved: 'Photo removed.',
+        toastPhotoUploaded: 'Logo uploaded!',
+        toastPhotoRemoved: 'Logo removed.',
         toastCopied: 'Document info copied!',
         toastNoDocs: 'No documents to export.',
         toastExported: 'Exported CSV!',
-        toastPremium: 'Premium Activated!',
+        toastPremium: 'Premium Activated — No Ads!',
         toastVoiceUnsupported: 'Voice input not supported here.',
         toastVoiceError: 'Voice error. Try again.'
       },
       ha: {
-        freeTierBadge: 'Kyauta na Kwana 3',
-        freeTierIncluded: 'Kyauta na Kwana 3 a Ciki',
-        adBanner: 'Yi amfani da SwiftBill kyauta na kwana 3. Haɓaka zuwa Premium da katinka a kowane lokaci.',
-        upgradeNow: 'Haɓaka Yanzu →',
+        freeTierBadge: 'Free',
+        adBanner: 'Tsarin Free na da talla ta yanki. Haɓaka zuwa Premium don babu talla.',
+        upgradeNow: 'Haɓaka',
         authSubtitle: 'Rasiti da Invoice Cikin Sauƙi da Bibiyar Biyan Kuɗi',
         tabRegister: 'Ƙirƙiri Account',
         tabLogin: 'Shiga',
         regBiz: 'Sunan Kasuwanci / Kamfani',
         regEmail: 'Adireshin Imel',
         regMode: 'Yanayin Takarda',
-        regCurr: 'Kuɗi (₦ / Na Kanka)',
-        regPass: 'Ƙirƙiri Kalmar Sirri',
+        regCurr: 'Kuɗi',
+        regPass: 'Ƙirƙiri Kalmar Sirri (haruffa 8+)',
         logEmail: 'Adireshin Imel',
         logPass: 'Kalmar Sirri',
         modeBoth: 'Invoice & Receipt',
@@ -900,15 +1018,15 @@
         modeReceipt: 'Receipt Only',
         dashboard: 'Babban Shafi',
         settingsTab: 'Profile',
-        trialBanner: 'Kyauta na kwana 3 na aiki. Biya da kati a kowane lokaci don buɗe Premium har abada.',
-        bannerPay: 'Biya da Kati Yanzu →',
-        lockTitle: 'Lokacin Kyauta na Kwana 3 Ya Ƙare',
-        lockDesc: 'Shigar da bayanan katinka don kunna SwiftBill Premium.',
-        lockBtn: 'Shigar da Kati & Buɗe Premium',
+        trialBanner: 'Tsarin Free na aiki tare da talla ta yanki. Sayi Premium don cire talla.',
+        bannerPay: 'Haɓaka',
+        lockTitle: 'Lokacin Free Ya Ƙare',
+        lockDesc: 'Haɓaka zuwa SwiftBill Premium don ci gaba ba tare da talla ba.',
+        lockBtn: 'Haɓaka zuwa Premium',
         statCount: 'Adadin Takardu',
         subCount: 'Takardun da aka rubuta',
         statPlan: 'Matsayin Account',
-        statPlanSub: 'Haɓaka da kati a kowane lokaci',
+        statPlanSub: 'Babu talla a Premium',
         quickActions: 'Ayyuka Cikin Sauƙi',
         quickCreate: 'Sabon Takarda',
         quickExport: 'Fitar da Bayanai (CSV)',
@@ -917,7 +1035,7 @@
         emptyDocs: 'Babu takardu tukuna. Danna "Sabon Takarda" don farawa.',
         noMatch: 'Babu takardar da ta dace da binciken.',
         createTitle: 'Sabon Takarda',
-        voiceHint: 'Rubuta ko danna 🎙️ don yin magana da murya.',
+        voiceHint: 'Rubuta ko danna Mic don yin magana da murya.',
         custName: 'Sunan Mai Siya / Abokin Ciniki',
         custContact: 'Lambar Wayar Mai Siya / Imel',
         docNum: 'Lambar Takarda',
@@ -930,7 +1048,7 @@
         customPaid: 'Kuɗin Da Aka Biya Yanzu',
         autoBal: 'Lissafin saura',
         itemsSection: 'Kayan / Ayyuka',
-        voiceItem: '🎙️ Murya',
+        voiceItem: 'Murya',
         addItem: '+ Ƙara Abu',
         itemCardTitle: 'Abu',
         itemLabel: 'Sunan Abu / Sabis',
@@ -944,8 +1062,9 @@
         defaultNotes: 'Mun gode da kasuwancinku!',
         saveDoc: 'Ajiye Takarda',
         printDoc: 'Buga / Ajiye PDF',
-        upgradeBtn: 'Haɓaka zuwa Premium',
-        sellerTag: 'Bayanan Mai Shago / Kamfani',
+        btnShare: 'Tura / Share',
+        upgradeBtn: 'Haɓaka',
+        sellerTag: 'BAYANAN MAI SHAGO / KAMFANI',
         defaultBiz: 'Sunan Shago / Kamfani',
         defaultCust: 'Sunan Mai Siya',
         custHeader: 'Bayanan Mai Siya',
@@ -960,8 +1079,7 @@
         grandTotal: 'Jimillar Kuɗi Duka',
         amountPaid: 'Kuɗin Da Aka Biya',
         balanceDue: 'Sauran Kuɗi (Balance)',
-        authSig: 'Sa Hannu',
-        watermark: 'SwiftBill • Kyauta na Kwana 3',
+        authSig: 'SA HANNU',
         statusDraft: 'TSARI',
         statusPaidFull: 'AN BIYA DUKA',
         statusHalfPaid: 'AN BIYA RABI',
@@ -970,26 +1088,28 @@
         badgePaid: 'AN BIYA',
         badgeUnpaid: 'BASHI',
         badgeBal: 'SAURA',
-        backDash: '← Koma Babban Shafi',
+        backDash: 'Koma Babban Shafi',
         profileTitle: 'Profile',
+        uploadLogoBtn: '+ Ɗora Logo',
         setBiz: 'Sunan Shago / Kamfani',
         setAddr: 'Adireshi',
         setContact: 'Lambar Waya / Imel',
         setMode: 'Yanayin Takarda',
         setCurr: 'Kuɗi',
+        setRegion: 'Ƙasa / Yanki',
         setSig: 'Sa Hannu (Signature)',
         currPass: 'Kalmar Sirrin Yanzu',
-        newPass: 'Sabuwar Kalmar Sirri',
+        newPass: 'Sabuwar Kalmar Sirri (8+)',
         saveProfile: 'Ajiye Profile',
         updatePass: 'Sabunta Kalmar Sirri',
         removePhoto: 'Cire hoto',
         clearSig: 'Share',
         saveSig: 'Ajiye',
-        regSubmit: 'Fara Kyauta na Kwana 3',
+        regSubmit: 'Fara Free',
         logSubmit: 'Shiga Cikin Manhaja',
         modalInstant: 'Kunna Nan Take',
         modalUpgradeTitle: 'Haɓaka zuwa SwiftBill Premium',
-        modalUpgradeDesc: 'Shigar da bayanan katinka a ƙasa.',
+        modalUpgradeDesc: 'Babu talla a Premium. Shigar da bayanan katinka a ƙasa.',
         planMonthly: 'Na Wata-Wata',
         planYearly: 'Na Shekara-Shekara',
         saveBadge: 'Ragi 30%',
@@ -998,1288 +1118,86 @@
         cardExp: 'Ranar Ƙarewa (MM/YY)',
         cardCvv: 'CVV / CVC',
         payBtnPrefix: 'Biya',
-        payBtnSuffix: '& Kunna Premium Yanzu',
+        payBtnSuffix: '& Cire Talla',
         modalDocSub: 'Duba takardar da aka ajiye',
         btnPrint: 'Buga / PDF',
-        btnShare: 'Tura / Share',
         btnClose: 'Rufe',
-        toastSaved: 'An ajiye',
-        toastProfileUpdated: 'An sabunta Profile!',
+        toastSaved: 'An ajiye a database',
+        toastProfileUpdated: 'An sabunta Profile a database!',
         toastPassUpdated: 'An sabunta kalmar sirri!',
         toastWrongPass: 'Kalmar sirri ba daidai ba.',
         toastSigSaved: 'An ajiye sa hannu!',
         toastSigCleared: 'An share sa hannu.',
-        toastPhotoUploaded: 'An ɗora hoto!',
-        toastPhotoRemoved: 'An cire hoto.',
+        toastPhotoUploaded: 'An ɗora logo!',
+        toastPhotoRemoved: 'An cire logo.',
         toastCopied: 'An kwafi bayanan takarda!',
         toastNoDocs: 'Babu takardun da za a fitar.',
         toastExported: 'An fitar da CSV!',
-        toastPremium: 'An kunna Premium!',
+        toastPremium: 'An kunna Premium — Babu Talla!',
         toastVoiceUnsupported: 'Wannan browser ba ta goyon bayan murya.',
         toastVoiceError: 'Kuskure wajen ɗaukar murya. Sake gwadawa.'
-      },
-      fr: {
-        freeTierBadge: 'Essai Gratuit 3 Jours',
-        freeTierIncluded: 'Essai Gratuit de 3 Jours Inclus',
-        adBanner: 'Profitez de 3 jours gratuits sur SwiftBill. Passez à Premium par carte à tout moment.',
-        upgradeNow: 'Passer à Premium →',
-        authSubtitle: 'Reçus, Factures et Suivi des Paiements Clients',
-        tabRegister: 'Créer un Compte',
-        tabLogin: 'Connexion',
-        regBiz: 'Nom de l’Entreprise / Boutique',
-        regEmail: 'Adresse E-mail',
-        regMode: 'Mode de Document',
-        regCurr: 'Devise (₦ / Personnalisée)',
-        regPass: 'Créer un Mot de Passe',
-        logEmail: 'Adresse E-mail',
-        logPass: 'Mot de Passe',
-        modeBoth: 'Facture & Reçu',
-        modeInvoice: 'Facture Uniquement',
-        modeReceipt: 'Reçu Uniquement',
-        dashboard: 'Tableau de Bord',
-        settingsTab: 'Profil',
-        trialBanner: 'Essai gratuit de 3 jours actif. Payez par carte pour activer Premium.',
-        bannerPay: 'Payer par Carte →',
-        lockTitle: 'Votre Essai Gratuit de 3 Jours est Terminé',
-        lockDesc: 'Entrez votre carte pour activer SwiftBill Premium.',
-        lockBtn: 'Entrer la Carte & Activer Premium',
-        statCount: 'Total Documents',
-        subCount: 'Documents émis',
-        statPlan: 'État du Compte',
-        statPlanSub: 'Mise à niveau à tout moment',
-        quickActions: 'Actions Rapides',
-        quickCreate: 'Nouveau Document',
-        quickExport: 'Exporter CSV',
-        recentDocs: 'Documents Enregistrés',
-        searchPlaceholder: 'Rechercher client ou #numéro...',
-        emptyDocs: 'Aucun document. Cliquez sur "Nouveau Document".',
-        noMatch: 'Aucun résultat trouvé.',
-        createTitle: 'Nouveau Document',
-        voiceHint: 'Saisissez ou appuyez sur 🎙️ pour dicter.',
-        custName: 'Nom du Client',
-        custContact: 'Téléphone / E-mail du Client',
-        docNum: 'Numéro de Document',
-        newNum: 'Nouveau #',
-        paymentMode: 'Mode de Paiement',
-        payFull: 'Paiement Intégral (100%)',
-        payHalf: 'Demi-Paiement (50%)',
-        payCredit: 'Crédit (0 Payé)',
-        payCustom: 'Montant Personnalisé',
-        customPaid: 'Montant Payé Maintenant',
-        autoBal: 'Solde auto',
-        itemsSection: 'Articles / Services',
-        voiceItem: '🎙️ Article Vocal',
-        addItem: '+ Ajouter Article',
-        itemCardTitle: 'Article',
-        itemLabel: 'Article',
-        itemPlaceholder: 'Description de l’article/service...',
-        qtyLabel: 'Quantité',
-        priceLabel: 'Prix Unitaire',
-        amountLabel: 'Montant',
-        taxRate: 'Taxe / TVA (%)',
-        discountRate: 'Remise (%)',
-        notes: 'Notes / Conditions',
-        defaultNotes: 'Merci pour votre confiance !',
-        saveDoc: 'Enregistrer le Document',
-        printDoc: 'Imprimer / PDF',
-        upgradeBtn: 'Passer à Premium',
-        sellerTag: 'Profil Vendeur / Boutique',
-        defaultBiz: 'Nom de l’Entreprise',
-        defaultCust: 'Nom du Client',
-        custHeader: 'Infos Client',
-        statusHeader: 'Statut',
-        thItem: 'Article',
-        thQty: 'Qté',
-        thPrice: 'Prix',
-        thAmount: 'Montant',
-        subtotal: 'Sous-total',
-        discount: 'Remise',
-        tax: 'Taxe / TVA',
-        grandTotal: 'Total Général',
-        amountPaid: 'Montant Payé',
-        balanceDue: 'Reste à Payer',
-        authSig: 'Signature',
-        watermark: 'SwiftBill • Essai Gratuit 3 Jours',
-        statusDraft: 'BROUILLON',
-        statusPaidFull: 'PAYÉ INTÉGRALEMENT',
-        statusHalfPaid: 'MOITIÉ PAYÉE',
-        statusCredit: 'CRÉDIT / IMPAYÉ',
-        statusPartial: 'PARTIEL / PERSO',
-        badgePaid: 'PAYÉ',
-        badgeUnpaid: 'IMPAYÉ',
-        badgeBal: 'RESTE',
-        backDash: '← Retour au Tableau de Bord',
-        profileTitle: 'Profil',
-        setBiz: 'Nom de l’Entreprise',
-        setAddr: 'Adresse',
-        setContact: 'Téléphone / E-mail',
-        setMode: 'Mode de Document',
-        setCurr: 'Devise',
-        setSig: 'Signature',
-        currPass: 'Mot de Passe Actuel',
-        newPass: 'Nouveau Mot de Passe',
-        saveProfile: 'Enregistrer le Profil',
-        updatePass: 'Mettre à Jour le Mot de Passe',
-        removePhoto: 'Supprimer la photo',
-        clearSig: 'Effacer',
-        saveSig: 'Enregistrer',
-        regSubmit: 'Démarrer l’Essai de 3 Jours',
-        logSubmit: 'Se Connecter',
-        modalInstant: 'Activation Instantanée',
-        modalUpgradeTitle: 'Passer à SwiftBill Premium',
-        modalUpgradeDesc: 'Entrez les détails de votre carte.',
-        planMonthly: 'Mensuel',
-        planYearly: 'Annuel',
-        saveBadge: '-30%',
-        cardName: 'Titulaire de la Carte',
-        cardNum: 'Numéro de Carte',
-        cardExp: 'Expiration (MM/AA)',
-        cardCvv: 'CVV / CVC',
-        payBtnPrefix: 'Payer',
-        payBtnSuffix: '& Activer Premium',
-        modalDocSub: 'Aperçu du document enregistré',
-        btnPrint: 'Imprimer / PDF',
-        btnShare: 'Partager',
-        btnClose: 'Fermer',
-        toastSaved: 'Enregistré',
-        toastProfileUpdated: 'Profil mis à jour !',
-        toastPassUpdated: 'Mot de passe mis à jour !',
-        toastWrongPass: 'Mot de passe incorrect.',
-        toastSigSaved: 'Signature enregistrée !',
-        toastSigCleared: 'Signature effacée.',
-        toastPhotoUploaded: 'Photo ajoutée !',
-        toastPhotoRemoved: 'Photo supprimée.',
-        toastCopied: 'Infos copiées !',
-        toastNoDocs: 'Aucun document à exporter.',
-        toastExported: 'CSV exporté !',
-        toastPremium: 'Premium Activé !',
-        toastVoiceUnsupported: 'Saisie vocale non prise en charge.',
-        toastVoiceError: 'Erreur vocale. Réessayez.'
-      },
-      ar: {
-        freeTierBadge: 'فترة مجانية 3 أيام',
-        freeTierIncluded: 'تشمل فترة مجانية 3 أيام',
-        adBanner: 'استمتع بـ 3 أيام مجانية على SwiftBill. قم بالترقية إلى Premium ببطاقتك في أي وقت.',
-        upgradeNow: 'الترقية الآن ←',
-        authSubtitle: 'إيصالات وفواتير فورية ومتابعة مدفوعات العملاء',
-        tabRegister: 'إنشاء حساب',
-        tabLogin: 'تسجيل الدخول',
-        regBiz: 'اسم المتجر / الشركة',
-        regEmail: 'البريد الإلكتروني',
-        regMode: 'وضع المستندات',
-        regCurr: 'العملة (₦ / مخصصة)',
-        regPass: 'إنشاء كلمة مرور',
-        logEmail: 'البريد الإلكتروني',
-        logPass: 'كلمة المرور',
-        modeBoth: 'فاتورة وإيصال',
-        modeInvoice: 'فواتير فقط',
-        modeReceipt: 'إيصالات فقط',
-        dashboard: 'لوحة التحكم',
-        settingsTab: 'الملف الشخصي',
-        trialBanner: 'الفترة المجانية لـ 3 أيام نشطة. ادفع بالبطاقة لتفعيل Premium.',
-        bannerPay: 'ادفع بالبطاقة الآن ←',
-        lockTitle: 'انتهت الفترة المجانية لـ 3 أيام',
-        lockDesc: 'أدخل بيانات بطاقتك لتفعيل SwiftBill Premium.',
-        lockBtn: 'إدخال البطاقة وتفعيل Premium',
-        statCount: 'إجمالي المستندات',
-        subCount: 'المستندات الصادرة',
-        statPlan: 'حالة الحساب',
-        statPlanSub: 'الترقية متاحة في أي وقت',
-        quickActions: 'إجراءات سريعة',
-        quickCreate: 'مستند جديد',
-        quickExport: 'تصدير CSV',
-        recentDocs: 'المستندات المحفوظة',
-        searchPlaceholder: 'ابحث عن عميل أو رقم...',
-        emptyDocs: 'لا توجد مستندات بعد. اضغط على "مستند جديد".',
-        noMatch: 'لا توجد نتائج مطابقة.',
-        createTitle: 'مستند جديد',
-        voiceHint: 'اكتب أو اضغط على 🎙️ للإملاء الصوتي.',
-        custName: 'اسم العميل',
-        custContact: 'هاتف / بريد العميل',
-        docNum: 'رقم المستند',
-        newNum: 'رقم جديد #',
-        paymentMode: 'طريقة الدفع',
-        payFull: 'دفع كامل (100%)',
-        payHalf: 'نصف المبلغ (50%)',
-        payCredit: 'آجل / دين (0 مدفوع)',
-        payCustom: 'مبلغ مخصص',
-        customPaid: 'المبلغ المدفوع الآن',
-        autoBal: 'حساب المتبقي',
-        itemsSection: 'العناصر / الخدمات',
-        voiceItem: '🎙️ عنصر صوتي',
-        addItem: '+ إضافة عنصر',
-        itemCardTitle: 'عنصر',
-        itemLabel: 'العنصر',
-        itemPlaceholder: 'وصف المنتج أو الخدمة...',
-        qtyLabel: 'الكمية',
-        priceLabel: 'السعر',
-        amountLabel: 'المبلغ',
-        taxRate: 'الضريبة (%)',
-        discountRate: 'الخصم (%)',
-        notes: 'ملاحظات / شروط',
-        defaultNotes: 'شكراً لتعاملكم معنا!',
-        saveDoc: 'حفظ المستند',
-        printDoc: 'طباعة / PDF',
-        upgradeBtn: 'الترقية إلى Premium',
-        sellerTag: 'بيانات البائع / المتجر',
-        defaultBiz: 'اسم المتجر / الشركة',
-        defaultCust: 'اسم العميل',
-        custHeader: 'بيانات العميل',
-        statusHeader: 'الحالة',
-        thItem: 'العنصر',
-        thQty: 'الكمية',
-        thPrice: 'السعر',
-        thAmount: 'الإجمالي',
-        subtotal: 'المجموع الفرعي',
-        discount: 'الخصم',
-        tax: 'الضريبة',
-        grandTotal: 'الإجمالي الكلي',
-        amountPaid: 'المدفوع',
-        balanceDue: 'المتبقي',
-        authSig: 'التوقيع',
-        watermark: 'SwiftBill • فترة مجانية 3 أيام',
-        statusDraft: 'مسودة',
-        statusPaidFull: 'مدفوع بالكامل',
-        statusHalfPaid: 'مدفوع النصف',
-        statusCredit: 'آجل / غير مدفوع',
-        statusPartial: 'دفع جزئي',
-        badgePaid: 'مدفوع',
-        badgeUnpaid: 'غير مدفوع',
-        badgeBal: 'متبقي',
-        backDash: '← العودة إلى لوحة التحكم',
-        profileTitle: 'الملف الشخصي',
-        setBiz: 'اسم المتجر / الشركة',
-        setAddr: 'العنوان',
-        setContact: 'الهاتف / البريد',
-        setMode: 'وضع المستندات',
-        setCurr: 'العملة',
-        setSig: 'التوقيع',
-        currPass: 'كلمة المرور الحالية',
-        newPass: 'كلمة المرور الجديدة',
-        saveProfile: 'حفظ الملف الشخصي',
-        updatePass: 'تحديث كلمة المرور',
-        removePhoto: 'إزالة الصورة',
-        clearSig: 'مسح',
-        saveSig: 'حفظ',
-        regSubmit: 'بدء 3 أيام مجانية',
-        logSubmit: 'تسجيل الدخول',
-        modalInstant: 'تفعيل فوري',
-        modalUpgradeTitle: 'الترقية إلى SwiftBill Premium',
-        modalUpgradeDesc: 'أدخل بيانات بطاقتك أدناه.',
-        planMonthly: 'شهري',
-        planYearly: 'سنوي',
-        saveBadge: 'وفر 30%',
-        cardName: 'اسم حامل البطاقة',
-        cardNum: 'رقم البطاقة',
-        cardExp: 'تاريخ الانتهاء (MM/YY)',
-        cardCvv: 'CVV',
-        payBtnPrefix: 'ادفع',
-        payBtnSuffix: 'وفعّل Premium الآن',
-        modalDocSub: 'معاينة المستند المحفوظ',
-        btnPrint: 'طباعة / PDF',
-        btnShare: 'مشاركة',
-        btnClose: 'إغلاق',
-        toastSaved: 'تم الحفظ',
-        toastProfileUpdated: 'تم تحديث الملف الشخصي!',
-        toastPassUpdated: 'تم تحديث كلمة المرور!',
-        toastWrongPass: 'كلمة المرور غير صحيحة.',
-        toastSigSaved: 'تم حفظ التوقيع!',
-        toastSigCleared: 'تم مسح التوقيع.',
-        toastPhotoUploaded: 'تم رفع الصورة!',
-        toastPhotoRemoved: 'تمت إزالة الصورة.',
-        toastCopied: 'تم نسخ بيانات المستند!',
-        toastNoDocs: 'لا توجد مستندات للتصدير.',
-        toastExported: 'تم تصدير CSV!',
-        toastPremium: 'تم تفعيل Premium!',
-        toastVoiceUnsupported: 'الإدخال الصوتي غير مدعوم هنا.',
-        toastVoiceError: 'خطأ في الصوت. حاول مرة أخرى.'
-      },
-      es: {
-        freeTierBadge: 'Prueba Gratis 3 Días',
-        freeTierIncluded: 'Prueba Gratis de 3 Días Incluida',
-        adBanner: 'Disfruta de 3 días gratis en SwiftBill. Mejora a Premium con tu tarjeta cuando quieras.',
-        upgradeNow: 'Mejorar Ahora →',
-        authSubtitle: 'Recibos, Facturas y Seguimiento de Pagos',
-        tabRegister: 'Crear Cuenta',
-        tabLogin: 'Iniciar Sesión',
-        regBiz: 'Nombre del Negocio / Empresa',
-        regEmail: 'Correo Electrónico',
-        regMode: 'Modo de Documento',
-        regCurr: 'Moneda (₦ / Personalizada)',
-        regPass: 'Crear Contraseña',
-        logEmail: 'Correo Electrónico',
-        logPass: 'Contraseña',
-        modeBoth: 'Factura y Recibo',
-        modeInvoice: 'Solo Factura',
-        modeReceipt: 'Solo Recibo',
-        dashboard: 'Panel',
-        settingsTab: 'Perfil',
-        trialBanner: 'Prueba gratuita de 3 días activa. Paga con tarjeta para activar Premium.',
-        bannerPay: 'Pagar con Tarjeta →',
-        lockTitle: 'Tu Prueba de 3 Días Ha Terminado',
-        lockDesc: 'Ingresa los datos de tu tarjeta para activar SwiftBill Premium.',
-        lockBtn: 'Ingresar Tarjeta y Activar Premium',
-        statCount: 'Total Documentos',
-        subCount: 'Documentos emitidos',
-        statPlan: 'Estado de Cuenta',
-        statPlanSub: 'Mejora en cualquier momento',
-        quickActions: 'Acciones Rápidas',
-        quickCreate: 'Nuevo Documento',
-        quickExport: 'Exportar CSV',
-        recentDocs: 'Documentos Guardados',
-        searchPlaceholder: 'Buscar cliente o #número...',
-        emptyDocs: 'Sin documentos aún. Haz clic en "Nuevo Documento".',
-        noMatch: 'Sin resultados.',
-        createTitle: 'Nuevo Documento',
-        voiceHint: 'Escribe o toca 🎙️ para dictar por voz.',
-        custName: 'Nombre del Cliente',
-        custContact: 'Teléfono / Correo del Cliente',
-        docNum: 'Número de Documento',
-        newNum: 'Nuevo #',
-        paymentMode: 'Modo de Pago',
-        payFull: 'Pago Completo (100%)',
-        payHalf: 'Mitad de Pago (50%)',
-        payCredit: 'Crédito (0 Pagado)',
-        payCustom: 'Monto Personalizado',
-        customPaid: 'Monto Pagado Ahora',
-        autoBal: 'Saldo auto',
-        itemsSection: 'Artículos / Servicios',
-        voiceItem: '🎙️ Voz',
-        addItem: '+ Agregar',
-        itemCardTitle: 'Artículo',
-        itemLabel: 'Artículo',
-        itemPlaceholder: 'Descripción del artículo/servicio...',
-        qtyLabel: 'Cantidad',
-        priceLabel: 'Precio',
-        amountLabel: 'Importe',
-        taxRate: 'Impuesto / IVA (%)',
-        discountRate: 'Descuento (%)',
-        notes: 'Notas / Términos',
-        defaultNotes: '¡Gracias por su preferencia!',
-        saveDoc: 'Guardar Documento',
-        printDoc: 'Imprimir / PDF',
-        upgradeBtn: 'Mejorar a Premium',
-        sellerTag: 'Perfil del Negocio',
-        defaultBiz: 'Nombre del Negocio',
-        defaultCust: 'Nombre del Cliente',
-        custHeader: 'Datos del Cliente',
-        statusHeader: 'Estado',
-        thItem: 'Artículo',
-        thQty: 'Cant.',
-        thPrice: 'Precio',
-        thAmount: 'Importe',
-        subtotal: 'Subtotal',
-        discount: 'Descuento',
-        tax: 'Impuesto / IVA',
-        grandTotal: 'Total General',
-        amountPaid: 'Monto Pagado',
-        balanceDue: 'Saldo Pendiente',
-        authSig: 'Firma',
-        watermark: 'SwiftBill • Prueba Gratis 3 Días',
-        statusDraft: 'BORRADOR',
-        statusPaidFull: 'PAGADO COMPLETO',
-        statusHalfPaid: 'MITAD PAGADA',
-        statusCredit: 'CRÉDITO / PENDIENTE',
-        statusPartial: 'PARCIAL / PERSO',
-        badgePaid: 'PAGADO',
-        badgeUnpaid: 'PENDIENTE',
-        badgeBal: 'SALDO',
-        backDash: '← Volver al Panel',
-        profileTitle: 'Perfil',
-        setBiz: 'Nombre del Negocio',
-        setAddr: 'Dirección',
-        setContact: 'Teléfono / Correo',
-        setMode: 'Modo de Documento',
-        setCurr: 'Moneda',
-        setSig: 'Firma',
-        currPass: 'Contraseña Actual',
-        newPass: 'Nueva Contraseña',
-        saveProfile: 'Guardar Perfil',
-        updatePass: 'Actualizar Contraseña',
-        removePhoto: 'Quitar foto',
-        clearSig: 'Borrar',
-        saveSig: 'Guardar',
-        regSubmit: 'Iniciar Prueba de 3 Días',
-        logSubmit: 'Iniciar Sesión',
-        modalInstant: 'Activación Inmediata',
-        modalUpgradeTitle: 'Mejorar a SwiftBill Premium',
-        modalUpgradeDesc: 'Ingresa los datos de tu tarjeta.',
-        planMonthly: 'Mensual',
-        planYearly: 'Anual',
-        saveBadge: 'Ahorra 30%',
-        cardName: 'Titular de la Tarjeta',
-        cardNum: 'Número de Tarjeta',
-        cardExp: 'Vencimiento (MM/AA)',
-        cardCvv: 'CVV',
-        payBtnPrefix: 'Pagar',
-        payBtnSuffix: 'y Activar Premium',
-        modalDocSub: 'Vista previa del documento',
-        btnPrint: 'Imprimir / PDF',
-        btnShare: 'Compartir',
-        btnClose: 'Cerrar',
-        toastSaved: 'Guardado',
-        toastProfileUpdated: '¡Perfil actualizado!',
-        toastPassUpdated: '¡Contraseña actualizada!',
-        toastWrongPass: 'Contraseña incorrecta.',
-        toastSigSaved: '¡Firma guardada!',
-        toastSigCleared: 'Firma borrada.',
-        toastPhotoUploaded: '¡Foto subida!',
-        toastPhotoRemoved: 'Foto quitada.',
-        toastCopied: '¡Datos copiados!',
-        toastNoDocs: 'No hay documentos para exportar.',
-        toastExported: '¡CSV exportado!',
-        toastPremium: '¡Premium Activado!',
-        toastVoiceUnsupported: 'Voz no compatible aquí.',
-        toastVoiceError: 'Error de voz. Intenta de nuevo.'
-      },
-      de: {
-        freeTierBadge: '3-Tage-Gratisversion',
-        freeTierIncluded: '3-Tage-Gratisversion Enthalten',
-        adBanner: 'Nutze SwiftBill 3 Tage kostenlos. Jederzeit per Karte auf Premium upgraden.',
-        upgradeNow: 'Jetzt Upgraden →',
-        authSubtitle: 'Sofortige Belege, Rechnungen & Kundenzahlungen',
-        tabRegister: 'Konto Erstellen',
-        tabLogin: 'Anmelden',
-        regBiz: 'Firmen- / Geschäftsname',
-        regEmail: 'E-Mail-Adresse',
-        regMode: 'Dokumentenmodus',
-        regCurr: 'Währung (₦ / Benutzerdefiniert)',
-        regPass: 'Passwort Erstellen',
-        logEmail: 'E-Mail-Adresse',
-        logPass: 'Passwort',
-        modeBoth: 'Rechnung & Beleg',
-        modeInvoice: 'Nur Rechnung',
-        modeReceipt: 'Nur Beleg',
-        dashboard: 'Dashboard',
-        settingsTab: 'Profil',
-        trialBanner: '3-Tage-Gratisversion aktiv. Jederzeit per Karte freischalten.',
-        bannerPay: 'Jetzt per Karte zahlen →',
-        lockTitle: 'Deine 3-Tage-Gratisversion ist Abgelaufen',
-        lockDesc: 'Kartendaten eingeben, um SwiftBill Premium zu aktivieren.',
-        lockBtn: 'Karte Eingeben & Premium Freischalten',
-        statCount: 'Dokumente Gesamt',
-        subCount: 'Ausgestellte Dokumente',
-        statPlan: 'Kontostatus',
-        statPlanSub: 'Jederzeit upgradebar',
-        quickActions: 'Schnellaktionen',
-        quickCreate: 'Neues Dokument',
-        quickExport: 'CSV Exportieren',
-        recentDocs: 'Gespeicherte Dokumente',
-        searchPlaceholder: 'Kunde oder #Nummer suchen...',
-        emptyDocs: 'Noch keine Dokumente. Klicke auf "Neues Dokument".',
-        noMatch: 'Keine passenden Dokumente.',
-        createTitle: 'Neues Dokument',
-        voiceHint: 'Tippen oder 🎙️ zum Diktieren nutzen.',
-        custName: 'Kundenname',
-        custContact: 'Kundentelefon / E-Mail',
-        docNum: 'Dokumentnummer',
-        newNum: 'Neu #',
-        paymentMode: 'Zahlungsart',
-        payFull: 'Vollzahlung (100%)',
-        payHalf: 'Halbzahlung (50%)',
-        payCredit: 'Kredit (0 Bezahlt)',
-        payCustom: 'Benutzerdefinierter Betrag',
-        customPaid: 'Jetzt Bezahlter Betrag',
-        autoBal: 'Auto-Restbetrag',
-        itemsSection: 'Positionen / Leistungen',
-        voiceItem: '🎙️ Sprache',
-        addItem: '+ Position',
-        itemCardTitle: 'Position',
-        itemLabel: 'Artikel / Leistung',
-        itemPlaceholder: 'Beschreibung...',
-        qtyLabel: 'Menge',
-        priceLabel: 'Preis',
-        amountLabel: 'Betrag',
-        taxRate: 'Steuer / MwSt. (%)',
-        discountRate: 'Rabatt (%)',
-        notes: 'Notizen / Bedingungen',
-        defaultNotes: 'Vielen Dank für Ihren Auftrag!',
-        saveDoc: 'Dokument Speichern',
-        printDoc: 'Drucken / PDF',
-        upgradeBtn: 'Auf Premium Upgraden',
-        sellerTag: 'Verkäufer / Geschäft',
-        defaultBiz: 'Geschäftsname',
-        defaultCust: 'Kundenname',
-        custHeader: 'Kundendaten',
-        statusHeader: 'Status',
-        thItem: 'Position',
-        thQty: 'Menge',
-        thPrice: 'Preis',
-        thAmount: 'Betrag',
-        subtotal: 'Zwischensumme',
-        discount: 'Rabatt',
-        tax: 'Steuer / MwSt.',
-        grandTotal: 'Gesamtbetrag',
-        amountPaid: 'Bezahlt',
-        balanceDue: 'Offener Betrag',
-        authSig: 'Unterschrift',
-        watermark: 'SwiftBill • 3-Tage-Gratisversion',
-        statusDraft: 'ENTWURF',
-        statusPaidFull: 'VOLL BEZAHLT',
-        statusHalfPaid: 'HALB BEZAHLT',
-        statusCredit: 'KREDIT / OFFEN',
-        statusPartial: 'TEILZAHLUNG',
-        badgePaid: 'BEZAHLT',
-        badgeUnpaid: 'OFFEN',
-        badgeBal: 'REST',
-        backDash: '← Zurück zum Dashboard',
-        profileTitle: 'Profil',
-        setBiz: 'Geschäftsname',
-        setAddr: 'Adresse',
-        setContact: 'Telefon / E-Mail',
-        setMode: 'Dokumentenmodus',
-        setCurr: 'Währung',
-        setSig: 'Unterschrift',
-        currPass: 'Aktuelles Passwort',
-        newPass: 'Neues Passwort',
-        saveProfile: 'Profil Speichern',
-        updatePass: 'Passwort Aktualisieren',
-        removePhoto: 'Foto entfernen',
-        clearSig: 'Löschen',
-        saveSig: 'Speichern',
-        regSubmit: '3-Tage-Test Starten',
-        logSubmit: 'Anmelden',
-        modalInstant: 'Sofortige Aktivierung',
-        modalUpgradeTitle: 'Auf SwiftBill Premium Upgraden',
-        modalUpgradeDesc: 'Kartendaten unten eingeben.',
-        planMonthly: 'Monatlich',
-        planYearly: 'Jährlich',
-        saveBadge: '30% Sparen',
-        cardName: 'Karteninhaber',
-        cardNum: 'Kartennummer',
-        cardExp: 'Ablaufdatum (MM/JJ)',
-        cardCvv: 'CVV',
-        payBtnPrefix: 'Zahlen',
-        payBtnSuffix: '& Premium Aktivieren',
-        modalDocSub: 'Gespeicherte Dokumentvorschau',
-        btnPrint: 'Drucken / PDF',
-        btnShare: 'Teilen',
-        btnClose: 'Schließen',
-        toastSaved: 'Gespeichert',
-        toastProfileUpdated: 'Profil aktualisiert!',
-        toastPassUpdated: 'Passwort aktualisiert!',
-        toastWrongPass: 'Falsches Passwort.',
-        toastSigSaved: 'Unterschrift gespeichert!',
-        toastSigCleared: 'Unterschrift gelöscht.',
-        toastPhotoUploaded: 'Foto hochgeladen!',
-        toastPhotoRemoved: 'Foto entfernt.',
-        toastCopied: 'Info kopiert!',
-        toastNoDocs: 'Keine Dokumente zum Exportieren.',
-        toastExported: 'CSV exportiert!',
-        toastPremium: 'Premium Aktiviert!',
-        toastVoiceUnsupported: 'Spracheingabe hier nicht unterstützt.',
-        toastVoiceError: 'Sprachfehler. Erneut versuchen.'
-      },
-      zh: {
-        freeTierBadge: '3天免费试用',
-        freeTierIncluded: '包含3天免费试用',
-        adBanner: '免费试用 SwiftBill 3天。随时可使用银行卡升级至 Premium。',
-        upgradeNow: '立即升级 →',
-        authSubtitle: '即时收据、发票与客户付款追踪',
-        tabRegister: '创建账户',
-        tabLogin: '登录',
-        regBiz: '商家 / 公司名称',
-        regEmail: '电子邮箱',
-        regMode: '单据模式',
-        regCurr: '货币 (₦ / 自定义)',
-        regPass: '创建密码',
-        logEmail: '电子邮箱',
-        logPass: '密码',
-        modeBoth: '发票与收据',
-        modeInvoice: '仅发票',
-        modeReceipt: '仅收据',
-        dashboard: '仪表盘',
-        settingsTab: '个人资料',
-        trialBanner: '3天免费试用已启用，随时刷卡升级 Premium。',
-        bannerPay: '立即刷卡支付 →',
-        lockTitle: '您的3天免费试用已结束',
-        lockDesc: '输入银行卡信息以激活 SwiftBill Premium。',
-        lockBtn: '输入银行卡并解锁 Premium',
-        statCount: '单据总数',
-        subCount: '已开具单据',
-        statPlan: '账户状态',
-        statPlanSub: '随时升级',
-        quickActions: '快捷操作',
-        quickCreate: '新建单据',
-        quickExport: '导出 CSV',
-        recentDocs: '已保存单据',
-        searchPlaceholder: '搜索客户或单号...',
-        emptyDocs: '暂无单据，点击“新建单据”开始。',
-        noMatch: '未找到匹配单据。',
-        createTitle: '新建单据',
-        voiceHint: '输入或点击 🎙️ 语音录入。',
-        custName: '客户名称',
-        custContact: '客户电话 / 邮箱',
-        docNum: '单据编号',
-        newNum: '新编号 #',
-        paymentMode: '付款方式',
-        payFull: '全额付款 (100%)',
-        payHalf: '半额付款 (50%)',
-        payCredit: '赊账 (已付0)',
-        payCustom: '自定义金额',
-        customPaid: '本次已付金额',
-        autoBal: '自动计算尾款',
-        itemsSection: '商品 / 服务明细',
-        voiceItem: '🎙️ 语音添加',
-        addItem: '+ 添加项目',
-        itemCardTitle: '项目',
-        itemLabel: '名称',
-        itemPlaceholder: '商品或服务描述...',
-        qtyLabel: '数量',
-        priceLabel: '单价',
-        amountLabel: '金额',
-        taxRate: '税率 (%)',
-        discountRate: '折扣 (%)',
-        notes: '备注 / 条款',
-        defaultNotes: '感谢您的惠顾！',
-        saveDoc: '保存单据',
-        printDoc: '打印 / PDF',
-        upgradeBtn: '升级 Premium',
-        sellerTag: '商家资料',
-        defaultBiz: '商家名称',
-        defaultCust: '客户名称',
-        custHeader: '客户信息',
-        statusHeader: '状态',
-        thItem: '项目',
-        thQty: '数量',
-        thPrice: '单价',
-        thAmount: '金额',
-        subtotal: '小计',
-        discount: '折扣',
-        tax: '税费',
-        grandTotal: '总计',
-        amountPaid: '已付金额',
-        balanceDue: '待付余额',
-        authSig: '签名',
-        watermark: 'SwiftBill • 3天免费试用',
-        statusDraft: '草稿',
-        statusPaidFull: '已全额付款',
-        statusHalfPaid: '已付一半',
-        statusCredit: '赊账 / 未付',
-        statusPartial: '部分付款',
-        badgePaid: '已付',
-        badgeUnpaid: '未付',
-        badgeBal: '尾款',
-        backDash: '← 返回仪表盘',
-        profileTitle: '个人资料',
-        setBiz: '商家名称',
-        setAddr: '地址',
-        setContact: '电话 / 邮箱',
-        setMode: '单据模式',
-        setCurr: '货币',
-        setSig: '签名',
-        currPass: '当前密码',
-        newPass: '新密码',
-        saveProfile: '保存资料',
-        updatePass: '更新密码',
-        removePhoto: '移除照片',
-        clearSig: '清除',
-        saveSig: '保存',
-        regSubmit: '开始3天免费试用',
-        logSubmit: '登录',
-        modalInstant: '立即生效',
-        modalUpgradeTitle: '升级至 SwiftBill Premium',
-        modalUpgradeDesc: '请在下方输入银行卡信息。',
-        planMonthly: '包月',
-        planYearly: '包年',
-        saveBadge: '省30%',
-        cardName: '持卡人姓名',
-        cardNum: '银行卡号',
-        cardExp: '有效期 (MM/YY)',
-        cardCvv: '安全码 CVV',
-        payBtnPrefix: '支付',
-        payBtnSuffix: '并激活 Premium',
-        modalDocSub: '已保存单据预览',
-        btnPrint: '打印 / PDF',
-        btnShare: '分享',
-        btnClose: '关闭',
-        toastSaved: '已保存',
-        toastProfileUpdated: '资料已更新！',
-        toastPassUpdated: '密码已更新！',
-        toastWrongPass: '密码错误。',
-        toastSigSaved: '签名已保存！',
-        toastSigCleared: '签名已清除。',
-        toastPhotoUploaded: '照片已上传！',
-        toastPhotoRemoved: '照片已移除。',
-        toastCopied: '单据信息已复制！',
-        toastNoDocs: '没有可导出的单据。',
-        toastExported: '已导出 CSV！',
-        toastPremium: 'Premium 已激活！',
-        toastVoiceUnsupported: '当前浏览器不支持语音输入。',
-        toastVoiceError: '语音识别出错，请重试。'
-      },
-      ja: {
-        freeTierBadge: '3日間無料',
-        freeTierIncluded: '3日間無料プラン付き',
-        adBanner: 'SwiftBillを3日間無料でお試しいただけます。カードでいつでもPremiumにアップグレード可能です。',
-        upgradeNow: '今すぐアップグレード →',
-        authSubtitle: '領収書・請求書の作成と顧客支払い管理',
-        tabRegister: 'アカウント作成',
-        tabLogin: 'ログイン',
-        regBiz: '店舗・会社名',
-        regEmail: 'メールアドレス',
-        regMode: '書類モード',
-        regCurr: '通貨 (₦ / カスタム)',
-        regPass: 'パスワード作成',
-        logEmail: 'メールアドレス',
-        logPass: 'パスワード',
-        modeBoth: '請求書＆領収書',
-        modeInvoice: '請求書のみ',
-        modeReceipt: '領収書のみ',
-        dashboard: 'ダッシュボード',
-        settingsTab: 'プロフィール',
-        trialBanner: '3日間無料トライアル中。カード決済でPremiumを有効化できます。',
-        bannerPay: 'カードで支払う →',
-        lockTitle: '3日間無料トライアルが終了しました',
-        lockDesc: 'カード情報を入力してSwiftBill Premiumを有効化してください。',
-        lockBtn: 'カード入力＆Premium解除',
-        statCount: '書類合計',
-        subCount: '発行済み書類',
-        statPlan: 'アカウント状態',
-        statPlanSub: 'いつでもアップグレード可能',
-        quickActions: 'クイック操作',
-        quickCreate: '新規書類作成',
-        quickExport: 'CSV出力',
-        recentDocs: '保存済み書類',
-        searchPlaceholder: '顧客名や番号で検索...',
-        emptyDocs: '書類がありません。「新規書類作成」を押してください。',
-        noMatch: '一致する書類がありません。',
-        createTitle: '新規書類作成',
-        voiceHint: '入力するか 🎙️ を押して音声入力できます。',
-        custName: '顧客名',
-        custContact: '顧客の電話番号・メール',
-        docNum: '書類番号',
-        newNum: '新規 #',
-        paymentMode: '支払い方法',
-        payFull: '全額払い (100%)',
-        payHalf: '半額払い (50%)',
-        payCredit: '掛払い (未払い)',
-        payCustom: '任意金額',
-        customPaid: '今回支払額',
-        autoBal: '残高自動計算',
-        itemsSection: '品目・サービス',
-        voiceItem: '🎙️ 音声追加',
-        addItem: '+ 品目追加',
-        itemCardTitle: '品目',
-        itemLabel: '品目名',
-        itemPlaceholder: '商品・サービス内容...',
-        qtyLabel: '数量',
-        priceLabel: '単価',
-        amountLabel: '金額',
-        taxRate: '税率 (%)',
-        discountRate: '割引 (%)',
-        notes: '備考・条件',
-        defaultNotes: 'ご利用ありがとうございます！',
-        saveDoc: '書類を保存',
-        printDoc: '印刷 / PDF',
-        upgradeBtn: 'Premiumへ',
-        sellerTag: '販売者・店舗情報',
-        defaultBiz: '店舗・会社名',
-        defaultCust: '顧客名',
-        custHeader: '顧客情報',
-        statusHeader: '状態',
-        thItem: '品目',
-        thQty: '数量',
-        thPrice: '単価',
-        thAmount: '金額',
-        subtotal: '小計',
-        discount: '割引',
-        tax: '税金',
-        grandTotal: '合計金額',
-        amountPaid: '支払済金額',
-        balanceDue: '残高',
-        authSig: '署名',
-        watermark: 'SwiftBill • 3日間無料',
-        statusDraft: '下書き',
-        statusPaidFull: '全額支払済',
-        statusHalfPaid: '半額支払済',
-        statusCredit: '未払い',
-        statusPartial: '一部支払済',
-        badgePaid: '支払済',
-        badgeUnpaid: '未払い',
-        badgeBal: '残高',
-        backDash: '← ダッシュボードへ戻る',
-        profileTitle: 'プロフィール',
-        setBiz: '店舗・会社名',
-        setAddr: '住所',
-        setContact: '電話番号・メール',
-        setMode: '書類モード',
-        setCurr: '通貨',
-        setSig: '署名',
-        currPass: '現在のパスワード',
-        newPass: '新しいパスワード',
-        saveProfile: 'プロフィール保存',
-        updatePass: 'パスワード更新',
-        removePhoto: '写真を削除',
-        clearSig: '消去',
-        saveSig: '保存',
-        regSubmit: '3日間無料を開始',
-        logSubmit: 'ログイン',
-        modalInstant: '即時有効化',
-        modalUpgradeTitle: 'SwiftBill Premiumへアップグレード',
-        modalUpgradeDesc: 'カード情報を入力してください。',
-        planMonthly: '月額プラン',
-        planYearly: '年額プラン',
-        saveBadge: '30%お得',
-        cardName: 'カード名義',
-        cardNum: 'カード番号',
-        cardExp: '有効期限 (MM/YY)',
-        cardCvv: 'セキュリティコード',
-        payBtnPrefix: '支払う',
-        payBtnSuffix: '＆Premium有効化',
-        modalDocSub: '保存済み書類プレビュー',
-        btnPrint: '印刷 / PDF',
-        btnShare: '共有',
-        btnClose: '閉じる',
-        toastSaved: '保存しました',
-        toastProfileUpdated: 'プロフィールを更新しました！',
-        toastPassUpdated: 'パスワードを更新しました！',
-        toastWrongPass: 'パスワードが正しくありません。',
-        toastSigSaved: '署名を保存しました！',
-        toastSigCleared: '署名を消去しました。',
-        toastPhotoUploaded: '写真をアップロードしました！',
-        toastPhotoRemoved: '写真を削除しました。',
-        toastCopied: '書類情報をコピーしました！',
-        toastNoDocs: '出力する書類がありません。',
-        toastExported: 'CSVを出力しました！',
-        toastPremium: 'Premiumが有効になりました！',
-        toastVoiceUnsupported: 'この環境では音声入力非対応です。',
-        toastVoiceError: '音声エラー。もう一度お試しください。'
-      },
-      ko: {
-        freeTierBadge: '3일 무료 체험',
-        freeTierIncluded: '3일 무료 체험 포함',
-        adBanner: 'SwiftBill을 3일간 무료로 이용해 보세요. 카드로 언제든 Premium으로 업그레이드할 수 있습니다.',
-        upgradeNow: '지금 업그레이드 →',
-        authSubtitle: '빠른 영수증·견적서 작성 및 고객 결제 관리',
-        tabRegister: '계정 만들기',
-        tabLogin: '로그인',
-        regBiz: '상호 / 회사명',
-        regEmail: '이메일 주소',
-        regMode: '문서 모드',
-        regCurr: '통화 (₦ / 사용자 지정)',
-        regPass: '비밀번호 생성',
-        logEmail: '이메일 주소',
-        logPass: '비밀번호',
-        modeBoth: '견적서 & 영수증',
-        modeInvoice: '견적서 전용',
-        modeReceipt: '영수증 전용',
-        dashboard: '대시보드',
-        settingsTab: '프로필',
-        trialBanner: '3일 무료 체험 진행 중입니다. 카드로 결제하면 Premium이 활성화됩니다.',
-        bannerPay: '카드로 결제하기 →',
-        lockTitle: '3일 무료 체험이 종료되었습니다',
-        lockDesc: '카드 정보를 입력하여 SwiftBill Premium을 활성화하세요.',
-        lockBtn: '카드 입력 및 Premium 잠금 해제',
-        statCount: '총 문서 수',
-        subCount: '발행된 문서',
-        statPlan: '계정 상태',
-        statPlanSub: '언제든 업그레이드 가능',
-        quickActions: '빠른 작업',
-        quickCreate: '새 문서 작성',
-        quickExport: 'CSV 내보내기',
-        recentDocs: '저장된 문서',
-        searchPlaceholder: '고객명 또는 #번호 검색...',
-        emptyDocs: '문서가 없습니다. "새 문서 작성"을 눌러 시작하세요.',
-        noMatch: '일치하는 문서가 없습니다.',
-        createTitle: '새 문서 작성',
-        voiceHint: '입력하거나 🎙️ 버튼을 눌러 음성으로 입력하세요.',
-        custName: '고객 이름',
-        custContact: '고객 전화번호 / 이메일',
-        docNum: '문서 번호',
-        newNum: '새 번호 #',
-        paymentMode: '결제 방식',
-        payFull: '전액 결제 (100%)',
-        payHalf: '반액 결제 (50%)',
-        payCredit: '외상 / 미수 (0 결제)',
-        payCustom: '맞춤 금액',
-        customPaid: '현재 결제 금액',
-        autoBal: '잔액 자동 계산',
-        itemsSection: '품목 / 서비스',
-        voiceItem: '🎙️ 음성 항목',
-        addItem: '+ 항목 추가',
-        itemCardTitle: '항목',
-        itemLabel: '품목명',
-        itemPlaceholder: '상품 또는 서비스 설명...',
-        qtyLabel: '수량',
-        priceLabel: '단가',
-        amountLabel: '금액',
-        taxRate: '세금 / VAT (%)',
-        discountRate: '할인 (%)',
-        notes: '비고 / 안내',
-        defaultNotes: '이용해 주셔서 감사합니다!',
-        saveDoc: '문서 저장',
-        printDoc: '인쇄 / PDF',
-        upgradeBtn: 'Premium 업그레이드',
-        sellerTag: '판매자 / 매장 프로필',
-        defaultBiz: '상호 / 회사명',
-        defaultCust: '고객 이름',
-        custHeader: '고객 정보',
-        statusHeader: '상태',
-        thItem: '품목',
-        thQty: '수량',
-        thPrice: '단가',
-        thAmount: '금액',
-        subtotal: '소계',
-        discount: '할인',
-        tax: '세금 / VAT',
-        grandTotal: '총 합계',
-        amountPaid: '결제 금액',
-        balanceDue: '잔액',
-        authSig: '서명',
-        watermark: 'SwiftBill • 3일 무료 체험',
-        statusDraft: '초안',
-        statusPaidFull: '전액 결제됨',
-        statusHalfPaid: '반액 결제됨',
-        statusCredit: '외상 / 미결제',
-        statusPartial: '부분 결제',
-        badgePaid: '결제완료',
-        badgeUnpaid: '미결제',
-        badgeBal: '잔액',
-        backDash: '← 대시보드로 돌아가기',
-        profileTitle: '프로필',
-        setBiz: '상호 / 회사명',
-        setAddr: '주소',
-        setContact: '전화번호 / 이메일',
-        setMode: '문서 모드',
-        setCurr: '통화',
-        setSig: '서명',
-        currPass: '현재 비밀번호',
-        newPass: '새 비밀번호',
-        saveProfile: '프로필 저장',
-        updatePass: '비밀번호 변경',
-        removePhoto: '사진 삭제',
-        clearSig: '지우기',
-        saveSig: '저장',
-        regSubmit: '3일 무료 체험 시작',
-        logSubmit: '로그인',
-        modalInstant: '즉시 활성화',
-        modalUpgradeTitle: 'SwiftBill Premium 업그레이드',
-        modalUpgradeDesc: '아래에 카드 정보를 입력하세요.',
-        planMonthly: '월간 요금제',
-        planYearly: '연간 요금제',
-        saveBadge: '30% 할인',
-        cardName: '카드 소유자 이름',
-        cardNum: '카드 번호',
-        cardExp: '만료일 (MM/YY)',
-        cardCvv: 'CVV / CVC',
-        payBtnPrefix: '결제',
-        payBtnSuffix: '및 Premium 활성화',
-        modalDocSub: '저장된 문서 미리보기',
-        btnPrint: '인쇄 / PDF',
-        btnShare: '공유',
-        btnClose: '닫기',
-        toastSaved: '저장됨',
-        toastProfileUpdated: '프로필이 업데이트되었습니다!',
-        toastPassUpdated: '비밀번호가 변경되었습니다!',
-        toastWrongPass: '비밀번호가 올바르지 않습니다.',
-        toastSigSaved: '서명이 저장되었습니다!',
-        toastSigCleared: '서명이 지워졌습니다.',
-        toastPhotoUploaded: '사진이 업로드되었습니다!',
-        toastPhotoRemoved: '사진이 삭제되었습니다.',
-        toastCopied: '문서 정보가 복사되었습니다!',
-        toastNoDocs: '내보낼 문서가 없습니다.',
-        toastExported: 'CSV 내보내기 완료!',
-        toastPremium: 'Premium이 활성화되었습니다!',
-        toastVoiceUnsupported: '이 브라우저에서는 음성 입력이 지원되지 않습니다.',
-        toastVoiceError: '음성 인식 오류. 다시 시도하세요.'
-      },
-      it: {
-        freeTierBadge: 'Prova Gratis 3 Giorni',
-        freeTierIncluded: '3 Giorni Gratis Inclusi',
-        adBanner: 'Usa SwiftBill gratis per 3 giorni. Passa a Premium con carta in qualsiasi momento.',
-        upgradeNow: 'Passa a Premium →',
-        authSubtitle: 'Ricevute, Fatture e Monitoraggio Pagamenti',
-        tabRegister: 'Crea Account',
-        tabLogin: 'Accedi',
-        regBiz: 'Nome Attività / Azienda',
-        regEmail: 'Indirizzo Email',
-        regMode: 'Modalità Documenti',
-        regCurr: 'Valuta (₦ / Personalizzata)',
-        regPass: 'Crea Password',
-        logEmail: 'Indirizzo Email',
-        logPass: 'Password',
-        modeBoth: 'Fattura e Ricevuta',
-        modeInvoice: 'Solo Fattura',
-        modeReceipt: 'Solo Ricevuta',
-        dashboard: 'Dashboard',
-        settingsTab: 'Profilo',
-        trialBanner: 'Prova gratuita di 3 giorni attiva. Paga con carta per attivare Premium.',
-        bannerPay: 'Paga con Carta →',
-        lockTitle: 'La Tua Prova di 3 Giorni è Terminata',
-        lockDesc: 'Inserisci i dati della carta per attivare SwiftBill Premium.',
-        lockBtn: 'Inserisci Carta e Sblocca Premium',
-        statCount: 'Totale Documenti',
-        subCount: 'Documenti emessi',
-        statPlan: 'Stato Account',
-        statPlanSub: 'Aggiorna in qualsiasi momento',
-        quickActions: 'Azioni Rapide',
-        quickCreate: 'Nuovo Documento',
-        quickExport: 'Esporta CSV',
-        recentDocs: 'Documenti Salvati',
-        searchPlaceholder: 'Cerca cliente o #numero...',
-        emptyDocs: 'Nessun documento. Clicca su "Nuovo Documento".',
-        noMatch: 'Nessun documento trovato.',
-        createTitle: 'Nuovo Documento',
-        voiceHint: 'Scrivi o tocca 🎙️ per dettare a voce.',
-        custName: 'Nome Cliente',
-        custContact: 'Telefono / Email Cliente',
-        docNum: 'Numero Documento',
-        newNum: 'Nuovo #',
-        paymentMode: 'Modalità Pagamento',
-        payFull: 'Pagamento Completo (100%)',
-        payHalf: 'Acconto 50%',
-        payCredit: 'Credito (0 Pagato)',
-        payCustom: 'Importo Personalizzato',
-        customPaid: 'Importo Pagato Ora',
-        autoBal: 'Saldo auto',
-        itemsSection: 'Articoli / Servizi',
-        voiceItem: '🎙️ Voce',
-        addItem: '+ Aggiungi',
-        itemCardTitle: 'Articolo',
-        itemLabel: 'Articolo',
-        itemPlaceholder: 'Descrizione articolo/servizio...',
-        qtyLabel: 'Quantità',
-        priceLabel: 'Prezzo',
-        amountLabel: 'Importo',
-        taxRate: 'IVA / Tasse (%)',
-        discountRate: 'Sconto (%)',
-        notes: 'Note / Condizioni',
-        defaultNotes: 'Grazie per averci scelto!',
-        saveDoc: 'Salva Documento',
-        printDoc: 'Stampa / PDF',
-        upgradeBtn: 'Passa a Premium',
-        sellerTag: 'Profilo Venditore / Negozio',
-        defaultBiz: 'Nome Attività',
-        defaultCust: 'Nome Cliente',
-        custHeader: 'Dati Cliente',
-        statusHeader: 'Stato',
-        thItem: 'Articolo',
-        thQty: 'Qtà',
-        thPrice: 'Prezzo',
-        thAmount: 'Importo',
-        subtotal: 'Subtotale',
-        discount: 'Sconto',
-        tax: 'IVA / Tasse',
-        grandTotal: 'Totale Generale',
-        amountPaid: 'Pagato',
-        balanceDue: 'Residuo',
-        authSig: 'Firma',
-        watermark: 'SwiftBill • Prova Gratis 3 Giorni',
-        statusDraft: 'BOZZA',
-        statusPaidFull: 'PAGATO PER INTERO',
-        statusHalfPaid: 'METÀ PAGATA',
-        statusCredit: 'CREDITO / NON PAGATO',
-        statusPartial: 'PARZIALE / PERSO',
-        badgePaid: 'PAGATO',
-        badgeUnpaid: 'NON PAGATO',
-        badgeBal: 'RESIDUO',
-        backDash: '← Torna alla Dashboard',
-        profileTitle: 'Profilo',
-        setBiz: 'Nome Attività',
-        setAddr: 'Indirizzo',
-        setContact: 'Telefono / Email',
-        setMode: 'Modalità Documenti',
-        setCurr: 'Valuta',
-        setSig: 'Firma',
-        currPass: 'Password Attuale',
-        newPass: 'Nuova Password',
-        saveProfile: 'Salva Profilo',
-        updatePass: 'Aggiorna Password',
-        removePhoto: 'Rimuovi foto',
-        clearSig: 'Pulisci',
-        saveSig: 'Salva',
-        regSubmit: 'Avvia Prova di 3 Giorni',
-        logSubmit: 'Accedi',
-        modalInstant: 'Attivazione Immediata',
-        modalUpgradeTitle: 'Passa a SwiftBill Premium',
-        modalUpgradeDesc: 'Inserisci i dati della carta qui sotto.',
-        planMonthly: 'Mensile',
-        planYearly: 'Annuale',
-        saveBadge: 'Risparmia 30%',
-        cardName: 'Intestatario Carta',
-        cardNum: 'Numero Carta',
-        cardExp: 'Scadenza (MM/AA)',
-        cardCvv: 'CVV',
-        payBtnPrefix: 'Paga',
-        payBtnSuffix: 'e Attiva Premium',
-        modalDocSub: 'Anteprima documento salvato',
-        btnPrint: 'Stampa / PDF',
-        btnShare: 'Condividi',
-        btnClose: 'Chiudi',
-        toastSaved: 'Salvato',
-        toastProfileUpdated: 'Profilo aggiornato!',
-        toastPassUpdated: 'Password aggiornata!',
-        toastWrongPass: 'Password errata.',
-        toastSigSaved: 'Firma salvata!',
-        toastSigCleared: 'Firma cancellata.',
-        toastPhotoUploaded: 'Foto caricata!',
-        toastPhotoRemoved: 'Foto rimossa.',
-        toastCopied: 'Dati copiati!',
-        toastNoDocs: 'Nessun documento da esportare.',
-        toastExported: 'CSV esportato!',
-        toastPremium: 'Premium Attivato!',
-        toastVoiceUnsupported: 'Input vocale non supportato qui.',
-        toastVoiceError: 'Errore vocale. Riprova.'
-      },
-      nl: {
-        freeTierBadge: '3 Dagen Gratis',
-        freeTierIncluded: '3 Dagen Gratis Inbegrepen',
-        adBanner: 'Gebruik SwiftBill 3 dagen gratis. Upgrade op elk moment met je kaart naar Premium.',
-        upgradeNow: 'Nu Upgraden →',
-        authSubtitle: 'Directe Bonnen, Facturen & Klantbetalingen',
-        tabRegister: 'Account Aanmaken',
-        tabLogin: 'Inloggen',
-        regBiz: 'Bedrijfs- / Winkelnaam',
-        regEmail: 'E-mailadres',
-        regMode: 'Documentmodus',
-        regCurr: 'Valuta (₦ / Aangepast)',
-        regPass: 'Wachtwoord Maken',
-        logEmail: 'E-mailadres',
-        logPass: 'Wachtwoord',
-        modeBoth: 'Factuur & Bon',
-        modeInvoice: 'Alleen Factuur',
-        modeReceipt: 'Alleen Bon',
-        dashboard: 'Dashboard',
-        settingsTab: 'Profiel',
-        trialBanner: '3 dagen gratis actief. Betaal met kaart om Premium te activeren.',
-        bannerPay: 'Betaal met Kaart →',
-        lockTitle: 'Je 3 Dagen Gratis zijn Voorbij',
-        lockDesc: 'Vul je kaartgegevens in om SwiftBill Premium te activeren.',
-        lockBtn: 'Kaart Invullen & Premium Ontgrendelen',
-        statCount: 'Totaal Documenten',
-        subCount: 'Uitgegeven documenten',
-        statPlan: 'Accountstatus',
-        statPlanSub: 'Altijd te upgraden',
-        quickActions: 'Snelle Acties',
-        quickCreate: 'Nieuw Document',
-        quickExport: 'Exporteer CSV',
-        recentDocs: 'Opgeslagen Documenten',
-        searchPlaceholder: 'Zoek klant of #nummer...',
-        emptyDocs: 'Nog geen documenten. Klik op "Nieuw Document".',
-        noMatch: 'Geen overeenkomsten.',
-        createTitle: 'Nieuw Document',
-        voiceHint: 'Typ of tik op 🎙️ om in te spreken.',
-        custName: 'Klantnaam',
-        custContact: 'Telefoon / E-mail Klant',
-        docNum: 'Documentnummer',
-        newNum: 'Nieuw #',
-        paymentMode: 'Betaalwijze',
-        payFull: 'Volledig Betaald (100%)',
-        payHalf: 'Half Betaald (50%)',
-        payCredit: 'Op Krediet (0 Betaald)',
-        payCustom: 'Aangepast Bedrag',
-        customPaid: 'Nu Betaald Bedrag',
-        autoBal: 'Auto saldo',
-        itemsSection: 'Artikelen / Diensten',
-        voiceItem: '🎙️ Spraak',
-        addItem: '+ Artikel',
-        itemCardTitle: 'Artikel',
-        itemLabel: 'Artikel',
-        itemPlaceholder: 'Omschrijving...',
-        qtyLabel: 'Aantal',
-        priceLabel: 'Prijs',
-        amountLabel: 'Bedrag',
-        taxRate: 'BTW (%)',
-        discountRate: 'Korting (%)',
-        notes: 'Notities / Voorwaarden',
-        defaultNotes: 'Bedankt voor uw aankoop!',
-        saveDoc: 'Document Opslaan',
-        printDoc: 'Printen / PDF',
-        upgradeBtn: 'Upgrade naar Premium',
-        sellerTag: 'Verkoper / Bedrijfsprofiel',
-        defaultBiz: 'Bedrijfsnaam',
-        defaultCust: 'Klantnaam',
-        custHeader: 'Klantgegevens',
-        statusHeader: 'Status',
-        thItem: 'Artikel',
-        thQty: 'Aantal',
-        thPrice: 'Prijs',
-        thAmount: 'Bedrag',
-        subtotal: 'Subtotaal',
-        discount: 'Korting',
-        tax: 'BTW',
-        grandTotal: 'Totaalbedrag',
-        amountPaid: 'Betaald',
-        balanceDue: 'Openstaand',
-        authSig: 'Handtekening',
-        watermark: 'SwiftBill • 3 Dagen Gratis',
-        statusDraft: 'CONCEPT',
-        statusPaidFull: 'VOLLEDIG BETAALD',
-        statusHalfPaid: 'HALF BETAALD',
-        statusCredit: 'KREDIET / ONBETAALD',
-        statusPartial: 'GEDEELTELIJK',
-        badgePaid: 'BETAALD',
-        badgeUnpaid: 'ONBETAALD',
-        badgeBal: 'REST',
-        backDash: '← Terug naar Dashboard',
-        profileTitle: 'Profiel',
-        setBiz: 'Bedrijfsnaam',
-        setAddr: 'Adres',
-        setContact: 'Telefoon / E-mail',
-        setMode: 'Documentmodus',
-        setCurr: 'Valuta',
-        setSig: 'Handtekening',
-        currPass: 'Huidig Wachtwoord',
-        newPass: 'Nieuw Wachtwoord',
-        saveProfile: 'Profiel Opslaan',
-        updatePass: 'Wachtwoord Bijwerken',
-        removePhoto: 'Foto verwijderen',
-        clearSig: 'Wissen',
-        saveSig: 'Opslaan',
-        regSubmit: 'Start 3 Dagen Gratis',
-        logSubmit: 'Inloggen',
-        modalInstant: 'Directe Activering',
-        modalUpgradeTitle: 'Upgrade naar SwiftBill Premium',
-        modalUpgradeDesc: 'Vul hieronder je kaartgegevens in.',
-        planMonthly: 'Maandelijks',
-        planYearly: 'Jaarlijks',
-        saveBadge: '30% Korting',
-        cardName: 'Naam op Kaart',
-        cardNum: 'Kaartnummer',
-        cardExp: 'Vervaldatum (MM/JJ)',
-        cardCvv: 'CVV',
-        payBtnPrefix: 'Betaal',
-        payBtnSuffix: '& Activeer Premium',
-        modalDocSub: 'Voorbeeld opgeslagen document',
-        btnPrint: 'Printen / PDF',
-        btnShare: 'Delen',
-        btnClose: 'Sluiten',
-        toastSaved: 'Opgeslagen',
-        toastProfileUpdated: 'Profiel bijgewerkt!',
-        toastPassUpdated: 'Wachtwoord bijgewerkt!',
-        toastWrongPass: 'Onjuist wachtwoord.',
-        toastSigSaved: 'Handtekening opgeslagen!',
-        toastSigCleared: 'Handtekening gewist.',
-        toastPhotoUploaded: 'Foto geüpload!',
-        toastPhotoRemoved: 'Foto verwijderd.',
-        toastCopied: 'Gegevens gekopieerd!',
-        toastNoDocs: 'Geen documenten om te exporteren.',
-        toastExported: 'CSV geëxporteerd!',
-        toastPremium: 'Premium Geactiveerd!',
-        toastVoiceUnsupported: 'Spraakinvoer hier niet ondersteund.',
-        toastVoiceError: 'Spraakfout. Probeer opnieuw.'
       }
     };
 
     function t(key) {
-      const code = safeGetItem(SELECTED_LANG_KEY) || 'ha';
+      const code = safeGetItem(SELECTED_LANG_KEY) || 'en';
       const dict = UI_STRINGS[code] || UI_STRINGS.en;
       return dict[key] || UI_STRINGS.en[key] || key;
     }
 
     let currentUser = null;
+    let userDocuments = [];
     let countdownTimer = null;
     let lineItems = [{ desc: '', qty: '', price: '' }];
     let activeRecognition = null;
     let activeHistoryDocument = null;
 
-    function encodePass(str) {
-      try {
-        return btoa(unescape(encodeURIComponent(String(str || ''))));
-      } catch (_) {
-        return String(str || '');
-      }
+    function normalizeBackendUser(raw) {
+      if (!raw) return null;
+      return {
+        id: raw.id,
+        email: raw.email,
+        bizName: raw.biz_name || raw.bizName || t('defaultBiz'),
+        bizAddress: raw.biz_address || raw.bizAddress || '',
+        bizContact: raw.biz_contact || raw.bizContact || '',
+        bizLogo: raw.biz_logo || raw.bizLogo || '',
+        signatureImg: raw.signatureImg || '',
+        currency: raw.currency || '₦',
+        region: raw.region || detectUserRegionCode(),
+        docMode: raw.docMode || 'BOTH',
+        isPremium: Boolean(raw.is_premium ?? raw.isPremium),
+        premiumPlan: raw.premium_plan || raw.premiumPlan || null,
+        trialEndsAt: raw.trial_ends_at || raw.trialEndsAt || (Date.now() + FREE_TIER_MS)
+      };
+    }
+
+    function normalizeBackendDocument(raw) {
+      const b = raw.business || raw.business_snapshot || {};
+      return {
+        id: String(raw.id),
+        docNumber: raw.number || raw.doc_number || '',
+        docType: raw.type || raw.doc_type || 'RECEIPT',
+        customerName: raw.customer || raw.customer_name || t('defaultCust'),
+        customerContact: raw.contact || raw.customer_contact || '',
+        createdAt: raw.createdAt || raw.created_at || new Date().toISOString(),
+        items: Array.isArray(raw.items) ? raw.items : [],
+        subtotal: Number(raw.subtotal || 0),
+        discountAmt: Number(raw.discountAmt ?? raw.discount_amt ?? 0),
+        taxAmt: Number(raw.taxAmt ?? raw.tax_amt ?? 0),
+        total: Number(raw.total || 0),
+        amountPaid: Number(raw.amountPaid ?? raw.amount_paid ?? 0),
+        balanceDue: Number(raw.balanceDue ?? raw.balance_due ?? 0),
+        paymentMode: raw.paymentMode || raw.payment_mode || 'FULL',
+        notes: raw.notes || t('defaultNotes'),
+        currencySymbol: b.currency || (currentUser && currentUser.currency) || '₦',
+        sellerSnapshot: {
+          bizName: b.name || (currentUser && currentUser.bizName) || t('defaultBiz'),
+          bizAddress: b.address || (currentUser && currentUser.bizAddress) || '',
+          bizContact: b.contact || (currentUser && currentUser.bizContact) || (currentUser && currentUser.email) || '',
+          bizLogo: b.logo || (currentUser && currentUser.bizLogo) || '',
+          signatureImg: (currentUser && currentUser.signatureImg) || ''
+        }
+      };
     }
 
     function getDocMode() {
@@ -2334,7 +1252,7 @@
     function onDocModeSettingChange(newMode) {
       if (!currentUser) return;
       currentUser.docMode = ['BOTH', 'INVOICE', 'RECEIPT'].includes(newMode) ? newMode : 'BOTH';
-      persistCurrentUser();
+      safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
       applyDocModeUI();
       refreshAllViews();
       showToast(getModeLabel(currentUser.docMode));
@@ -2345,7 +1263,7 @@
       if (!currentUser) return;
       if (selectEl.value !== '__CUSTOM__') {
         currentUser.currency = selectEl.value || '₦';
-        persistCurrentUser();
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
         refreshAllViews();
         renderLineItemsEditor();
         renderLivePreview();
@@ -2355,12 +1273,38 @@
       }
     }
 
+    function onRegionSettingChange(newRegionCode) {
+      const code = REGIONS_DATA[newRegionCode] ? newRegionCode : 'NG';
+      safeSetItem(SELECTED_REGION_KEY, code);
+      if (currentUser) {
+        currentUser.region = code;
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+      }
+      renderRegionalAdAndBadge();
+      syncProfileSummary();
+      showToast(REGIONS_DATA[code].name);
+    }
+
+    function renderRegionalAdAndBadge() {
+      const region = getActiveRegion();
+      const lang = safeGetItem(SELECTED_LANG_KEY) || 'en';
+      const authTag = document.getElementById('authRegionTag');
+      if (authTag) authTag.textContent = region.name;
+
+      const adRegionBadge = document.getElementById('adRegionBadge');
+      const adTitle = document.getElementById('regionalAdTitle');
+      const adBody = document.getElementById('regionalAdBody');
+      if (adRegionBadge) adRegionBadge.textContent = `${region.name} (${region.code})`;
+      if (adTitle) adTitle.textContent = lang === 'ha' ? region.adHaTitle : region.adEnTitle;
+      if (adBody) adBody.textContent = lang === 'ha' ? region.adHaBody : region.adEnBody;
+    }
+
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       if (!input) return;
       if (input.type === 'password') {
         input.type = 'text';
-        if (btn) btn.textContent = '🙈';
+        if (btn) btn.textContent = 'Hide';
       } else {
         input.type = 'password';
         if (btn) btn.textContent = '👁️';
@@ -2385,7 +1329,7 @@
       sel.value = '__CUSTOM__';
       if (selectId === 'setCurrency' && currentUser) {
         currentUser.currency = customVal.trim() || '₦';
-        persistCurrentUser();
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
         refreshAllViews();
         renderLineItemsEditor();
         renderLivePreview();
@@ -2425,39 +1369,70 @@
       }
     }
 
-    function populateLanguageSelects() {
-      const selectedCode = safeGetItem(SELECTED_LANG_KEY) || 'ha';
-      const selects = [document.getElementById('authLangSelect'), document.getElementById('topLangSelect')];
-      selects.forEach(sel => {
-        if (!sel) return;
-        sel.innerHTML = WORLD_LANGUAGES.map(l => `<option value="${l.code}">${l.name}</option>`).join('');
-        sel.value = WORLD_LANGUAGES.some(l => l.code === selectedCode) ? selectedCode : 'ha';
+    function toggleLangPopover(menuId) {
+      const menu = document.getElementById(menuId);
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden');
+      document.querySelectorAll('#authLangMenu, #topLangMenu').forEach(m => m.classList.add('hidden'));
+      if (isHidden) menu.classList.remove('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#authLangMenu') && !e.target.closest('#topLangMenu') && !e.target.closest('[onclick*="toggleLangPopover"]')) {
+        document.querySelectorAll('#authLangMenu, #topLangMenu').forEach(m => m.classList.add('hidden'));
+      }
+    });
+
+    function populateLanguageMenus() {
+      const selectedCode = safeGetItem(SELECTED_LANG_KEY) || 'en';
+      const menus = [document.getElementById('authLangMenu'), document.getElementById('topLangMenu')];
+      menus.forEach(menu => {
+        if (!menu) return;
+        menu.innerHTML = WORLD_LANGUAGES.map(l => {
+          const active = l.code === selectedCode ? 'bg-indigo-50 text-brand-700 font-extrabold' : 'text-slate-700 hover:bg-slate-50 font-medium';
+          return `<button type="button" onclick="onGlobalLanguageChange('${l.code}')" class="w-full px-3.5 py-2 text-xs flex items-center justify-between ${active} cursor-pointer"><span>${safeText(l.name)}</span>${l.code === selectedCode ? '<span>Active</span>' : ''}</button>`;
+        }).join('');
       });
       applyLanguage(selectedCode);
     }
 
+    function populateRegionSelect() {
+      const sel = document.getElementById('setRegionSelect');
+      if (!sel) return;
+      const active = getActiveRegion();
+      sel.innerHTML = Object.values(REGIONS_DATA)
+        .map(r => `<option value="${r.code}">${safeText(r.name)} (${safeText(r.code)})</option>`)
+        .join('');
+      sel.value = active.code;
+    }
+
     function populateCurrencySelects() {
       const selects = [document.getElementById('regCurrency'), document.getElementById('setCurrency')];
+      const defaultCur = getActiveRegion().currency || '₦';
       selects.forEach(sel => {
         if (!sel) return;
         sel.innerHTML = WORLD_CURRENCIES.map(c => `<option value="${c.symbol}">${c.name}</option>`).join('');
-        sel.value = '₦';
+        sel.value = defaultCur;
       });
     }
 
     function onGlobalLanguageChange(val) {
       safeSetItem(SELECTED_LANG_KEY, val);
-      populateLanguageSelects();
+      document.querySelectorAll('#authLangMenu, #topLangMenu').forEach(m => m.classList.add('hidden'));
+      populateLanguageMenus();
       applyDocModeUI();
       renderLineItemsEditor();
       refreshAllViews();
       renderLivePreview();
+      if (activeHistoryDocument) {
+        viewHistoryDocument(activeHistoryDocument.id);
+      }
       updateCheckoutPricesByCurrency();
       showToast(val.toUpperCase());
     }
 
     function applyLanguage(code) {
-      const langObj = WORLD_LANGUAGES.find(l => l.code === code) || { code: 'ha', rtl: false };
+      const langObj = WORLD_LANGUAGES.find(l => l.code === code) || { code: 'en', rtl: false };
       document.documentElement.lang = langObj.code;
       document.documentElement.dir = langObj.rtl ? 'rtl' : 'ltr';
 
@@ -2471,9 +1446,8 @@
       };
 
       setText('topFreeBadge', 'freeTierBadge');
-      setText('authFreeBadge', 'freeTierIncluded');
       const adBannerEl = document.getElementById('adBannerText');
-      if (adBannerEl) adBannerEl.innerHTML = `${safeText(t('adBanner'))}`;
+      if (adBannerEl) adBannerEl.textContent = t('adBanner');
       setText('btnAdUpgrade', 'upgradeNow');
 
       setText('authSubtitle', 'authSubtitle');
@@ -2547,31 +1521,18 @@
       setPlaceholder('docNotes', 'defaultNotes');
       setText('btnSaveDoc', 'saveDoc');
       setText('btnPrintDoc', 'printDoc');
+      setText('btnShareDraftDoc', 'btnShare');
       setText('btnUpgradeLabel', 'upgradeBtn');
-
-      setText('prevSellerTag', 'sellerTag');
-      setText('prevCustHeader', 'custHeader');
-      setText('prevStatusHeader', 'statusHeader');
-      setText('thItem', 'thItem');
-      setText('thQty', 'thQty');
-      setText('thPrice', 'thPrice');
-      setText('thAmount', 'thAmount');
-      setText('lblPrevSubtotal', 'subtotal');
-      setText('lblPrevDiscount', 'discount');
-      setText('lblPrevTax', 'tax');
-      setText('lblPrevGrandTotal', 'grandTotal');
-      setText('lblPrevPaid', 'amountPaid');
-      setText('lblPrevBalance', 'balanceDue');
-      setText('lblAuthSig', 'authSig');
-      setText('freeWatermark', 'watermark');
 
       setText('btnBackDash', 'backDash');
       setText('lblProfileTitle', 'profileTitle');
+      setText('btnUploadLogoAction', 'uploadLogoBtn');
       setText('lblSetBiz', 'setBiz');
       setText('lblSetAddr', 'setAddr');
       setText('lblSetContact', 'setContact');
       setText('lblSetMode', 'setMode');
       setText('lblSetCurr', 'setCurr');
+      setText('lblSetRegion', 'setRegion');
       setText('lblSetSig', 'setSig');
       setText('lblCurrPass', 'currPass');
       setText('lblNewPass', 'newPass');
@@ -2599,12 +1560,13 @@
       setText('btnModalShare', 'btnShare');
       setText('btnModalClose', 'btnClose');
 
+      renderRegionalAdAndBadge();
       applyDocModeUI();
       updateCheckoutAmount();
     }
 
     function getSpeechLocale() {
-      const code = safeGetItem(SELECTED_LANG_KEY) || 'ha';
+      const code = safeGetItem(SELECTED_LANG_KEY) || 'en';
       const found = WORLD_LANGUAGES.find(l => l.code === code);
       return (found && found.speech) ? found.speech : 'en-US';
     }
@@ -2669,42 +1631,6 @@
       try { rec.start(); } catch (_) { if (btn) btn.classList.remove('voice-active'); }
     }
 
-    function getUsers() {
-      try {
-        return JSON.parse(safeGetItem(STORAGE_KEY) || '{}');
-      } catch (_) {
-        return {};
-      }
-    }
-
-    function saveUsers(users) {
-      try {
-        safeSetItem(STORAGE_KEY, JSON.stringify(users));
-      } catch (_) {}
-    }
-
-    function persistCurrentUser() {
-      if (!currentUser) return;
-      const users = getUsers();
-      users[currentUser.email] = {
-        id: currentUser.id,
-        email: currentUser.email,
-        passwordHash: currentUser.passwordHash || '',
-        bizName: currentUser.bizName,
-        bizAddress: currentUser.bizAddress,
-        bizContact: currentUser.bizContact,
-        bizLogo: currentUser.bizLogo,
-        signatureImg: currentUser.signatureImg || '',
-        currency: currentUser.currency || '₦',
-        docMode: currentUser.docMode || 'BOTH',
-        isPremium: currentUser.isPremium,
-        premiumPlan: currentUser.premiumPlan,
-        trialEndsAt: currentUser.trialEndsAt,
-        documents: currentUser.documents || []
-      };
-      saveUsers(users);
-    }
-
     function showToast(msg) {
       const tEl = document.getElementById('toast');
       if (!tEl) return;
@@ -2719,6 +1645,8 @@
       const logForm = document.getElementById('loginForm');
       const tabReg = document.getElementById('tabRegister');
       const tabLog = document.getElementById('tabLogin');
+      document.getElementById('registerError').classList.add('hidden');
+      document.getElementById('loginError').classList.add('hidden');
       if (tab === 'register') {
         regForm.classList.remove('hidden');
         logForm.classList.add('hidden');
@@ -2732,117 +1660,147 @@
       }
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       if (e && e.preventDefault) e.preventDefault();
-      const bizName = (document.getElementById('regBizName').value || '').trim() || t('defaultBiz');
-      const email = ((document.getElementById('regEmail').value || '').trim() || 'user@swiftbill.app').toLowerCase();
-      const currency = getCurrencyFromSelectAndInput('regCurrency', 'regCustomCurrInput', '₦');
-      const docMode = document.getElementById('regDocMode') ? document.getElementById('regDocMode').value : 'BOTH';
-      const password = document.getElementById('regPassword').value || '1234';
+      const errEl = document.getElementById('registerError');
+      errEl.classList.add('hidden');
 
-      const users = getUsers();
-      const existing = users[email] || {};
-      const profile = {
-        id: existing.id || Date.now().toString(),
-        email,
-        passwordHash: encodePass(password),
-        bizName,
-        bizAddress: existing.bizAddress || '',
-        bizContact: existing.bizContact || '',
-        bizLogo: existing.bizLogo || '',
-        signatureImg: existing.signatureImg || '',
-        currency,
-        docMode,
-        createdAt: existing.createdAt || Date.now(),
-        trialEndsAt: existing.trialEndsAt || (Date.now() + FREE_TIER_MS),
-        isPremium: Boolean(existing.isPremium),
-        premiumPlan: existing.premiumPlan || null,
-        documents: existing.documents || []
-      };
-      users[email] = profile;
-      saveUsers(users);
-      safeSetItem(SESSION_KEY, email);
-      loadSession();
-      showToast(t('toastSaved'));
+      const bizName = (document.getElementById('regBizName').value || '').trim() || t('defaultBiz');
+      const email = ((document.getElementById('regEmail').value || '').trim() || '').toLowerCase();
+      const currency = getCurrencyFromSelectAndInput('regCurrency', 'regCustomCurrInput', getActiveRegion().currency || '₦');
+      const docMode = document.getElementById('regDocMode') ? document.getElementById('regDocMode').value : 'BOTH';
+      const password = document.getElementById('regPassword').value || '';
+      const regionCode = detectUserRegionCode();
+
+      try {
+        const data = await apiFetch('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ bizName, email, password, currency, region: regionCode })
+        });
+        safeSetItem(TOKEN_KEY, data.token);
+        currentUser = normalizeBackendUser(data.user);
+        currentUser.docMode = docMode;
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+        await loadSession();
+        showToast(t('toastSaved'));
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       if (e && e.preventDefault) e.preventDefault();
-      const email = ((document.getElementById('loginEmail').value || '').trim() || 'user@swiftbill.app').toLowerCase();
-      const password = document.getElementById('loginPassword').value || '';
       const errEl = document.getElementById('loginError');
       errEl.classList.add('hidden');
 
-      const users = getUsers();
-      const prev = users[email];
-      if (prev && prev.passwordHash && password && prev.passwordHash !== encodePass(password)) {
-        errEl.textContent = t('toastWrongPass');
-        errEl.classList.remove('hidden');
-        return;
-      }
+      const email = ((document.getElementById('loginEmail').value || '').trim() || '').toLowerCase();
+      const password = document.getElementById('loginPassword').value || '';
 
-      const profile = prev || {
-        id: Date.now().toString(),
-        email,
-        passwordHash: encodePass(password || '1234'),
-        bizName: email.split('@')[0] || t('defaultBiz'),
-        bizAddress: '',
-        bizContact: '',
-        bizLogo: '',
-        signatureImg: '',
-        currency: '₦',
-        docMode: 'BOTH',
-        createdAt: Date.now(),
-        trialEndsAt: Date.now() + FREE_TIER_MS,
-        isPremium: false,
-        premiumPlan: null,
-        documents: []
-      };
-      users[email] = profile;
-      saveUsers(users);
-      safeSetItem(SESSION_KEY, email);
-      loadSession();
-      showToast(t('tabLogin'));
+      try {
+        const data = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        safeSetItem(TOKEN_KEY, data.token);
+        currentUser = normalizeBackendUser(data.user);
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+        await loadSession();
+        showToast(t('tabLogin'));
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
     }
 
-    function handleChangePassword() {
+    async function handleChangePassword() {
+      const currentPassword = document.getElementById('currentPassInput').value;
       const newPassword = document.getElementById('newPassInput').value;
-      if (!newPassword) {
+      if (!newPassword || newPassword.length < 8) {
         showToast(t('newPass'));
         return;
       }
-      if (currentUser) {
-        currentUser.passwordHash = encodePass(newPassword);
-        persistCurrentUser();
+
+      try {
+        await apiFetch('/api/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword })
+        });
+        document.getElementById('currentPassInput').value = '';
+        document.getElementById('newPassInput').value = '';
+        showToast(t('toastPassUpdated'));
+      } catch (err) {
+        showToast(err.message);
       }
-      document.getElementById('currentPassInput').value = '';
-      document.getElementById('newPassInput').value = '';
-      showToast(t('toastPassUpdated'));
     }
 
     function logout() {
-      safeRemoveItem(SESSION_KEY);
+      safeRemoveItem(TOKEN_KEY);
+      safeRemoveItem(USER_CACHE_KEY);
+      safeRemoveItem(DOCS_CACHE_KEY);
       currentUser = null;
+      userDocuments = [];
       if (countdownTimer) clearInterval(countdownTimer);
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
+      renderRegionalAdAndBadge();
     }
 
-    function loadSession() {
-      const email = safeGetItem(SESSION_KEY);
-      const users = getUsers();
-      if (!email || !users[email]) {
+    async function fetchDocumentsFromServer() {
+      try {
+        const res = await apiFetch('/api/documents');
+        userDocuments = Array.isArray(res.documents) ? res.documents.map(normalizeBackendDocument) : [];
+        safeSetItem(DOCS_CACHE_KEY, JSON.stringify(userDocuments));
+      } catch (_) {
+        try {
+          userDocuments = JSON.parse(safeGetItem(DOCS_CACHE_KEY) || '[]');
+        } catch (_) {
+          userDocuments = [];
+        }
+      }
+    }
+
+    async function loadSession() {
+      const token = safeGetItem(TOKEN_KEY);
+      if (!token) {
         document.getElementById('authScreen').classList.remove('hidden');
         document.getElementById('appShell').classList.add('hidden');
+        renderRegionalAdAndBadge();
         return;
       }
 
-      currentUser = users[email];
-      if (!currentUser.currency) currentUser.currency = '₦';
-      if (!currentUser.docMode) currentUser.docMode = 'BOTH';
+      try {
+        const cachedUser = JSON.parse(safeGetItem(USER_CACHE_KEY) || 'null');
+        const profileRes = await apiFetch('/api/profile');
+        currentUser = normalizeBackendUser(profileRes.user);
+        if (cachedUser && cachedUser.docMode) {
+          currentUser.docMode = cachedUser.docMode;
+        }
+        if (cachedUser && cachedUser.signatureImg) {
+          currentUser.signatureImg = cachedUser.signatureImg;
+        }
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+        await fetchDocumentsFromServer();
+      } catch (err) {
+        if (err.status === 401) {
+          logout();
+          return;
+        }
+        try {
+          currentUser = normalizeBackendUser(JSON.parse(safeGetItem(USER_CACHE_KEY) || 'null'));
+        } catch (_) {
+          currentUser = null;
+        }
+        if (!currentUser) {
+          logout();
+          return;
+        }
+      }
 
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
+      populateRegionSelect();
+      renderRegionalAdAndBadge();
       renderHeaderBranding();
       updateSubscriptionUI();
       startTrialCountdown();
@@ -2857,17 +1815,17 @@
       const mark = document.getElementById('headerBrandMark');
       if (currentUser.bizLogo) {
         mark.innerHTML = `<img src="${currentUser.bizLogo}" alt="Logo" class="w-full h-full object-contain bg-white" />`;
-        mark.className = 'w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0';
+        mark.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0';
       } else {
         mark.innerHTML = `
-          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M17 13h26v38l-4.3-3-4.3 3-4.4-3-4.4 3-4.3-3L17 51V13z" fill="#ffffff"/>
             <path d="M23 23h14M23 30h14M23 37h8" stroke="#4f46e5" stroke-width="3.2" stroke-linecap="round"/>
             <circle cx="46" cy="46" r="11" fill="#f59e0b"/>
             <path d="M42.5 46.5l2.5 2.5 4.8-5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         `;
-        mark.className = 'w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0';
+        mark.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0';
       }
     }
 
@@ -2883,871 +1841,6 @@
       const countdownText = document.getElementById('trialCountdownText');
       const trialBanner = document.getElementById('trialBanner');
       const adBanner = document.getElementById('adBanner');
-      const watermark = document.getElementById('freeWatermark');
+      const regionalAdCard = document.getElementById('regionalAdCard');
       const lockOverlay = document.getElementById('trialExpiredLock');
-      const navUpgradeBtn = document.getElementById('navUpgradeBtn');
-
-      if (currentUser.isPremium) {
-        planBadge.textContent = 'PREMIUM';
-        planBadge.className = 'px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
-        countdownText.textContent = `PREMIUM (${currentUser.premiumPlan === 'yearly' ? t('planYearly') : t('planMonthly')})`;
-        trialBanner.classList.add('hidden');
-        adBanner.classList.add('hidden');
-        watermark.classList.add('hidden');
-        lockOverlay.classList.add('hidden');
-        navUpgradeBtn.innerHTML = '<span>★ PREMIUM</span>';
-        navUpgradeBtn.className = 'btn-alive px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer';
-        document.getElementById('statPlan').textContent = 'PREMIUM';
-        document.getElementById('statPlan').className = 'text-xl font-extrabold text-emerald-600 mt-1';
-        return;
-      }
-
-      adBanner.classList.remove('hidden');
-      watermark.classList.remove('hidden');
-      trialBanner.classList.remove('hidden');
-
-      const remaining = (currentUser.trialEndsAt || (Date.now() + FREE_TIER_MS)) - Date.now();
-      if (remaining <= 0) {
-        planBadge.textContent = t('freeTierBadge').toUpperCase();
-        planBadge.className = 'px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-rose-100 text-rose-800 border border-rose-300';
-        countdownText.textContent = t('lockTitle');
-        document.getElementById('statPlan').textContent = t('lockTitle');
-        document.getElementById('statPlan').className = 'text-xl font-extrabold text-rose-600 mt-1';
-        lockOverlay.classList.remove('hidden');
-      } else {
-        lockOverlay.classList.add('hidden');
-        const d = Math.floor(remaining / (1000 * 60 * 60 * 24));
-        const h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
-        const m = Math.floor((remaining / (1000 * 60)) % 60);
-        const s = Math.floor((remaining / 1000) % 60);
-        const str = `${d}d ${h}h ${m}m ${s}s`;
-        planBadge.textContent = t('freeTierBadge').toUpperCase();
-        planBadge.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-300';
-        countdownText.textContent = str;
-        document.getElementById('statPlan').textContent = t('freeTierBadge');
-        document.getElementById('statPlanSub').textContent = str;
-      }
-    }
-
-    function openUpgradeModal() {
-      updateCheckoutPricesByCurrency();
-      document.getElementById('cardError').classList.add('hidden');
-      document.getElementById('upgradeModal').classList.remove('hidden');
-    }
-    function closeUpgradeModal() { document.getElementById('upgradeModal').classList.add('hidden'); }
-
-    function updateCheckoutPricesByCurrency() {
-      const cur = currentUser ? currentUser.currency : '₦';
-      document.getElementById('priceMonthly').innerHTML = `${safeText(cur)}9,000<span class="text-xs font-normal text-slate-500">/mo</span>`;
-      document.getElementById('priceYearly').innerHTML = `${safeText(cur)}75,000<span class="text-xs font-normal text-slate-500">/yr</span>`;
-      updateCheckoutAmount();
-    }
-
-    function updateCheckoutAmount() {
-      const planEl = document.querySelector('input[name="billingPlan"]:checked');
-      const plan = planEl ? planEl.value : 'monthly';
-      const cur = currentUser ? currentUser.currency : '₦';
-      const amt = plan === 'yearly' ? `${cur}75,000` : `${cur}9,000`;
-      document.getElementById('paySubmitBtn').textContent = `${t('payBtnPrefix')} ${amt} ${t('payBtnSuffix')}`;
-    }
-
-    function formatCardNumber(input) {
-      let digits = input.value.replace(/\D/g, '').substring(0, 16);
-      const label = document.getElementById('cardBrandLabel');
-      if (digits.startsWith('4')) label.textContent = 'VISA';
-      else if (/^5[1-5]/.test(digits)) label.textContent = 'MASTERCARD';
-      else if (/^3[47]/.test(digits)) label.textContent = 'AMEX';
-      else label.textContent = 'VISA / MASTERCARD / VERVE';
-      input.value = digits.replace(/(.{4})/g, '$1 ').trim();
-    }
-
-    function formatExpiry(input) {
-      let val = input.value.replace(/\D/g, '').substring(0, 4);
-      input.value = val.length >= 3 ? val.substring(0, 2) + '/' + val.substring(2) : val;
-    }
-
-    function processCardPayment(e) {
-      e.preventDefault();
-      const plan = document.querySelector('input[name="billingPlan"]:checked').value;
-      const cardNum = document.getElementById('cardNumber').value.replace(/\s+/g, '');
-      if (currentUser) {
-        currentUser.isPremium = true;
-        currentUser.premiumPlan = plan;
-        currentUser.cardLast4 = cardNum.slice(-4) || '0000';
-        persistCurrentUser();
-        updateSubscriptionUI();
-        closeUpgradeModal();
-        showToast(t('toastPremium'));
-      }
-    }
-
-    function openNewDocumentScreen() {
-      switchView('create');
-      applyDocModeUI();
-      generateDocNumber();
-      renderLivePreview();
-    }
-
-    function switchView(viewName) {
-      ['dashboard', 'create', 'settings'].forEach(v => {
-        const sec = document.getElementById(`view-${v}`);
-        if (sec) sec.classList.add('hidden');
-        const tab = document.getElementById(`nav-${v}`);
-        if (tab) {
-          tab.classList.remove('border-brand-600', 'text-brand-600');
-          tab.classList.add('border-transparent', 'text-slate-600');
-        }
-      });
-      const target = document.getElementById(`view-${viewName}`);
-      if (target) target.classList.remove('hidden');
-
-      const activeTabId = viewName === 'create' ? 'nav-dashboard' : `nav-${viewName}`;
-      const activeTab = document.getElementById(activeTabId);
-      if (activeTab) {
-        activeTab.classList.remove('border-transparent', 'text-slate-600');
-        activeTab.classList.add('border-brand-600', 'text-brand-600');
-      }
-
-      if (viewName === 'dashboard') refreshAllViews();
-      if (viewName === 'create') {
-        applyDocModeUI();
-        renderLineItemsEditor();
-        renderLivePreview();
-      }
-      if (viewName === 'settings') loadSettingsForm();
-    }
-
-    function fmtMoney(amount, symbolOverride) {
-      const cur = symbolOverride || (currentUser ? currentUser.currency : '₦');
-      const val = Number(amount || 0);
-      const hasDecimals = Math.abs(val % 1) > 0.0001;
-      return `${cur}${val.toLocaleString('en-US', {
-        minimumFractionDigits: hasDecimals ? 2 : 0,
-        maximumFractionDigits: 2
-      })}`;
-    }
-
-    function generateDocNumber() {
-      const mode = getDocMode();
-      let type = document.getElementById('docType') ? document.getElementById('docType').value : 'RECEIPT';
-      if (mode === 'INVOICE') type = 'INVOICE';
-      else if (mode === 'RECEIPT') type = 'RECEIPT';
-
-      const prefix = type === 'RECEIPT' ? 'REC' : 'INV';
-      const nextNum = Date.now().toString().slice(-7) + Math.floor(Math.random() * 90 + 10);
-      const numEl = document.getElementById('docNumber');
-      if (numEl) numEl.value = `${prefix}-${nextNum}`;
-      renderLivePreview();
-    }
-
-    function onDocTypeChange() {
-      const type = document.getElementById('docType').value;
-      const currentVal = document.getElementById('docNumber').value.trim();
-      if (!currentVal || currentVal.startsWith('REC-') || currentVal.startsWith('INV-')) {
-        const suffix = currentVal.includes('-') ? currentVal.split('-').slice(1).join('-') : (Date.now().toString().slice(-7));
-        document.getElementById('docNumber').value = `${type === 'RECEIPT' ? 'REC' : 'INV'}-${suffix}`;
-      }
-      renderLivePreview();
-    }
-
-    function initEditor() {
-      applyDocModeUI();
-      generateDocNumber();
-      if (document.getElementById('custName')) document.getElementById('custName').value = '';
-      if (document.getElementById('custContact')) document.getElementById('custContact').value = '';
-      if (document.getElementById('paymentMode')) document.getElementById('paymentMode').value = 'FULL';
-      if (document.getElementById('customAmountBox')) document.getElementById('customAmountBox').classList.add('hidden');
-      if (document.getElementById('customAmountPaid')) document.getElementById('customAmountPaid').value = '';
-      if (document.getElementById('docTax')) document.getElementById('docTax').value = '';
-      if (document.getElementById('docDiscount')) document.getElementById('docDiscount').value = '';
-      if (document.getElementById('docNotes')) document.getElementById('docNotes').value = '';
-      lineItems = [{ desc: '', qty: '', price: '' }];
-      renderLineItemsEditor();
-      renderLivePreview();
-    }
-
-    function onPaymentModeChange() {
-      const mode = document.getElementById('paymentMode').value;
-      const customBox = document.getElementById('customAmountBox');
-      if (mode === 'CUSTOM') customBox.classList.remove('hidden');
-      else customBox.classList.add('hidden');
-      renderLivePreview();
-    }
-
-    function renderLineItemsEditor() {
-      const container = document.getElementById('itemsContainer');
-      if (!container) return;
-      const cur = currentUser ? (currentUser.currency || '₦') : '₦';
-      container.innerHTML = '';
-      lineItems.forEach((item, idx) => {
-        const qVal = parseFloat(item.qty) || 0;
-        const pVal = parseFloat(item.price) || 0;
-        const rowAmt = qVal * pVal;
-
-        const card = document.createElement('div');
-        card.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3 shadow-2xs';
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-slate-700">${safeText(t('itemCardTitle'))} #${idx + 1}</span>
-            <div class="flex items-center gap-2">
-              <button type="button" id="mic-item-${idx}" onclick="dictateSpecificItem(${idx})" class="btn-alive px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100 text-slate-700 text-xs font-bold border border-slate-200 cursor-pointer">🎙️</button>
-              <button type="button" onclick="removeItem(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs cursor-pointer">✕</button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">${safeText(t('itemLabel'))}</label>
-            <input type="text" value="${safeText(item.desc)}" oninput="updateItem(${idx}, 'desc', this.value)" placeholder="${safeText(t('itemPlaceholder'))}" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 outline-none" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">${safeText(t('qtyLabel'))}</label>
-              <input type="number" value="${item.qty === '' ? '' : safeText(item.qty)}" min="0" oninput="updateItem(${idx}, 'qty', this.value)" placeholder="1" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white font-mono focus:ring-2 focus:ring-brand-500 outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">${safeText(t('priceLabel'))}</label>
-              <div class="flex items-center rounded-xl border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-brand-500 overflow-hidden">
-                <span class="pl-3 pr-1.5 text-sm font-bold text-slate-500 select-none">${safeText(cur)}</span>
-                <input type="number" value="${item.price === '' ? '' : safeText(item.price)}" min="0" oninput="updateItem(${idx}, 'price', this.value)" placeholder="0" class="w-full pr-3 py-2.5 text-sm text-right font-mono bg-transparent outline-none" />
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">${safeText(t('amountLabel'))}</span>
-            <span id="item-card-amt-${idx}" class="text-base font-extrabold text-slate-900 font-mono">${safeText(fmtMoney(rowAmt))}</span>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function dictateSpecificItem(idx) {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { showToast(t('toastVoiceUnsupported')); return; }
-      const rec = new SpeechRec();
-      rec.lang = getSpeechLocale();
-      const btn = document.getElementById(`mic-item-${idx}`);
-      if (btn) btn.classList.add('voice-active');
-      rec.onresult = (e) => {
-        const spoken = e.results[0][0].transcript;
-        const numMatch = spoken.replace(/,/g, '').match(/\d+(\.\d+)?/);
-        if (numMatch) {
-          lineItems[idx].price = parseFloat(numMatch[0]);
-          lineItems[idx].desc = spoken.replace(numMatch[0], '').trim() || spoken;
-        } else {
-          lineItems[idx].desc = spoken;
-        }
-        renderLineItemsEditor();
-        renderLivePreview();
-      };
-      rec.onerror = () => { showToast(t('toastVoiceError')); };
-      rec.onend = () => { if (btn) btn.classList.remove('voice-active'); };
-      try { rec.start(); } catch (_) { if (btn) btn.classList.remove('voice-active'); }
-    }
-
-    function addLineItem() {
-      lineItems.push({ desc: '', qty: '', price: '' });
-      renderLineItemsEditor();
-      renderLivePreview();
-    }
-
-    function updateItem(idx, field, val) {
-      if (field === 'desc') {
-        lineItems[idx].desc = val;
-      } else {
-        lineItems[idx][field] = val === '' ? '' : (parseFloat(val) || 0);
-      }
-      const amtEl = document.getElementById(`item-card-amt-${idx}`);
-      if (amtEl) {
-        const qVal = parseFloat(lineItems[idx].qty) || 0;
-        const pVal = parseFloat(lineItems[idx].price) || 0;
-        amtEl.textContent = fmtMoney(qVal * pVal);
-      }
-      renderLivePreview();
-    }
-
-    function removeItem(idx) {
-      if (lineItems.length === 1) return;
-      lineItems.splice(idx, 1);
-      renderLineItemsEditor();
-      renderLivePreview();
-    }
-
-    function calculateTotals() {
-      const subtotal = lineItems.reduce((sum, it) => sum + ((parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0)), 0);
-      const discRate = Math.min(100, Math.max(0, parseFloat(document.getElementById('docDiscount').value) || 0));
-      const discountAmt = subtotal * (discRate / 100);
-      const afterDiscount = subtotal - discountAmt;
-      const taxRate = Math.max(0, parseFloat(document.getElementById('docTax').value) || 0);
-      const taxAmt = afterDiscount * (taxRate / 100);
-      const total = afterDiscount + taxAmt;
-
-      const mode = document.getElementById('paymentMode').value;
-      let amountPaid = 0;
-      if (mode === 'FULL') amountPaid = total;
-      else if (mode === 'HALF') amountPaid = total * 0.5;
-      else if (mode === 'CREDIT') amountPaid = 0;
-      else if (mode === 'CUSTOM') {
-        const rawCustom = parseFloat(document.getElementById('customAmountPaid').value) || 0;
-        amountPaid = Math.min(total, Math.max(0, rawCustom));
-      }
-
-      const balanceDue = Math.max(0, total - amountPaid);
-      return { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode };
-    }
-
-    function renderLivePreview() {
-      if (!currentUser) return;
-      const logoImg = document.getElementById('prevBizLogo');
-      if (currentUser.bizLogo) {
-        logoImg.src = currentUser.bizLogo;
-        logoImg.classList.remove('hidden');
-      } else {
-        logoImg.classList.add('hidden');
-      }
-
-      document.getElementById('prevBizName').textContent = currentUser.bizName || t('defaultBiz');
-      document.getElementById('prevBizAddress').textContent = currentUser.bizAddress || '';
-      document.getElementById('prevBizContact').textContent = currentUser.bizContact || currentUser.email || '';
-
-      const appMode = getDocMode();
-      let docTypeVal = document.getElementById('docType').value;
-      if (appMode === 'INVOICE') docTypeVal = 'INVOICE';
-      else if (appMode === 'RECEIPT') docTypeVal = 'RECEIPT';
-
-      let docNumVal = document.getElementById('docNumber').value.trim();
-      if (!docNumVal) {
-        docNumVal = `${docTypeVal === 'RECEIPT' ? 'REC' : 'INV'}-${Date.now().toString().slice(-7)}`;
-        document.getElementById('docNumber').value = docNumVal;
-      }
-
-      document.getElementById('prevDocType').textContent = docTypeVal === 'RECEIPT' ? t('modeReceipt').toUpperCase() : t('modeInvoice').toUpperCase();
-      document.getElementById('prevDocNum').textContent = `#${docNumVal}`;
-      document.getElementById('prevDate').textContent = new Date().toLocaleDateString();
-      document.getElementById('prevCustName').textContent = document.getElementById('custName').value.trim() || t('defaultCust');
-      document.getElementById('prevCustContact').textContent = document.getElementById('custContact').value.trim();
-      document.getElementById('prevNotes').textContent = document.getElementById('docNotes').value.trim() || t('defaultNotes');
-
-      const sigBox = document.getElementById('prevSigBox');
-      const sigImg = document.getElementById('prevSigImg');
-      if (currentUser.signatureImg) {
-        sigImg.src = currentUser.signatureImg;
-        sigBox.classList.remove('hidden');
-      } else {
-        sigBox.classList.add('hidden');
-      }
-
-      document.getElementById('prevItemsBody').innerHTML = lineItems.map((it, i) => {
-        const qVal = parseFloat(it.qty) || 0;
-        const pVal = parseFloat(it.price) || 0;
-        return `
-          <tr>
-            <td class="grid-cell py-2 px-2.5 text-slate-800 font-medium">${safeText(it.desc || `${t('itemCardTitle')} #${i + 1}`)}</td>
-            <td class="grid-cell py-2 px-2 text-center text-slate-700 font-mono">${it.qty === '' ? '—' : safeText(it.qty)}</td>
-            <td class="grid-cell py-2 px-2 text-right text-slate-700 font-mono">${it.price === '' ? '—' : safeText(fmtMoney(pVal))}</td>
-            <td class="grid-cell py-2 px-2 text-right font-bold text-slate-900 font-mono">${(qVal * pVal) > 0 ? safeText(fmtMoney(qVal * pVal)) : '—'}</td>
-          </tr>
-        `;
-      }).join('');
-
-      const { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode } = calculateTotals();
-      document.getElementById('prevSubtotal').textContent = subtotal > 0 ? fmtMoney(subtotal) : '—';
-      const discRow = document.getElementById('prevDiscountRow');
-      if (discountAmt > 0) {
-        discRow.classList.remove('hidden');
-        document.getElementById('prevDiscountAmt').textContent = `-${fmtMoney(discountAmt)}`;
-      } else {
-        discRow.classList.add('hidden');
-      }
-      document.getElementById('prevTaxAmt').textContent = taxAmt > 0 ? fmtMoney(taxAmt) : '—';
-      document.getElementById('prevGrandTotal').textContent = total > 0 ? fmtMoney(total) : '—';
-      document.getElementById('prevAmountPaid').textContent = amountPaid > 0 ? fmtMoney(amountPaid) : '—';
-      document.getElementById('prevBalanceDue').textContent = balanceDue > 0 ? fmtMoney(balanceDue) : '—';
-
-      const badge = document.getElementById('prevStatusBadge');
-      if (total === 0) {
-        badge.textContent = t('statusDraft');
-        badge.className = 'inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600';
-      } else if (mode === 'FULL' || balanceDue === 0) {
-        badge.textContent = t('statusPaidFull');
-        badge.className = 'inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700';
-      } else if (mode === 'HALF') {
-        badge.textContent = t('statusHalfPaid');
-        badge.className = 'inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-700';
-      } else if (mode === 'CREDIT') {
-        badge.textContent = t('statusCredit');
-        badge.className = 'inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700';
-      } else {
-        badge.textContent = t('statusPartial');
-        badge.className = 'inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-700';
-      }
-    }
-
-    function saveDocument() {
-      if (!currentUser) return;
-      const custName = (document.getElementById('custName').value || '').trim() || t('defaultCust');
-      const custContact = (document.getElementById('custContact').value || '').trim();
-      const docNum = (document.getElementById('docNumber').value || '').trim() || `REC-${Date.now().toString().slice(-6)}`;
-
-      const appMode = getDocMode();
-      let type = document.getElementById('docType').value;
-      if (appMode === 'INVOICE') type = 'INVOICE';
-      else if (appMode === 'RECEIPT') type = 'RECEIPT';
-
-      const { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode } = calculateTotals();
-
-      const doc = {
-        id: Date.now().toString(),
-        docNumber: docNum,
-        docType: type,
-        customerName: custName,
-        customerContact: custContact,
-        createdAt: new Date().toISOString(),
-        items: JSON.parse(JSON.stringify(lineItems)),
-        subtotal,
-        discountRate: parseFloat(document.getElementById('docDiscount').value) || 0,
-        discountAmt,
-        taxRate: parseFloat(document.getElementById('docTax').value) || 0,
-        taxAmt,
-        total,
-        paymentMode: mode,
-        amountPaid,
-        balanceDue,
-        notes: (document.getElementById('docNotes').value || '').trim() || t('defaultNotes'),
-        currencySymbol: currentUser.currency || '₦',
-        sellerSnapshot: {
-          bizName: currentUser.bizName || t('defaultBiz'),
-          bizAddress: currentUser.bizAddress || '',
-          bizContact: currentUser.bizContact || currentUser.email || '',
-          bizLogo: currentUser.bizLogo || '',
-          signatureImg: currentUser.signatureImg || ''
-        }
-      };
-
-      if (!currentUser.documents) currentUser.documents = [];
-      currentUser.documents.unshift(doc);
-      persistCurrentUser();
-
-      showToast(`${t('toastSaved')} #${docNum}`);
-      initEditor();
-      switchView('dashboard');
-    }
-
-    function refreshAllViews() {
-      if (!currentUser) return;
-      renderDashboardDocuments();
-      updateSubscriptionUI();
-    }
-
-    function renderDashboardDocuments() {
-      if (!currentUser) return;
-      const listEl = document.getElementById('recentList');
-      const countEl = document.getElementById('statCount');
-      const query = (document.getElementById('searchDocs').value || '').toLowerCase().trim();
-
-      const docs = currentUser.documents || [];
-      if (countEl) countEl.textContent = docs.length;
-
-      const filtered = docs.filter(d =>
-        (d.customerName || '').toLowerCase().includes(query) ||
-        (d.customerContact || '').toLowerCase().includes(query) ||
-        (d.docNumber || '').toLowerCase().includes(query)
-      );
-
-      if (!listEl) return;
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<p class="text-slate-400 py-8 text-center text-xs">${safeText(docs.length === 0 ? t('emptyDocs') : t('noMatch'))}</p>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(d => {
-        const dt = new Date(d.createdAt).toLocaleDateString();
-        const cur = d.currencySymbol || currentUser.currency || '₦';
-        const badgeBg = d.balanceDue === 0 ? 'bg-emerald-100 text-emerald-800' : (d.amountPaid > 0 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800');
-        const badgeTxt = d.balanceDue === 0 ? t('badgePaid') : (d.amountPaid > 0 ? `${t('badgeBal')}: ${fmtMoney(d.balanceDue, cur)}` : t('badgeUnpaid'));
-        const typeLabel = d.docType === 'RECEIPT' ? t('modeReceipt') : t('modeInvoice');
-
-        return `
-          <div class="py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 rounded-xl px-2 transition cursor-pointer" onclick="viewHistoryDocument('${safeText(d.id)}')">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-slate-900">${safeText(d.customerName)}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-700">#${safeText(d.docNumber)}</span>
-                <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${safeText(typeLabel)}</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-0.5">${safeText(d.customerContact ? `${d.customerContact} • ` : '')}${safeText(dt)} • ${d.items ? d.items.length : 0} ${safeText(t('itemsSection'))}</p>
-            </div>
-            <div class="text-right">
-              <p class="font-bold font-mono text-slate-900">${safeText(fmtMoney(d.total, cur))}</p>
-              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeBg} mt-0.5">${safeText(badgeTxt)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function viewHistoryDocument(docId) {
-      if (!currentUser || !currentUser.documents) return;
-      const doc = currentUser.documents.find(d => d.id === docId);
-      if (!doc) return;
-      activeHistoryDocument = doc;
-
-      const paper = document.getElementById('historyPaper');
-      const cur = doc.currencySymbol || currentUser.currency || '₦';
-      const seller = doc.sellerSnapshot || {
-        bizName: currentUser.bizName || t('defaultBiz'),
-        bizAddress: currentUser.bizAddress || '',
-        bizContact: currentUser.bizContact || currentUser.email || '',
-        bizLogo: currentUser.bizLogo || '',
-        signatureImg: currentUser.signatureImg || ''
-      };
-      const typeLabel = doc.docType === 'RECEIPT' ? t('modeReceipt').toUpperCase() : t('modeInvoice').toUpperCase();
-
-      paper.innerHTML = `
-        <table class="w-full border-collapse mb-4">
-          <tbody>
-            <tr>
-              <td class="grid-cell p-3.5 align-top bg-slate-50/70">
-                <div class="flex items-start gap-3">
-                  ${seller.bizLogo ? `<img src="${seller.bizLogo}" alt="Logo" class="w-14 h-14 rounded-xl object-contain border border-slate-300 bg-white p-1 shrink-0" />` : ''}
-                  <div class="min-w-0">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-brand-700">${safeText(t('sellerTag'))}</p>
-                    <h3 class="text-base font-extrabold text-slate-900">${safeText(seller.bizName)}</h3>
-                    ${seller.bizAddress ? `<p class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">${safeText(seller.bizAddress)}</p>` : ''}
-                    ${seller.bizContact ? `<p class="text-xs font-semibold text-slate-700 mt-0.5">${safeText(seller.bizContact)}</p>` : ''}
-                  </div>
-                </div>
-              </td>
-              <td class="grid-cell p-3.5 align-top text-right bg-slate-50 w-[36%]">
-                <span class="inline-block px-3 py-1 rounded-md bg-slate-900 text-white font-extrabold text-xs tracking-wider">${safeText(typeLabel)}</span>
-                <p class="text-xs font-mono font-bold text-slate-800 mt-1.5">#${safeText(doc.docNumber)}</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">${safeText(new Date(doc.createdAt).toLocaleDateString())}</p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table class="w-full border-collapse mb-4 text-xs">
-          <thead>
-            <tr class="bg-slate-100 text-slate-800">
-              <th class="grid-cell py-2 px-3 text-left font-extrabold">${safeText(t('custHeader'))}</th>
-              <th class="grid-cell py-2 px-3 text-right font-extrabold w-[34%]">${safeText(t('statusHeader'))}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="grid-cell p-3 align-middle">
-                <p class="text-sm font-extrabold text-slate-900">${safeText(doc.customerName)}</p>
-                ${doc.customerContact ? `<p class="text-xs font-semibold text-slate-600 mt-0.5">${safeText(doc.customerContact)}</p>` : ''}
-              </td>
-              <td class="grid-cell p-3 align-middle text-right">
-                <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold ${doc.balanceDue === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${safeText(doc.balanceDue === 0 ? t('statusPaidFull') : t('statusPartial'))}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table class="w-full text-xs mb-4 border-collapse">
-          <thead>
-            <tr class="bg-slate-900 text-white">
-              <th style="width:42%" class="grid-cell py-2 px-2.5 text-left font-bold">${safeText(t('thItem'))}</th>
-              <th style="width:12%" class="grid-cell py-2 px-2 text-center font-bold">${safeText(t('thQty'))}</th>
-              <th style="width:22%" class="grid-cell py-2 px-2 text-right font-bold">${safeText(t('thPrice'))}</th>
-              <th style="width:24%" class="grid-cell py-2 px-2 text-right font-bold">${safeText(t('thAmount'))}</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${(doc.items || []).map((it, idx) => `
-              <tr>
-                <td class="grid-cell py-2 px-2.5 font-medium">${safeText(it.desc || `${t('itemCardTitle')} #${idx + 1}`)}</td>
-                <td class="grid-cell py-2 px-2 text-center font-mono">${safeText(it.qty || '—')}</td>
-                <td class="grid-cell py-2 px-2 text-right font-mono">${safeText(fmtMoney(it.price || 0, cur))}</td>
-                <td class="grid-cell py-2 px-2 text-right font-bold font-mono">${safeText(fmtMoney(Number(it.qty || 0) * Number(it.price || 0), cur))}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-
-        <table class="w-full text-xs border-collapse mb-4">
-          <tbody>
-            <tr>
-              <td class="grid-cell py-2 px-3 text-slate-600 font-semibold">${safeText(t('subtotal'))}</td>
-              <td class="grid-cell py-2 px-3 text-right font-mono font-bold text-slate-800 w-[40%]">${safeText(fmtMoney(doc.subtotal || 0, cur))}</td>
-            </tr>
-            ${doc.discountAmt > 0 ? `
-            <tr>
-              <td class="grid-cell py-2 px-3 text-emerald-700 font-semibold">${safeText(t('discount'))}</td>
-              <td class="grid-cell py-2 px-3 text-right font-mono font-bold text-emerald-700">-${safeText(fmtMoney(doc.discountAmt || 0, cur))}</td>
-            </tr>` : ''}
-            <tr>
-              <td class="grid-cell py-2 px-3 text-slate-600 font-semibold">${safeText(t('tax'))}</td>
-              <td class="grid-cell py-2 px-3 text-right font-mono font-bold text-slate-800">${safeText(fmtMoney(doc.taxAmt || 0, cur))}</td>
-            </tr>
-            <tr class="bg-slate-100">
-              <td class="grid-cell py-2.5 px-3 text-sm font-extrabold text-slate-900">${safeText(t('grandTotal'))}</td>
-              <td class="grid-cell py-2.5 px-3 text-sm text-right font-mono font-extrabold text-slate-900">${safeText(fmtMoney(doc.total || 0, cur))}</td>
-            </tr>
-            <tr>
-              <td class="grid-cell py-2 px-3 font-bold text-emerald-700">${safeText(t('amountPaid'))}</td>
-              <td class="grid-cell py-2 px-3 text-right font-mono font-extrabold text-emerald-700">${safeText(fmtMoney(doc.amountPaid || 0, cur))}</td>
-            </tr>
-            <tr class="bg-amber-50/70">
-              <td class="grid-cell py-2 px-3 font-extrabold text-amber-800">${safeText(t('balanceDue'))}</td>
-              <td class="grid-cell py-2 px-3 text-right font-mono font-extrabold text-amber-800">${safeText(fmtMoney(doc.balanceDue || 0, cur))}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table class="w-full text-xs border-collapse">
-          <tbody>
-            <tr>
-              <td class="grid-cell p-3 align-bottom">
-                <p class="text-xs text-slate-600">${safeText(doc.notes || t('defaultNotes'))}</p>
-              </td>
-              <td class="grid-cell p-3 align-bottom text-right w-[42%]">
-                ${seller.signatureImg ? `<img src="${seller.signatureImg}" alt="Signature" class="h-10 max-w-[120px] object-contain ml-auto mb-1" />` : ''}
-                <div class="w-24 border-b border-slate-400 mb-1 ml-auto"></div>
-                <p class="text-[10px] text-slate-500 font-bold uppercase">${safeText(t('authSig'))}</p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      `;
-
-      document.getElementById('modalDocTitle').textContent = `${typeLabel} #${doc.docNumber}`;
-      document.getElementById('historyPreviewModal').classList.remove('hidden');
-    }
-
-    function closeHistoryPreview() { document.getElementById('historyPreviewModal').classList.add('hidden'); }
-    function printHistoryDocument() { window.print(); }
-
-    function shareHistoryDocument() {
-      if (!activeHistoryDocument || !currentUser) return;
-      const d = activeHistoryDocument;
-      const cur = d.currencySymbol || currentUser.currency || '₦';
-      const seller = d.sellerSnapshot || {
-        bizName: currentUser.bizName || t('defaultBiz'),
-        bizAddress: currentUser.bizAddress || '',
-        bizContact: currentUser.bizContact || currentUser.email || ''
-      };
-      const lines = (d.items || []).map((it, idx) =>
-        `| ${it.desc || `${t('itemCardTitle')} #${idx + 1}`} | ${it.qty || 0} | ${fmtMoney(it.price || 0, cur)} | ${fmtMoney(Number(it.qty || 0) * Number(it.price || 0), cur)} |`
-      ).join('\n');
-
-      const text = [
-        `${seller.bizName}`,
-        seller.bizAddress ? `${t('setAddr')}: ${seller.bizAddress}` : '',
-        seller.bizContact ? `${t('setContact')}: ${seller.bizContact}` : '',
-        `--------------------------------`,
-        `${d.docType} #${d.docNumber} (${new Date(d.createdAt).toLocaleDateString()})`,
-        `${t('custName')}: ${d.customerName}`,
-        d.customerContact ? `${t('custContact')}: ${d.customerContact}` : '',
-        `--------------------------------`,
-        lines,
-        `--------------------------------`,
-        `${t('grandTotal')}: ${fmtMoney(d.total || 0, cur)}`,
-        `${t('amountPaid')}: ${fmtMoney(d.amountPaid || 0, cur)}`,
-        `${t('balanceDue')}: ${fmtMoney(d.balanceDue || 0, cur)}`
-      ].filter(Boolean).join('\n');
-
-      if (navigator.share) {
-        navigator.share({ title: `${d.docType} #${d.docNumber}`, text }).catch(() => {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(t('toastCopied'))).catch(() => showToast(text));
-      } else {
-        showToast(text);
-      }
-    }
-
-    function exportCSV() {
-      if (!currentUser || !currentUser.documents || currentUser.documents.length === 0) {
-        showToast(t('toastNoDocs'));
-        return;
-      }
-      const headers = ['DocNumber', 'DocType', 'Date', 'CustomerName', 'CustomerContact', 'Subtotal', 'TaxAmt', 'Total', 'AmountPaid', 'BalanceDue'];
-      const rows = currentUser.documents.map(d => [
-        `"${String(d.docNumber || '').replace(/"/g, '""')}"`,
-        `"${String(d.docType || '').replace(/"/g, '""')}"`,
-        `"${String(d.createdAt || '').replace(/"/g, '""')}"`,
-        `"${String(d.customerName || '').replace(/"/g, '""')}"`,
-        `"${String(d.customerContact || '').replace(/"/g, '""')}"`,
-        d.subtotal || 0,
-        d.taxAmt || 0,
-        d.total || 0,
-        d.amountPaid || 0,
-        d.balanceDue || 0
-      ]);
-      const csvStr = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `SwiftBill_Ledger_${Date.now()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(t('toastExported'));
-    }
-
-    function loadSettingsForm() {
-      if (!currentUser) return;
-      document.getElementById('profileEmailDisplay').textContent = currentUser.email;
-      document.getElementById('setBizName').value = currentUser.bizName || '';
-      document.getElementById('setBizAddress').value = currentUser.bizAddress || '';
-      document.getElementById('setBizContact').value = currentUser.bizContact || '';
-      document.getElementById('setDocMode').value = getDocMode();
-      setCurrencySelectValue('setCurrency', 'setCustomCurrInput', currentUser.currency || '₦');
-
-      const prevLogo = document.getElementById('setLogoPreview');
-      const placeHolder = document.getElementById('setLogoPlaceholder');
-      if (currentUser.bizLogo) {
-        prevLogo.src = currentUser.bizLogo;
-        prevLogo.classList.remove('hidden');
-        placeHolder.classList.add('hidden');
-      } else {
-        prevLogo.classList.add('hidden');
-        placeHolder.classList.remove('hidden');
-      }
-
-      initSignaturePad();
-      syncProfileSummary();
-    }
-
-    function syncProfileSummary() {
-      if (!currentUser) return;
-      const bName = (document.getElementById('setBizName').value || currentUser.bizName || '').trim();
-      document.getElementById('profileBizSummary').textContent = bName || t('defaultBiz');
-      document.getElementById('profileModeSummary').textContent = `${getModeLabel(getDocMode())} • ${currentUser.currency || '₦'}`;
-    }
-
-    function triggerDevicePhotoPicker() {
-      const input = document.getElementById('logoFileInput');
-      if (input) input.click();
-    }
-
-    function handleLogoUpload(input) {
-      if (!input.files || !input.files[0]) return;
-      const file = input.files[0];
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        if (currentUser) {
-          currentUser.bizLogo = e.target.result;
-          persistCurrentUser();
-          renderHeaderBranding();
-          loadSettingsForm();
-          renderLivePreview();
-          showToast(t('toastPhotoUploaded'));
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearLogo() {
-      if (currentUser) {
-        currentUser.bizLogo = '';
-        persistCurrentUser();
-        renderHeaderBranding();
-        loadSettingsForm();
-        renderLivePreview();
-        showToast(t('toastPhotoRemoved'));
-      }
-    }
-
-    let isDrawing = false;
-    function initSignaturePad() {
-      const canvas = document.getElementById('signatureCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = 'round';
-
-      function getPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return {
-          x: (clientX - rect.left) * (canvas.width / rect.width),
-          y: (clientY - rect.top) * (canvas.height / rect.height)
-        };
-      }
-
-      function startDraw(e) {
-        isDrawing = true;
-        const pos = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-      }
-
-      function draw(e) {
-        if (!isDrawing) return;
-        const pos = getPos(e);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-      }
-
-      function stopDraw() { isDrawing = false; }
-
-      canvas.onmousedown = startDraw;
-      canvas.onmousemove = draw;
-      canvas.onmouseup = stopDraw;
-      canvas.onmouseleave = stopDraw;
-      canvas.ontouchstart = (e) => { e.preventDefault(); startDraw(e); };
-      canvas.ontouchmove = (e) => { e.preventDefault(); draw(e); };
-      canvas.ontouchend = stopDraw;
-
-      if (currentUser && currentUser.signatureImg) {
-        const img = new Image();
-        img.onload = () => { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
-        img.src = currentUser.signatureImg;
-      }
-    }
-
-    function clearSignaturePad() {
-      const canvas = document.getElementById('signatureCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (currentUser) {
-        currentUser.signatureImg = '';
-        persistCurrentUser();
-        renderLivePreview();
-        showToast(t('toastSigCleared'));
-      }
-    }
-
-    function saveSignaturePad() {
-      const canvas = document.getElementById('signatureCanvas');
-      if (!canvas || !currentUser) return;
-      currentUser.signatureImg = canvas.toDataURL();
-      persistCurrentUser();
-      renderLivePreview();
-      showToast(t('toastSigSaved'));
-    }
-
-    function saveSettings() {
-      if (!currentUser) return;
-      currentUser.bizName = (document.getElementById('setBizName').value || '').trim() || t('defaultBiz');
-      currentUser.bizAddress = (document.getElementById('setBizAddress').value || '').trim();
-      currentUser.bizContact = (document.getElementById('setBizContact').value || '').trim();
-      currentUser.docMode = document.getElementById('setDocMode').value;
-      currentUser.currency = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', '₦');
-      persistCurrentUser();
-
-      renderHeaderBranding();
-      applyDocModeUI();
-      renderLivePreview();
-      showToast(t('toastProfileUpdated'));
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      populateLanguageSelects();
-      populateCurrencySelects();
-      loadSession();
-    });
-  </script>
-</body>
-</html>
+      const navUpgradeBtn = document.getElementBy
