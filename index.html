@@ -1843,4 +1843,929 @@
       const adBanner = document.getElementById('adBanner');
       const regionalAdCard = document.getElementById('regionalAdCard');
       const lockOverlay = document.getElementById('trialExpiredLock');
-      const navUpgradeBtn = document.getElementBy
+      const navUpgradeBtn = document.getElementById('navUpgradeBtn');
+
+      if (currentUser.isPremium) {
+        planBadge.textContent = 'PREMIUM';
+        planBadge.className = 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        countdownText.textContent = `Ad-Free • ${currentUser.premiumPlan || 'active'}`;
+        if (adBanner) adBanner.classList.add('hidden');
+        if (trialBanner) trialBanner.classList.add('hidden');
+        if (regionalAdCard) regionalAdCard.classList.add('hidden');
+        lockOverlay.classList.add('hidden');
+        if (navUpgradeBtn) navUpgradeBtn.classList.add('hidden');
+        return;
+      }
+
+      if (navUpgradeBtn) navUpgradeBtn.classList.remove('hidden');
+      if (adBanner) adBanner.classList.remove('hidden');
+      if (trialBanner) trialBanner.classList.remove('hidden');
+      if (regionalAdCard) regionalAdCard.classList.remove('hidden');
+      renderRegionalAdAndBadge();
+
+      planBadge.textContent = 'FREE';
+      planBadge.className = 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+      countdownText.textContent = t('freeTierBadge');
+      lockOverlay.classList.add('hidden');
+    }
+
+    function switchView(viewName) {
+      ['dashboard', 'create', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const tab = document.getElementById(`nav-${v}`);
+        if (tab) {
+          tab.classList.remove('border-brand-600', 'text-brand-600');
+          tab.classList.add('border-transparent', 'text-slate-600');
+        }
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const activeTab = document.getElementById(`nav-${viewName}`);
+      if (activeTab) {
+        activeTab.classList.remove('border-transparent', 'text-slate-600');
+        activeTab.classList.add('border-brand-600', 'text-brand-600');
+      }
+      if (viewName === 'dashboard') refreshAllViews();
+      if (viewName === 'create') { applyDocModeUI(); renderLivePreview(); }
+      if (viewName === 'settings') { loadSettingsForm(); initSignaturePad(); }
+    }
+
+    function openNewDocumentScreen() {
+      switchView('create');
+      applyDocModeUI();
+      generateDocNumber();
+      renderLivePreview();
+    }
+
+    function refreshAllViews() {
+      if (!currentUser) return;
+      document.getElementById('statCount').textContent = userDocuments.length;
+      document.getElementById('statPlan').textContent = currentUser.isPremium ? 'PREMIUM' : 'FREE';
+      renderDashboardDocuments();
+    }
+
+    function getStatusBadgeHTML(doc) {
+      const total = Number(doc.total || 0);
+      const paid = Number(doc.amountPaid || 0);
+      const bal = Math.max(0, total - paid);
+      const cur = doc.currencySymbol || (currentUser && currentUser.currency) || '₦';
+      if (total > 0 && bal <= 0.005) {
+        return `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${safeText(t('badgePaid'))}</span>`;
+      }
+      if (paid <= 0.005) {
+        return `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">${safeText(t('badgeUnpaid'))}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">${safeText(t('badgeBal'))}: ${safeText(cur)}${formatMoney(bal)}</span>`;
+    }
+
+    function renderDashboardDocuments() {
+      const listEl = document.getElementById('recentList');
+      const q = (document.getElementById('searchDocs').value || '').toLowerCase().trim();
+      const filtered = userDocuments.filter(d =>
+        (d.customerName || '').toLowerCase().includes(q) ||
+        (d.docNumber || '').toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-slate-400 py-8 text-center">${safeText(q ? t('noMatch') : t('emptyDocs'))}</p>`;
+        return;
+      }
+      listEl.innerHTML = filtered.slice(0, 20).map(d => {
+        const cur = d.currencySymbol || (currentUser && currentUser.currency) || '₦';
+        const isPaid = Number(d.total || 0) > 0 && Math.max(0, Number(d.total || 0) - Number(d.amountPaid || 0)) <= 0.005;
+        return `
+          <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-xl transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-slate-900">${safeText(d.customerName)}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">${safeText(d.docNumber)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${safeText(d.docType)}</span>
+                ${getStatusBadgeHTML(d)}
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${new Date(d.createdAt).toLocaleString()}</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono font-extrabold text-slate-900 text-sm mr-1">${safeText(cur)}${formatMoney(d.total)}</span>
+              ${!isPaid ? `<button type="button" onclick="markDocumentPaid('${d.id}')" class="btn-alive px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">${safeText(t('badgePaid'))}</button>` : ''}
+              <button type="button" onclick="viewHistoryDocument('${d.id}')" class="btn-alive px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">${safeText(t('btnPrint'))}</button>
+              <button type="button" onclick="deleteHistoryDocument('${d.id}')" class="btn-alive px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold cursor-pointer">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function markDocumentPaid(docId) {
+      const doc = userDocuments.find(d => String(d.id) === String(docId));
+      if (!doc) return;
+      try {
+        await apiFetch(`/api/documents/${encodeURIComponent(docId)}/payment`, {
+          method: 'PATCH',
+          body: JSON.stringify({ amountPaid: Number(doc.total || 0) })
+        });
+        await fetchDocumentsFromServer();
+        refreshAllViews();
+        showToast(t('toastSaved'));
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deleteHistoryDocument(docId) {
+      try {
+        await apiFetch(`/api/documents/${encodeURIComponent(docId)}`, {
+          method: 'DELETE'
+        });
+        userDocuments = userDocuments.filter(d => String(d.id) !== String(docId));
+        safeSetItem(DOCS_CACHE_KEY, JSON.stringify(userDocuments));
+        refreshAllViews();
+        showToast('Deleted');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function initEditor() {
+      lineItems = [{ desc: '', qty: '', price: '' }];
+      generateDocNumber();
+      renderLineItemsEditor();
+      renderLivePreview();
+    }
+
+    function onDocTypeChange() {
+      generateDocNumber();
+      renderLivePreview();
+    }
+
+    function generateDocNumber() {
+      const mode = getDocMode();
+      let type = document.getElementById('docType').value || 'RECEIPT';
+      if (mode === 'INVOICE') type = 'INVOICE';
+      if (mode === 'RECEIPT') type = 'RECEIPT';
+      const prefix = type === 'INVOICE' ? 'INV' : 'REC';
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('docNumber').value = `${prefix}-${rand}`;
+      renderLivePreview();
+    }
+
+    function addLineItem() {
+      lineItems.push({ desc: '', qty: '', price: '' });
+      renderLineItemsEditor();
+      renderLivePreview();
+    }
+
+    function removeLineItem(idx) {
+      if (lineItems.length <= 1) return;
+      lineItems.splice(idx, 1);
+      renderLineItemsEditor();
+      renderLivePreview();
+    }
+
+    function updateLineItem(idx, field, val) {
+      lineItems[idx][field] = val;
+      const qty = parseFloat(lineItems[idx].qty) || 0;
+      const price = parseFloat(lineItems[idx].price) || 0;
+      const amtEl = document.getElementById(`item-line-amt-${idx}`);
+      if (amtEl) amtEl.textContent = formatMoney(qty * price);
+      renderLivePreview();
+    }
+
+    function renderLineItemsEditor() {
+      const container = document.getElementById('itemsContainer');
+      const cur = (currentUser && currentUser.currency) || '₦';
+      container.innerHTML = lineItems.map((item, idx) => {
+        const lineAmt = (parseFloat(item.qty) || 0) * (parseFloat(item.price) || 0);
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-brand-700 uppercase tracking-wider">${safeText(t('itemCardTitle'))} #${idx + 1}</span>
+              ${lineItems.length > 1 ? `<button type="button" onclick="removeLineItem(${idx})" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Remove</button>` : ''}
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">${safeText(t('itemLabel'))}</label>
+              <div class="flex gap-1.5">
+                <input type="text" value="${safeText(item.desc)}" oninput="updateLineItem(${idx}, 'desc', this.value)" placeholder="${safeText(t('itemPlaceholder'))}" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-brand-500" />
+                <button type="button" id="mic-item-desc-${idx}" onclick="toggleLineItemVoice(${idx}, 'desc')" class="btn-alive px-2.5 py-2 rounded-xl bg-white hover:bg-indigo-100 text-slate-700 text-xs font-bold border border-slate-200 cursor-pointer">Mic</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">${safeText(t('qtyLabel'))}</label>
+                <input type="number" min="0" step="any" value="${safeText(item.qty)}" oninput="updateLineItem(${idx}, 'qty', this.value)" placeholder="0" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 bg-white font-mono outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">${safeText(t('priceLabel'))}</label>
+                <input type="number" min="0" step="any" value="${safeText(item.price)}" oninput="updateLineItem(${idx}, 'price', this.value)" placeholder="0.00" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 bg-white font-mono outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">${safeText(t('amountLabel'))}</label>
+                <div class="px-2.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-100 font-mono font-extrabold text-slate-900 truncate">
+                  ${safeText(cur)}<span id="item-line-amt-${idx}">${formatMoney(lineAmt)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleLineItemVoice(idx, field) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { showToast(t('toastVoiceUnsupported')); return; }
+      const btn = document.getElementById(`mic-item-${field}-${idx}`);
+      const rec = new SpeechRec();
+      rec.lang = getSpeechLocale();
+      if (btn) btn.classList.add('voice-active');
+
+      rec.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        if (field === 'desc') {
+          lineItems[idx].desc = lineItems[idx].desc ? `${lineItems[idx].desc} ${spoken}` : spoken;
+        } else {
+          const num = spoken.replace(/,/g, '').match(/\d+(\.\d+)?/);
+          if (num) lineItems[idx][field] = num[0];
+        }
+        renderLineItemsEditor();
+        renderLivePreview();
+      };
+      rec.onerror = () => { showToast(t('toastVoiceError')); };
+      rec.onend = () => { if (btn) btn.classList.remove('voice-active'); };
+      try { rec.start(); } catch (_) { if (btn) btn.classList.remove('voice-active'); }
+    }
+
+    function onPaymentModeChange() {
+      const mode = document.getElementById('paymentMode').value;
+      const box = document.getElementById('customAmountBox');
+      if (mode === 'CUSTOM') {
+        box.classList.remove('hidden');
+        document.getElementById('customAmountPaid').focus();
+      } else {
+        box.classList.add('hidden');
+      }
+      renderLivePreview();
+    }
+
+    function computeDraftTotals() {
+      let subtotal = 0;
+      lineItems.forEach(it => {
+        subtotal += (parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0);
+      });
+      const taxRate = parseFloat(document.getElementById('docTax').value) || 0;
+      const discRate = parseFloat(document.getElementById('docDiscount').value) || 0;
+      const discountAmt = subtotal * (discRate / 100);
+      const afterDisc = Math.max(0, subtotal - discountAmt);
+      const taxAmt = afterDisc * (taxRate / 100);
+      const total = afterDisc + taxAmt;
+
+      const mode = document.getElementById('paymentMode').value;
+      let amountPaid = 0;
+      if (mode === 'FULL') amountPaid = total;
+      else if (mode === 'HALF') amountPaid = total * 0.5;
+      else if (mode === 'CREDIT') amountPaid = 0;
+      else if (mode === 'CUSTOM') {
+        amountPaid = Math.max(0, Math.min(total, parseFloat(document.getElementById('customAmountPaid').value) || 0));
+      }
+      const balanceDue = Math.max(0, total - amountPaid);
+
+      const autoBalEl = document.getElementById('lblAutoBal');
+      const cur = (currentUser && currentUser.currency) || '₦';
+      if (autoBalEl) autoBalEl.textContent = `${t('autoBal')}: ${cur}${formatMoney(balanceDue)}`;
+
+      return { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode };
+    }
+
+    function getPaymentStatusLabel(mode, total, balanceDue) {
+      if (total <= 0) return t('statusDraft');
+      if (balanceDue <= 0.005 || mode === 'FULL') return t('statusPaidFull');
+      if (mode === 'HALF') return t('statusHalfPaid');
+      if (mode === 'CREDIT' || balanceDue >= total - 0.005) return t('statusCredit');
+      return t('statusPartial');
+    }
+
+    function buildDocumentSheetHTML(data) {
+      const cur = data.currencySymbol || '₦';
+      const seller = data.sellerSnapshot || {};
+      const bizName = seller.bizName || t('defaultBiz');
+      const bizAddr = seller.bizAddress || '';
+      const bizContact = seller.bizContact || '';
+      const bizLogo = seller.bizLogo || '';
+      const sigImg = seller.signatureImg || '';
+      const statusText = getPaymentStatusLabel(data.paymentMode, data.total, data.balanceDue);
+
+      const rowsHTML = (data.items || []).map((it, idx) => {
+        const qty = parseFloat(it.qty) || 0;
+        const price = parseFloat(it.price) || 0;
+        const amt = qty * price;
+        return `
+          <tr>
+            <td style="text-align:center;font-weight:700;color:#475569;width:34px;">${idx + 1}</td>
+            <td style="font-weight:600;color:#0f172a;word-break:break-word;">${safeText(it.desc || '—')}</td>
+            <td style="text-align:right;font-family:monospace;white-space:nowrap;">${qty || '—'}</td>
+            <td style="text-align:right;font-family:monospace;white-space:nowrap;">${safeText(cur)}${formatMoney(price)}</td>
+            <td style="text-align:right;font-family:monospace;font-weight:700;color:#0f172a;white-space:nowrap;">${safeText(cur)}${formatMoney(amt)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const logoBlock = bizLogo
+        ? `<img src="${bizLogo}" alt="Logo" style="width:52px;height:52px;object-fit:contain;border-radius:10px;border:1px solid #e2e8f0;background:#fff;padding:2px;flex-shrink:0;" />`
+        : `<div style="width:46px;height:46px;border-radius:12px;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex-shrink:0;">${safeText(bizName.charAt(0).toUpperCase() || 'S')}</div>`;
+
+      const sigBlock = sigImg
+        ? `<img src="${sigImg}" alt="Signature" style="height:40px;max-width:140px;object-fit:contain;display:block;margin:0 auto 2px auto;" />`
+        : `<div style="height:34px;"></div>`;
+
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:2px solid #0f172a;margin-bottom:12px;">
+            <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;">
+              ${logoBlock}
+              <div style="min-width:0;">
+                <div style="font-size:10px;font-weight:800;letter-spacing:0.06em;color:#4f46e5;text-transform:uppercase;">${safeText(t('sellerTag'))}</div>
+                <div style="font-size:17px;font-weight:900;color:#0f172a;line-height:1.2;word-break:break-word;">${safeText(bizName)}</div>
+                ${bizAddr ? `<div style="font-size:11px;color:#475569;margin-top:2px;white-space:pre-line;">${safeText(bizAddr)}</div>` : ''}
+                ${bizContact ? `<div style="font-size:11px;color:#475569;margin-top:1px;">${safeText(bizContact)}</div>` : ''}
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:16px;font-weight:900;color:#0f172a;letter-spacing:0.04em;">${safeText(data.docType || 'RECEIPT')}</div>
+              <div style="font-size:11px;font-family:monospace;font-weight:700;color:#334155;margin-top:2px;">#${safeText(data.docNumber || '—')}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:1px;">${safeText(data.dateStr || '')}</div>
+            </div>
+          </div>
+
+          <table class="receipt-table">
+            <thead class="receipt-head-light">
+              <tr>
+                <th style="text-align:left;width:58%;">${safeText(t('custHeader'))}</th>
+                <th style="text-align:right;width:42%;">${safeText(t('statusHeader'))}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div style="font-weight:800;color:#0f172a;font-size:13px;">${safeText(data.customerName || t('defaultCust'))}</div>
+                  ${data.customerContact ? `<div style="font-size:11px;color:#475569;margin-top:2px;">${safeText(data.customerContact)}</div>` : ''}
+                </td>
+                <td style="text-align:right;">
+                  <span style="display:inline-block;padding:3px 8px;border-radius:6px;background:#eef2ff;color:#3730a3;font-weight:800;font-size:10px;border:1px solid #c7d2fe;">${safeText(statusText)}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="receipt-table">
+            <thead class="receipt-head-dark">
+              <tr>
+                <th style="text-align:center;width:34px;">#</th>
+                <th style="text-align:left;">${safeText(t('thItem'))}</th>
+                <th style="text-align:right;width:54px;">${safeText(t('thQty'))}</th>
+                <th style="text-align:right;width:86px;">${safeText(t('thPrice'))}</th>
+                <th style="text-align:right;width:94px;">${safeText(t('thAmount'))}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+          </table>
+
+          <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+            <table class="receipt-table" style="width:100%;max-width:300px;margin-bottom:0;">
+              <tbody>
+                <tr>
+                  <td style="color:#475569;font-weight:600;">${safeText(t('subtotal'))}</td>
+                  <td style="text-align:right;font-family:monospace;font-weight:700;">${safeText(cur)}${formatMoney(data.subtotal)}</td>
+                </tr>
+                ${data.discountAmt > 0 ? `
+                <tr>
+                  <td style="color:#059669;font-weight:600;">${safeText(t('discount'))}</td>
+                  <td style="text-align:right;font-family:monospace;font-weight:700;color:#059669;">-${safeText(cur)}${formatMoney(data.discountAmt)}</td>
+                </tr>` : ''}
+                ${data.taxAmt > 0 ? `
+                <tr>
+                  <td style="color:#475569;font-weight:600;">${safeText(t('tax'))}</td>
+                  <td style="text-align:right;font-family:monospace;font-weight:700;">+${safeText(cur)}${formatMoney(data.taxAmt)}</td>
+                </tr>` : ''}
+                <tr style="background:#f8fafc;">
+                  <td style="font-weight:900;color:#0f172a;font-size:13px;">${safeText(t('grandTotal'))}</td>
+                  <td style="text-align:right;font-family:monospace;font-weight:900;color:#0f172a;font-size:13px;">${safeText(cur)}${formatMoney(data.total)}</td>
+                </tr>
+                <tr>
+                  <td style="color:#047857;font-weight:700;">${safeText(t('amountPaid'))}</td>
+                  <td style="text-align:right;font-family:monospace;font-weight:800;color:#047857;">${safeText(cur)}${formatMoney(data.amountPaid)}</td>
+                </tr>
+                <tr style="background:#fffbeb;">
+                  <td style="color:#b45309;font-weight:800;">${safeText(t('balanceDue'))}</td>
+                  <td style="text-align:right;font-family:monospace;font-weight:900;color:#b45309;">${safeText(cur)}${formatMoney(data.balanceDue)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:10px;border-top:1px solid #e2e8f0;">
+            <div style="font-size:11px;color:#475569;max-width:62%;">
+              <div style="font-weight:700;color:#0f172a;margin-bottom:2px;">${safeText(t('notes'))}</div>
+              <div>${safeText(data.notes || t('defaultNotes'))}</div>
+            </div>
+            <div style="width:155px;text-align:center;flex-shrink:0;">
+              ${sigBlock}
+              <div style="border-top:1.5px solid #0f172a;padding-top:3px;font-size:10px;font-weight:800;letter-spacing:0.06em;color:#0f172a;">${safeText(t('authSig'))}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getCurrentDraftData() {
+      const totals = computeDraftTotals();
+      const mode = getDocMode();
+      let docType = document.getElementById('docType').value || 'RECEIPT';
+      if (mode === 'INVOICE') docType = 'INVOICE';
+      if (mode === 'RECEIPT') docType = 'RECEIPT';
+      const cur = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', (currentUser && currentUser.currency) || '₦');
+      const bizNameInput = document.getElementById('setBizName');
+      const bizAddrInput = document.getElementById('setBizAddress');
+      const bizContactInput = document.getElementById('setBizContact');
+      const bizName = (bizNameInput && bizNameInput.value.trim()) || (currentUser && currentUser.bizName) || t('defaultBiz');
+      const bizAddress = (bizAddrInput && bizAddrInput.value.trim()) || (currentUser && currentUser.bizAddress) || '';
+      const bizContact = (bizContactInput && bizContactInput.value.trim()) || (currentUser && currentUser.bizContact) || (currentUser && currentUser.email) || '';
+      const bizLogo = (currentUser && currentUser.bizLogo) || '';
+      const signatureImg = (currentUser && currentUser.signatureImg) || '';
+
+      return {
+        docNumber: (document.getElementById('docNumber').value || '').trim() || 'REC-1001',
+        docType,
+        customerName: (document.getElementById('custName').value || '').trim() || t('defaultCust'),
+        customerContact: (document.getElementById('custContact').value || '').trim(),
+        dateStr: new Date().toLocaleDateString(),
+        items: lineItems,
+        subtotal: totals.subtotal,
+        discountAmt: totals.discountAmt,
+        taxAmt: totals.taxAmt,
+        total: totals.total,
+        amountPaid: totals.amountPaid,
+        balanceDue: totals.balanceDue,
+        paymentMode: totals.mode,
+        notes: (document.getElementById('docNotes').value || '').trim() || t('defaultNotes'),
+        currencySymbol: cur,
+        sellerSnapshot: { bizName, bizAddress, bizContact, bizLogo, signatureImg }
+      };
+    }
+
+    function renderLivePreview() {
+      const draft = getCurrentDraftData();
+      const sheet = document.getElementById('liveDraftSheet');
+      if (sheet) sheet.innerHTML = buildDocumentSheetHTML(draft);
+    }
+
+    function printHTMLSheet(htmlContent) {
+      const printEl = document.getElementById('activePrintSheet');
+      printEl.innerHTML = htmlContent;
+      printEl.classList.remove('hidden');
+      document.body.classList.add('printing-active-doc');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-active-doc');
+        printEl.classList.add('hidden');
+        printEl.innerHTML = '';
+      }, 400);
+    }
+
+    function printDraftDocument() {
+      printHTMLSheet(buildDocumentSheetHTML(getCurrentDraftData()));
+    }
+
+    function buildShareSummary(doc) {
+      const cur = doc.currencySymbol || '₦';
+      const lines = [
+        `${doc.sellerSnapshot?.bizName || t('defaultBiz')} — ${doc.docType} #${doc.docNumber}`,
+        `${t('custHeader')}: ${doc.customerName}`,
+        `${t('grandTotal')}: ${cur}${formatMoney(doc.total)}`,
+        `${t('amountPaid')}: ${cur}${formatMoney(doc.amountPaid)}`,
+        `${t('balanceDue')}: ${cur}${formatMoney(doc.balanceDue)}`
+      ];
+      return lines.join('\n');
+    }
+
+    async function shareDocData(doc) {
+      const text = buildShareSummary(doc);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `${doc.docType} #${doc.docNumber}`, text });
+          return;
+        } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {}
+      showToast(t('toastCopied'));
+    }
+
+    function shareDraftDocument() {
+      shareDocData(getCurrentDraftData());
+    }
+
+    async function saveDocument() {
+      if (!currentUser) return;
+      const errEl = document.getElementById('docFormError');
+      errEl.classList.add('hidden');
+      const draft = getCurrentDraftData();
+
+      const validItems = draft.items
+        .map(it => ({
+          desc: (it.desc || '').trim() || t('itemLabel'),
+          qty: parseFloat(it.qty) || 1,
+          price: parseFloat(it.price) || 0
+        }))
+        .filter(it => it.qty > 0);
+
+      if (!validItems.length) {
+        errEl.textContent = t('itemPlaceholder');
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const subtotal = Math.round(validItems.reduce((s, it) => s + (it.qty * it.price), 0) * 100) / 100;
+      const discountAmt = Math.min(subtotal, Math.round(draft.discountAmt * 100) / 100);
+      const taxAmt = Math.round(draft.taxAmt * 100) / 100;
+      const total = Math.round(Math.max(0, subtotal - discountAmt + taxAmt) * 100) / 100;
+      const amountPaid = Math.min(total, Math.round(draft.amountPaid * 100) / 100);
+
+      try {
+        await apiFetch('/api/documents', {
+          method: 'POST',
+          body: JSON.stringify({
+            docNumber: draft.docNumber,
+            docType: draft.docType,
+            customerName: draft.customerName,
+            customerContact: draft.customerContact,
+            paymentMode: draft.paymentMode,
+            discountAmt,
+            taxAmt,
+            total,
+            amountPaid,
+            notes: draft.notes,
+            items: validItems
+          })
+        });
+
+        await fetchDocumentsFromServer();
+        refreshAllViews();
+        showToast(t('toastSaved'));
+
+        document.getElementById('custName').value = '';
+        document.getElementById('custContact').value = '';
+        document.getElementById('docTax').value = '';
+        document.getElementById('docDiscount').value = '';
+        document.getElementById('docNotes').value = '';
+        document.getElementById('customAmountPaid').value = '';
+        document.getElementById('paymentMode').value = 'FULL';
+        document.getElementById('customAmountBox').classList.add('hidden');
+        lineItems = [{ desc: '', qty: '', price: '' }];
+        generateDocNumber();
+        renderLineItemsEditor();
+        renderLivePreview();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function viewHistoryDocument(id) {
+      const doc = userDocuments.find(d => String(d.id) === String(id));
+      if (!doc) return;
+      activeHistoryDocument = doc;
+      document.getElementById('modalDocTitle').textContent = `${doc.docType} #${doc.docNumber} — ${doc.customerName}`;
+      document.getElementById('historyPaper').innerHTML = `<div class="receipt-sheet">${buildDocumentSheetHTML({
+        ...doc,
+        dateStr: new Date(doc.createdAt).toLocaleDateString()
+      })}</div>`;
+      document.getElementById('historyPreviewModal').classList.remove('hidden');
+    }
+
+    function closeHistoryPreview() {
+      document.getElementById('historyPreviewModal').classList.add('hidden');
+      activeHistoryDocument = null;
+    }
+
+    function printHistoryDocument() {
+      if (!activeHistoryDocument) return;
+      printHTMLSheet(buildDocumentSheetHTML({
+        ...activeHistoryDocument,
+        dateStr: new Date(activeHistoryDocument.createdAt).toLocaleDateString()
+      }));
+    }
+
+    function shareHistoryDocument() {
+      if (!activeHistoryDocument) return;
+      shareDocData(activeHistoryDocument);
+    }
+
+    function loadSettingsForm() {
+      if (!currentUser) return;
+      document.getElementById('profileEmailDisplay').textContent = currentUser.email;
+      document.getElementById('setBizName').value = currentUser.bizName || '';
+      document.getElementById('setBizAddress').value = currentUser.bizAddress || '';
+      document.getElementById('setBizContact').value = currentUser.bizContact || '';
+      document.getElementById('setDocMode').value = getDocMode();
+      setCurrencySelectValue('setCurrency', 'setCustomCurrInput', currentUser.currency || '₦');
+      populateRegionSelect();
+      renderLogoPreview(currentUser.bizLogo || '');
+      syncProfileSummary();
+    }
+
+    function syncProfileSummary() {
+      const nameEl = document.getElementById('setBizName');
+      const sumEl = document.getElementById('profileBizSummary');
+      const modeSumEl = document.getElementById('profileModeSummary');
+      const nameVal = (nameEl && nameEl.value.trim()) || (currentUser && currentUser.bizName) || t('defaultBiz');
+      const curVal = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', (currentUser && currentUser.currency) || '₦');
+      const regObj = getActiveRegion();
+      if (sumEl) sumEl.textContent = `${nameVal} • ${curVal} • ${regObj.name}`;
+      if (modeSumEl) modeSumEl.textContent = getModeLabel(getDocMode());
+    }
+
+    function triggerDevicePhotoPicker() {
+      const input = document.getElementById('logoFileInput');
+      if (input) input.click();
+    }
+
+    function renderLogoPreview(dataUrl) {
+      const img = document.getElementById('setLogoPreview');
+      const ph = document.getElementById('setLogoPlaceholder');
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    function processImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!currentUser) return;
+        currentUser.bizLogo = reader.result;
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+        renderLogoPreview(reader.result);
+        renderHeaderBranding();
+        renderLivePreview();
+        showToast(t('toastPhotoUploaded'));
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleLogoUpload(input) {
+      if (input.files && input.files[0]) processImageFile(input.files[0]);
+      input.value = '';
+    }
+
+    function handleLogoDragOver(e) {
+      e.preventDefault();
+      const zone = document.getElementById('logoDropZone');
+      if (zone) zone.classList.add('border-brand-500', 'bg-indigo-50/50');
+    }
+
+    function handleLogoDragLeave() {
+      const zone = document.getElementById('logoDropZone');
+      if (zone) zone.classList.remove('border-brand-500', 'bg-indigo-50/50');
+    }
+
+    function handleLogoDrop(e) {
+      e.preventDefault();
+      handleLogoDragLeave();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        processImageFile(e.dataTransfer.files[0]);
+      }
+    }
+
+    function clearLogo() {
+      if (!currentUser) return;
+      currentUser.bizLogo = '';
+      safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+      renderLogoPreview('');
+      renderHeaderBranding();
+      renderLivePreview();
+      showToast(t('toastPhotoRemoved'));
+    }
+
+    let sigInitialized = false;
+    let sigDrawing = false;
+
+    function initSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#0f172a';
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (currentUser && currentUser.signatureImg) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = currentUser.signatureImg;
+      }
+
+      if (sigInitialized) return;
+      sigInitialized = true;
+
+      const getPos = (evt) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * canvas.width,
+          y: ((clientY - rect.top) / rect.height) * canvas.height
+        };
+      };
+
+      const startDraw = (evt) => {
+        evt.preventDefault();
+        sigDrawing = true;
+        const p = getPos(evt);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const moveDraw = (evt) => {
+        if (!sigDrawing) return;
+        evt.preventDefault();
+        const p = getPos(evt);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const endDraw = () => {
+        if (!sigDrawing) return;
+        sigDrawing = false;
+        ctx.closePath();
+      };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+    }
+
+    function clearSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas) return;
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      if (currentUser) {
+        currentUser.signatureImg = '';
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+      }
+      renderLivePreview();
+      showToast(t('toastSigCleared'));
+    }
+
+    function saveSignaturePad() {
+      const canvas = document.getElementById('signatureCanvas');
+      if (!canvas || !currentUser) return;
+      currentUser.signatureImg = canvas.toDataURL('image/png');
+      safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+      renderLivePreview();
+      showToast(t('toastSigSaved'));
+    }
+
+    async function saveSettings() {
+      if (!currentUser) return;
+      const bizName = (document.getElementById('setBizName').value || '').trim() || t('defaultBiz');
+      const bizAddress = (document.getElementById('setBizAddress').value || '').trim();
+      const bizContact = (document.getElementById('setBizContact').value || '').trim();
+      const currency = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', currentUser.currency || '₦');
+      const docMode = document.getElementById('setDocMode').value || 'BOTH';
+      const region = document.getElementById('setRegionSelect') ? document.getElementById('setRegionSelect').value : getActiveRegion().code;
+
+      try {
+        const res = await apiFetch('/api/profile', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            bizName,
+            bizAddress,
+            bizContact,
+            currency,
+            region,
+            bizLogo: currentUser.bizLogo || ''
+          })
+        });
+
+        const localSig = currentUser.signatureImg || '';
+        currentUser = normalizeBackendUser(res.user);
+        currentUser.docMode = docMode;
+        currentUser.signatureImg = localSig;
+        safeSetItem(SELECTED_REGION_KEY, currentUser.region);
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+
+        renderHeaderBranding();
+        applyDocModeUI();
+        refreshAllViews();
+        renderLineItemsEditor();
+        renderLivePreview();
+        updateCheckoutPricesByCurrency();
+        showToast(t('toastProfileUpdated'));
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function openUpgradeModal() {
+      document.getElementById('cardError').classList.add('hidden');
+      updateCheckoutPricesByCurrency();
+      updateCheckoutAmount();
+      document.getElementById('upgradeModal').classList.remove('hidden');
+    }
+
+    function closeUpgradeModal() {
+      document.getElementById('upgradeModal').classList.add('hidden');
+    }
+
+    function updateCheckoutPricesByCurrency() {
+      const cur = (currentUser && currentUser.currency) || '₦';
+      const mEl = document.getElementById('priceMonthly');
+      const yEl = document.getElementById('priceYearly');
+      if (mEl) mEl.innerHTML = `${safeText(cur)}9,000<span class="text-xs font-normal text-slate-500">/mo</span>`;
+      if (yEl) yEl.innerHTML = `${safeText(cur)}75,000<span class="text-xs font-normal text-slate-500">/yr</span>`;
+      updateCheckoutAmount();
+    }
+
+    function updateCheckoutAmount() {
+      const plan = document.querySelector('input[name="billingPlan"]:checked')?.value || 'monthly';
+      const cur = (currentUser && currentUser.currency) || '₦';
+      const amt = plan === 'yearly' ? `${cur}75,000` : `${cur}9,000`;
+      const btn = document.getElementById('paySubmitBtn');
+      if (btn) btn.textContent = `${t('payBtnPrefix')} ${amt} ${t('payBtnSuffix')}`;
+    }
+
+    function formatCardNumber(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 19);
+      input.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+    }
+
+    function formatExpiry(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 4);
+      if (v.length >= 3) v = `${v.slice(0, 2)}/${v.slice(2)}`;
+      input.value = v;
+    }
+
+    async function processCardPayment(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!currentUser) return;
+      const plan = document.querySelector('input[name="billingPlan"]:checked')?.value || 'monthly';
+
+      try {
+        const res = await apiFetch('/api/subscription/upgrade', {
+          method: 'POST',
+          body: JSON.stringify({ plan })
+        });
+        const localDocMode = getDocMode();
+        const localSig = currentUser.signatureImg || '';
+        currentUser = normalizeBackendUser(res.user);
+        currentUser.docMode = localDocMode;
+        currentUser.signatureImg = localSig;
+        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
+        closeUpgradeModal();
+        updateSubscriptionUI();
+        refreshAllViews();
+        showToast(t('toastPremium'));
+      } catch (err) {
+        const errEl = document.getElementById('cardError');
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function exportCSV() {
+      if (!userDocuments.length) { showToast(t('toastNoDocs')); return; }
+      const headers = ['Number', 'Type', 'Customer', 'Date', 'Total', 'Paid', 'Balance'];
+      const rows = userDocuments.map(d => [
+        d.docNumber, d.docType, d.customerName,
+        new Date(d.createdAt).toLocaleDateString(),
+        d.total, d.amountPaid, d.balanceDue
+      ]);
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `swiftbill-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t('toastExported'));
+    }
+
+    function formatMoney(n) {
+      return Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    populateCurrencySelects();
+    populateRegionSelect();
+    populateLanguageMenus();
+    loadSession();
+  </script>
+</body>
+</html>
