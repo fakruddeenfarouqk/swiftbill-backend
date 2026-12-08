@@ -109,8 +109,8 @@
   <div id="adBanner" class="bg-gradient-to-r from-indigo-950 via-brand-900 to-indigo-950 text-white text-xs py-2 px-4 text-center no-print border-b border-indigo-800/60">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
       <span id="topFreeBadge" class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold tracking-wide uppercase text-[10px] border border-amber-400/30">Free</span>
-      <span id="adRegionBadge" class="px-2 py-0.5 rounded bg-white/10 text-indigo-100 font-semibold text-[10px] border border-white/15">Nigeria</span>
-      <span id="adBannerText">Free tier includes regional ads. Upgrade to Premium for ad-free access.</span>
+      <span id="adRegionBadge" class="px-2 py-0.5 rounded bg-white/10 text-indigo-100 font-semibold text-[10px] border border-white/15">Global</span>
+      <span id="adBannerText">Free tier includes ads. Upgrade to Premium for ad-free access.</span>
       <button type="button" id="btnAdUpgrade" onclick="openUpgradeModal()" class="underline font-bold text-amber-300 hover:text-amber-200 ml-1 cursor-pointer">Upgrade</button>
     </div>
   </div>
@@ -121,7 +121,7 @@
       <div class="card-gradient p-7 text-white text-center relative">
         <div class="flex items-center justify-between gap-2 mb-3">
           <span id="authRegionTag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-indigo-100 text-[11px] font-semibold border border-white/15">
-            Nigeria
+            Global
           </span>
 
           <!-- GLOBE LANGUAGE ICON BUTTON -->
@@ -155,7 +155,7 @@
         <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
           <div>
             <label id="lblRegBiz" class="block text-xs font-semibold text-slate-700 mb-1">Business / Company Name</label>
-            <input type="text" id="regBizName" required placeholder="e.g. Apex Retail Ltd" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
+            <input type="text" id="regBizName" required placeholder="e.g. Apex Global Ltd" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
           </div>
           <div>
             <label id="lblRegEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
@@ -175,7 +175,7 @@
               <select id="regCurrency" onchange="checkCustomCurrencySelect(this, 'regCustomCurrInput')" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none bg-white"></select>
             </div>
           </div>
-          <input type="text" id="regCustomCurrInput" placeholder="₦, GH₵, £" class="hidden w-full px-3.5 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
+          <input type="text" id="regCustomCurrInput" placeholder="$, €, £, ₦, SAR, AED..." class="hidden w-full px-3.5 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
           <div>
             <label id="lblRegPass" class="block text-xs font-semibold text-slate-700 mb-1">Create Password (8+ chars)</label>
             <div class="relative">
@@ -272,7 +272,7 @@
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 text-amber-900">
           <span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-          <span id="trialBannerMsg" class="font-medium">Free tier active with regional ads. Upgrade to Premium to remove ads.</span>
+          <span id="trialBannerMsg" class="font-medium">Free tier active with ads. Upgrade to Premium to remove ads.</span>
         </div>
         <button type="button" id="btnBannerPay" onclick="openUpgradeModal()" class="btn-alive px-3 py-1 rounded-lg bg-brand-600 text-white font-bold cursor-pointer">Upgrade</button>
       </div>
@@ -310,14 +310,14 @@
           </div>
         </div>
 
-        <!-- REGIONAL AD CARD FOR FREE USERS ONLY -->
+        <!-- GLOBAL AD CARD FOR FREE USERS ONLY -->
         <div id="regionalAdCard" class="p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-800/60 flex flex-wrap items-center justify-between gap-3 shadow-sm">
           <div class="space-y-0.5 min-w-0">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-extrabold uppercase border border-amber-400/30">AD</span>
-              <span id="regionalAdTitle" class="text-xs sm:text-sm font-bold text-white truncate">Local SME Logistics & POS Partners — Nigeria</span>
+              <span id="regionalAdTitle" class="text-xs sm:text-sm font-bold text-white truncate">Global Business & Commerce Suite</span>
             </div>
-            <p id="regionalAdBody" class="text-xs text-indigo-200">Fast delivery & business support across Nigeria on the Free plan. Upgrade to Premium for ad-free billing.</p>
+            <p id="regionalAdBody" class="text-xs text-indigo-200">Sponsored message on the Free plan. Upgrade to Premium for ad-free receipts and invoices.</p>
           </div>
           <button type="button" onclick="openUpgradeModal()" class="btn-alive px-3.5 py-2 rounded-xl gold-gradient text-white text-xs font-extrabold shrink-0 cursor-pointer">
             Premium
@@ -362,7 +362,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h2 id="lblCreateTitle" class="text-lg font-extrabold text-slate-900">New Document</h2>
-                <p id="voiceStatusHint" class="text-[11px] text-slate-500">Voice dictation supported</p>
+                <p id="voiceStatusHint" class="text-[11px] text-slate-500">Type or tap Mic to dictate by voice.</p>
               </div>
               <div id="docTypeSelectorWrap" class="flex items-center gap-2">
                 <select id="docType" onchange="onDocTypeChange()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
@@ -381,9 +381,9 @@
                 </div>
               </div>
               <div>
-                <label id="lblCustContact" class="block text-xs font-semibold text-slate-700 mb-1">Customer Phone / Email</label>
+                <label id="lblCustContact" class="block text-xs font-semibold text-slate-700 mb-1">Customer Phone / WhatsApp / Email</label>
                 <div class="flex gap-1.5">
-                  <input type="text" id="custContact" oninput="renderLivePreview()" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
+                  <input type="text" id="custContact" oninput="renderLivePreview()" placeholder="+1 234 567 8900" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
                   <button type="button" id="mic-custContact" onclick="toggleVoiceInput('custContact')" class="btn-alive px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 text-xs font-bold cursor-pointer">Mic</button>
                 </div>
               </div>
@@ -451,12 +451,15 @@
 
             <p id="docFormError" class="text-xs text-rose-600 font-semibold hidden"></p>
 
-            <div class="flex flex-wrap gap-3 pt-2">
+            <div class="flex flex-wrap gap-2.5 pt-2">
               <button type="button" id="btnSaveDoc" onclick="saveDocument()" class="btn-alive flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md cursor-pointer">
                 Save Document
               </button>
-              <button type="button" id="btnPrintDoc" onclick="printDraftDocument()" class="btn-alive py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
+              <button type="button" id="btnPrintDoc" onclick="printDraftDocument()" class="btn-alive py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
                 Print / Save PDF
+              </button>
+              <button type="button" id="btnWhatsAppDraftDoc" onclick="sendWhatsAppDraftDocument()" class="btn-alive py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer">
+                WhatsApp
               </button>
               <button type="button" id="btnShareDraftDoc" onclick="shareDraftDocument()" class="btn-alive py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm cursor-pointer">
                 Share
@@ -518,7 +521,7 @@
             <input type="text" id="setBizContact" oninput="syncProfileSummary(); renderLivePreview();" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label id="lblSetMode" class="block text-xs font-semibold text-slate-700 mb-1">Document Mode</label>
               <select id="setDocMode" onchange="onDocModeSettingChange(this.value)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold">
@@ -531,12 +534,8 @@
               <label id="lblSetCurr" class="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
               <select id="setCurrency" onchange="onCurrencySettingChange(this)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold"></select>
             </div>
-            <div>
-              <label id="lblSetRegion" class="block text-xs font-semibold text-slate-700 mb-1">Country / Region</label>
-              <select id="setRegionSelect" onchange="onRegionSettingChange(this.value)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold"></select>
-            </div>
           </div>
-          <input type="text" id="setCustomCurrInput" oninput="syncCustomCurrencySelect('setCurrency', this.value)" class="hidden w-full px-3 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
+          <input type="text" id="setCustomCurrInput" oninput="syncCustomCurrencySelect('setCurrency', this.value)" placeholder="Type any currency symbol (e.g. $, €, £, ₦, SAR, AED)..." class="hidden w-full px-3 py-2 text-xs rounded-xl border border-brand-300 bg-brand-50" />
 
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
@@ -589,7 +588,7 @@
             <input type="radio" name="billingPlan" value="monthly" checked onchange="updateCheckoutAmount()" class="peer sr-only" />
             <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50/50 transition">
               <p id="lblPlanMonthly" class="text-xs font-bold text-slate-500">Monthly Plan</p>
-              <p id="priceMonthly" class="text-lg font-extrabold text-slate-900 mt-0.5">₦9,000<span class="text-xs font-normal text-slate-500">/mo</span></p>
+              <p id="priceMonthly" class="text-lg font-extrabold text-slate-900 mt-0.5">$9.99<span class="text-xs font-normal text-slate-500">/mo</span></p>
             </div>
           </label>
           <label class="cursor-pointer">
@@ -597,7 +596,7 @@
             <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50/50 transition relative">
               <span id="lblSaveBadge" class="absolute -top-2.5 right-2 px-2 py-0.5 bg-emerald-600 text-white text-[10px] font-bold rounded-full">-30%</span>
               <p id="lblPlanYearly" class="text-xs font-bold text-slate-500">Yearly Plan</p>
-              <p id="priceYearly" class="text-lg font-extrabold text-slate-900 mt-0.5">₦75,000<span class="text-xs font-normal text-slate-500">/yr</span></p>
+              <p id="priceYearly" class="text-lg font-extrabold text-slate-900 mt-0.5">$79.00<span class="text-xs font-normal text-slate-500">/yr</span></p>
             </div>
           </label>
         </div>
@@ -610,7 +609,7 @@
         <div>
           <div class="flex justify-between items-center mb-1">
             <label id="lblCardNum" class="block text-xs font-semibold text-slate-700">Card Number</label>
-            <span id="cardBrandLabel" class="text-[11px] font-bold text-brand-600">VISA / MASTERCARD / VERVE</span>
+            <span id="cardBrandLabel" class="text-[11px] font-bold text-brand-600">GLOBAL CARDS</span>
           </div>
           <input type="text" id="cardNumber" required maxlength="19" inputmode="numeric" oninput="formatCardNumber(this)" placeholder="0000 0000 0000 0000" class="w-full px-3.5 py-2.5 text-sm font-mono tracking-wider rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none" />
         </div>
@@ -629,7 +628,7 @@
         <p id="cardError" class="text-xs text-rose-600 font-semibold hidden"></p>
 
         <button type="submit" id="paySubmitBtn" class="btn-alive w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-lg shadow-brand-600/30 cursor-pointer">
-          Pay ₦9,000
+          Pay $9.99
         </button>
       </form>
     </div>
@@ -645,6 +644,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btnModalPrint" onclick="printHistoryDocument()" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">Print / PDF</button>
+          <button type="button" id="btnModalWhatsApp" onclick="sendWhatsAppHistoryDocument()" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">WhatsApp</button>
           <button type="button" id="btnModalShare" onclick="shareHistoryDocument()" class="px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold cursor-pointer">Share</button>
           <button type="button" id="btnModalClose" onclick="closeHistoryPreview()" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Close</button>
         </div>
@@ -661,8 +661,7 @@
     const TOKEN_KEY = 'swiftbill_backend_token_v1';
     const USER_CACHE_KEY = 'swiftbill_backend_user_v1';
     const DOCS_CACHE_KEY = 'swiftbill_backend_docs_v1';
-    const SELECTED_LANG_KEY = 'swiftbill_direct_v8_lang';
-    const SELECTED_REGION_KEY = 'swiftbill_direct_v8_region';
+    const SELECTED_LANG_KEY = 'swiftbill_global_lang_v1';
     const FREE_TIER_DAYS = 3;
     const FREE_TIER_MS = FREE_TIER_DAYS * 24 * 60 * 60 * 1000;
     const memoryStore = {};
@@ -739,131 +738,45 @@
         .replace(/'/g, '&#039;');
     }
 
-    const REGIONS_DATA = {
-      NG: {
-        code: 'NG',
-        name: 'Nigeria',
-        currency: '₦',
-        adEnTitle: 'Local SME Logistics & POS Partners — Nigeria',
-        adEnBody: 'Fast delivery & business support across Nigeria on the Free plan. Upgrade to Premium for ad-free billing.',
-        adHaTitle: 'Talla ta Yankin Najeriya — Kayayyaki da Ayyukan Kasuwanci',
-        adHaBody: 'Ana nuna wannan talla a tsarin Free na yankin Najeriya. Haɓaka zuwa Premium don cire talla gaba ɗaya.'
-      },
-      GH: {
-        code: 'GH',
-        name: 'Ghana',
-        currency: 'GH₵',
-        adEnTitle: 'Ghana Business & Retail Suppliers',
-        adEnBody: 'Regional merchant promotions for Free users in Ghana. Go Premium to remove all ads.',
-        adHaTitle: 'Talla ta Yankin Ghana — Kasuwanci da Kayayyaki',
-        adHaBody: 'Talla ta yankin Ghana ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
-      },
-      KE: {
-        code: 'KE',
-        name: 'Kenya',
-        currency: 'KSh',
-        adEnTitle: 'East Africa Merchant & Delivery Network',
-        adEnBody: 'Regional partner offers for Free accounts in Kenya. Upgrade to Premium for zero ads.',
-        adHaTitle: 'Talla ta Yankin Kenya — Ayyukan Kasuwanci',
-        adHaBody: 'Talla ta yankin Kenya ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
-      },
-      GB: {
-        code: 'GB',
-        name: 'United Kingdom',
-        currency: '£',
-        adEnTitle: 'UK Small Business Accounting & Supplies',
-        adEnBody: 'Regional partner notices for Free users in the UK. Upgrade to Premium to remove ads.',
-        adHaTitle: 'Talla ta Yankin UK — Ayyukan Kasuwanci',
-        adHaBody: 'Talla ta yankin UK ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
-      },
-      US: {
-        code: 'US',
-        name: 'United States',
-        currency: '$',
-        adEnTitle: 'US Merchant Supplies & Shipping Partners',
-        adEnBody: 'Regional sponsor message for Free accounts in the US. Upgrade to Premium for ad-free access.',
-        adHaTitle: 'Talla ta Yankin US — Kayayyaki da Kasuwanci',
-        adHaBody: 'Talla ta yankin US ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
-      },
-      SA: {
-        code: 'SA',
-        name: 'Saudi Arabia',
-        currency: 'SAR',
-        adEnTitle: 'Gulf Trade & Wholesale Suppliers',
-        adEnBody: 'Regional sponsor offers for Free users. Upgrade to Premium for ad-free billing.',
-        adHaTitle: 'Talla ta Yankin Saudi Arabia — Kasuwanci',
-        adHaBody: 'Talla ta yankin Saudi Arabia ga masu amfani da Free. Haɓaka zuwa Premium don babu talla.'
-      },
-      GLOBAL: {
-        code: 'GLOBAL',
-        name: 'Global / International',
-        currency: '$',
-        adEnTitle: 'Global Trade & Business Tools',
-        adEnBody: 'Sponsored notice on the Free tier. Upgrade to Premium to enjoy SwiftBill without ads.',
-        adHaTitle: 'Talla ta Duniya — Ayyukan Kasuwanci',
-        adHaBody: 'Talla a tsarin Free. Haɓaka zuwa Premium don cire dukkan talla.'
-      }
-    };
-
-    function detectUserRegionCode() {
-      const saved = safeGetItem(SELECTED_REGION_KEY);
-      if (saved && REGIONS_DATA[saved]) return saved;
-
-      try {
-        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
-        if (tz.includes('lagos')) return 'NG';
-        if (tz.includes('accra')) return 'GH';
-        if (tz.includes('nairobi')) return 'KE';
-        if (tz.includes('london')) return 'GB';
-        if (tz.includes('riyadh')) return 'SA';
-        if (tz.includes('america/') || tz.includes('new_york') || tz.includes('chicago') || tz.includes('los_angeles')) return 'US';
-      } catch (_) {}
-
-      const navLang = (navigator.language || '').toLowerCase();
-      if (navLang.includes('ha') || navLang.includes('ng')) return 'NG';
-      if (navLang.includes('en-gb')) return 'GB';
-      if (navLang.includes('en-us')) return 'US';
-      return 'NG';
-    }
-
-    function getActiveRegion() {
-      const code = (currentUser && currentUser.region && REGIONS_DATA[currentUser.region])
-        ? currentUser.region
-        : detectUserRegionCode();
-      return REGIONS_DATA[code] || REGIONS_DATA.GLOBAL;
-    }
-
     const WORLD_LANGUAGES = [
       { code: 'ar', name: 'Arabic (العربية)', speech: 'ar-SA', rtl: true },
       { code: 'zh', name: 'Chinese (中文)', speech: 'zh-CN' },
       { code: 'nl', name: 'Dutch (Nederlands)', speech: 'nl-NL' },
-      { code: 'en', name: 'English', speech: 'en-GB' },
+      { code: 'en', name: 'English', speech: 'en-US' },
       { code: 'fr', name: 'French (Français)', speech: 'fr-FR' },
       { code: 'de', name: 'German (Deutsch)', speech: 'de-DE' },
       { code: 'ha', name: 'Hausa', speech: 'ha-NG' },
+      { code: 'hi', name: 'Hindi (हिन्दी)', speech: 'hi-IN' },
+      { code: 'id', name: 'Indonesian (Bahasa)', speech: 'id-ID' },
       { code: 'it', name: 'Italian (Italiano)', speech: 'it-IT' },
       { code: 'ja', name: 'Japanese (日本語)', speech: 'ja-JP' },
       { code: 'ko', name: 'Korean (한국어)', speech: 'ko-KR' },
-      { code: 'es', name: 'Spanish (Español)', speech: 'es-ES' }
+      { code: 'pt', name: 'Portuguese (Português)', speech: 'pt-PT' },
+      { code: 'ru', name: 'Russian (Русский)', speech: 'ru-RU' },
+      { code: 'es', name: 'Spanish (Español)', speech: 'es-ES' },
+      { code: 'sw', name: 'Swahili (Kiswahili)', speech: 'sw-KE' },
+      { code: 'tr', name: 'Turkish (Türkçe)', speech: 'tr-TR' }
     ].sort((a, b) => a.name.localeCompare(b.name));
 
     const WORLD_CURRENCIES = [
-      { code: 'CNY', symbol: '¥', name: 'CNY — Chinese Yuan (¥)' },
-      { code: 'EUR', symbol: '€', name: 'EUR — Euro (€)' },
-      { code: 'GBP', symbol: '£', name: 'GBP — British Pound (£)' },
-      { code: 'GHS', symbol: 'GH₵', name: 'GHS — Ghanaian Cedi (GH₵)' },
-      { code: 'JPY', symbol: '¥', name: 'JPY — Japanese Yen (¥)' },
-      { code: 'KES', symbol: 'KSh', name: 'KES — Kenyan Shilling (KSh)' },
-      { code: 'NGN', symbol: '₦', name: 'NGN — Nigerian Naira (₦)' },
-      { code: 'SAR', symbol: 'SAR', name: 'SAR — Saudi Riyal (SAR)' },
-      { code: 'USD', symbol: '$', name: 'USD — US Dollar ($)' },
-      { code: 'CUSTOM', symbol: '__CUSTOM__', name: '+ Custom Currency...' }
+      { symbol: '$', name: 'USD / Global Dollar ($)' },
+      { symbol: '€', name: 'EUR / Euro (€)' },
+      { symbol: '£', name: 'GBP / British Pound (£)' },
+      { symbol: '₦', name: 'NGN / Naira (₦)' },
+      { symbol: 'GH₵', name: 'GHS / Cedi (GH₵)' },
+      { symbol: 'KSh', name: 'KES / Shilling (KSh)' },
+      { symbol: 'SAR', name: 'SAR / Riyal (SAR)' },
+      { symbol: 'AED', name: 'AED / Dirham (AED)' },
+      { symbol: '¥', name: 'CNY / JPY (¥)' },
+      { symbol: '₹', name: 'INR / Rupee (₹)' },
+      { symbol: 'R$', name: 'BRL / Real (R$)' },
+      { symbol: '__CUSTOM__', name: '+ Custom Currency...' }
     ];
 
     const UI_STRINGS = {
       en: {
         freeTierBadge: 'Free',
-        adBanner: 'Free tier includes regional ads. Upgrade to Premium for ad-free access.',
+        adBanner: 'Free tier includes ads. Upgrade to Premium for ad-free access.',
         upgradeNow: 'Upgrade',
         authSubtitle: 'Instant Receipts, Invoices & Customer Payment Tracking',
         tabRegister: 'Create Account',
@@ -880,7 +793,7 @@
         modeReceipt: 'Receipt Only',
         dashboard: 'Dashboard',
         settingsTab: 'Profile',
-        trialBanner: 'Free tier active with regional ads. Upgrade to Premium to remove ads.',
+        trialBanner: 'Free tier active with ads. Upgrade to Premium to remove ads.',
         bannerPay: 'Upgrade',
         lockTitle: 'Free Period Ended',
         lockDesc: 'Upgrade to SwiftBill Premium to continue without ads.',
@@ -889,6 +802,8 @@
         subCount: 'Documents issued',
         statPlan: 'Account Status',
         statPlanSub: 'Ad-free on Premium',
+        adTitle: 'Global Business & Commerce Suite',
+        adBody: 'Sponsored message on the Free plan. Upgrade to Premium for ad-free receipts and invoices.',
         quickActions: 'Quick Actions',
         quickCreate: 'New Document',
         quickExport: 'Export Ledger (CSV)',
@@ -899,7 +814,7 @@
         createTitle: 'New Document',
         voiceHint: 'Type or tap Mic to dictate by voice.',
         custName: 'Customer Name',
-        custContact: 'Customer Phone / Email',
+        custContact: 'Customer Phone / WhatsApp / Email',
         docNum: 'Document Number',
         newNum: 'New #',
         paymentMode: 'Payment Mode',
@@ -924,9 +839,10 @@
         defaultNotes: 'Thank you for your business!',
         saveDoc: 'Save Document',
         printDoc: 'Print / Save PDF',
+        btnWhatsApp: 'WhatsApp',
         btnShare: 'Share',
         upgradeBtn: 'Upgrade',
-        sellerTag: 'SELLER / SHOP PROFILE',
+        sellerTag: 'SELLER / BUSINESS PROFILE',
         defaultBiz: 'Business Name',
         defaultCust: 'Customer Name',
         custHeader: 'Customer Details',
@@ -958,7 +874,6 @@
         setContact: 'Phone / Email',
         setMode: 'Document Mode',
         setCurr: 'Currency',
-        setRegion: 'Country / Region',
         setSig: 'Signature',
         currPass: 'Current Password',
         newPass: 'New Password (8+)',
@@ -987,7 +902,6 @@
         toastSaved: 'Saved to database',
         toastProfileUpdated: 'Profile saved to database!',
         toastPassUpdated: 'Password updated!',
-        toastWrongPass: 'Incorrect password.',
         toastSigSaved: 'Signature saved!',
         toastSigCleared: 'Signature cleared.',
         toastPhotoUploaded: 'Logo uploaded!',
@@ -1001,7 +915,7 @@
       },
       ha: {
         freeTierBadge: 'Free',
-        adBanner: 'Tsarin Free na da talla ta yanki. Haɓaka zuwa Premium don babu talla.',
+        adBanner: 'Tsarin Free na da talla. Haɓaka zuwa Premium don babu talla.',
         upgradeNow: 'Haɓaka',
         authSubtitle: 'Rasiti da Invoice Cikin Sauƙi da Bibiyar Biyan Kuɗi',
         tabRegister: 'Ƙirƙiri Account',
@@ -1018,7 +932,7 @@
         modeReceipt: 'Receipt Only',
         dashboard: 'Babban Shafi',
         settingsTab: 'Profile',
-        trialBanner: 'Tsarin Free na aiki tare da talla ta yanki. Sayi Premium don cire talla.',
+        trialBanner: 'Tsarin Free na aiki tare da talla. Sayi Premium don cire talla.',
         bannerPay: 'Haɓaka',
         lockTitle: 'Lokacin Free Ya Ƙare',
         lockDesc: 'Haɓaka zuwa SwiftBill Premium don ci gaba ba tare da talla ba.',
@@ -1027,6 +941,8 @@
         subCount: 'Takardun da aka rubuta',
         statPlan: 'Matsayin Account',
         statPlanSub: 'Babu talla a Premium',
+        adTitle: 'Manhajar Kasuwanci ta Duniya',
+        adBody: 'Saƙon talla a tsarin Free. Haɓaka zuwa Premium don rasiti da invoice ba tare da talla ba.',
         quickActions: 'Ayyuka Cikin Sauƙi',
         quickCreate: 'Sabon Takarda',
         quickExport: 'Fitar da Bayanai (CSV)',
@@ -1037,7 +953,7 @@
         createTitle: 'Sabon Takarda',
         voiceHint: 'Rubuta ko danna Mic don yin magana da murya.',
         custName: 'Sunan Mai Siya / Abokin Ciniki',
-        custContact: 'Lambar Wayar Mai Siya / Imel',
+        custContact: 'Lambar WhatsApp / Waya / Imel',
         docNum: 'Lambar Takarda',
         newNum: 'Sabuwa #',
         paymentMode: 'Yanayin Biya',
@@ -1062,10 +978,11 @@
         defaultNotes: 'Mun gode da kasuwancinku!',
         saveDoc: 'Ajiye Takarda',
         printDoc: 'Buga / Ajiye PDF',
+        btnWhatsApp: 'WhatsApp',
         btnShare: 'Tura / Share',
         upgradeBtn: 'Haɓaka',
-        sellerTag: 'BAYANAN MAI SHAGO / KAMFANI',
-        defaultBiz: 'Sunan Shago / Kamfani',
+        sellerTag: 'BAYANAN MAI KASUWANCI / KAMFANI',
+        defaultBiz: 'Sunan Kasuwanci / Kamfani',
         defaultCust: 'Sunan Mai Siya',
         custHeader: 'Bayanan Mai Siya',
         statusHeader: 'Matsayi',
@@ -1091,12 +1008,11 @@
         backDash: 'Koma Babban Shafi',
         profileTitle: 'Profile',
         uploadLogoBtn: '+ Ɗora Logo',
-        setBiz: 'Sunan Shago / Kamfani',
+        setBiz: 'Sunan Kasuwanci / Kamfani',
         setAddr: 'Adireshi',
         setContact: 'Lambar Waya / Imel',
         setMode: 'Yanayin Takarda',
         setCurr: 'Kuɗi',
-        setRegion: 'Ƙasa / Yanki',
         setSig: 'Sa Hannu (Signature)',
         currPass: 'Kalmar Sirrin Yanzu',
         newPass: 'Sabuwar Kalmar Sirri (8+)',
@@ -1125,7 +1041,6 @@
         toastSaved: 'An ajiye a database',
         toastProfileUpdated: 'An sabunta Profile a database!',
         toastPassUpdated: 'An sabunta kalmar sirri!',
-        toastWrongPass: 'Kalmar sirri ba daidai ba.',
         toastSigSaved: 'An ajiye sa hannu!',
         toastSigCleared: 'An share sa hannu.',
         toastPhotoUploaded: 'An ɗora logo!',
@@ -1162,8 +1077,8 @@
         bizContact: raw.biz_contact || raw.bizContact || '',
         bizLogo: raw.biz_logo || raw.bizLogo || '',
         signatureImg: raw.signatureImg || '',
-        currency: raw.currency || '₦',
-        region: raw.region || detectUserRegionCode(),
+        currency: raw.currency || '$',
+        region: 'GLOBAL',
         docMode: raw.docMode || 'BOTH',
         isPremium: Boolean(raw.is_premium ?? raw.isPremium),
         premiumPlan: raw.premium_plan || raw.premiumPlan || null,
@@ -1189,7 +1104,7 @@
         balanceDue: Number(raw.balanceDue ?? raw.balance_due ?? 0),
         paymentMode: raw.paymentMode || raw.payment_mode || 'FULL',
         notes: raw.notes || t('defaultNotes'),
-        currencySymbol: b.currency || (currentUser && currentUser.currency) || '₦',
+        currencySymbol: b.currency || (currentUser && currentUser.currency) || '$',
         sellerSnapshot: {
           bizName: b.name || (currentUser && currentUser.bizName) || t('defaultBiz'),
           bizAddress: b.address || (currentUser && currentUser.bizAddress) || '',
@@ -1262,7 +1177,7 @@
       checkCustomCurrencySelect(selectEl, 'setCustomCurrInput');
       if (!currentUser) return;
       if (selectEl.value !== '__CUSTOM__') {
-        currentUser.currency = selectEl.value || '₦';
+        currentUser.currency = selectEl.value || '$';
         safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
         refreshAllViews();
         renderLineItemsEditor();
@@ -1273,30 +1188,16 @@
       }
     }
 
-    function onRegionSettingChange(newRegionCode) {
-      const code = REGIONS_DATA[newRegionCode] ? newRegionCode : 'NG';
-      safeSetItem(SELECTED_REGION_KEY, code);
-      if (currentUser) {
-        currentUser.region = code;
-        safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
-      }
-      renderRegionalAdAndBadge();
-      syncProfileSummary();
-      showToast(REGIONS_DATA[code].name);
-    }
-
-    function renderRegionalAdAndBadge() {
-      const region = getActiveRegion();
-      const lang = safeGetItem(SELECTED_LANG_KEY) || 'en';
+    function renderGlobalAdAndBadge() {
       const authTag = document.getElementById('authRegionTag');
-      if (authTag) authTag.textContent = region.name;
+      if (authTag) authTag.textContent = 'Global';
 
       const adRegionBadge = document.getElementById('adRegionBadge');
       const adTitle = document.getElementById('regionalAdTitle');
       const adBody = document.getElementById('regionalAdBody');
-      if (adRegionBadge) adRegionBadge.textContent = `${region.name} (${region.code})`;
-      if (adTitle) adTitle.textContent = lang === 'ha' ? region.adHaTitle : region.adEnTitle;
-      if (adBody) adBody.textContent = lang === 'ha' ? region.adHaBody : region.adEnBody;
+      if (adRegionBadge) adRegionBadge.textContent = 'Global';
+      if (adTitle) adTitle.textContent = t('adTitle');
+      if (adBody) adBody.textContent = t('adBody');
     }
 
     function togglePasswordVisibility(inputId, btn) {
@@ -1328,7 +1229,7 @@
       if (!sel) return;
       sel.value = '__CUSTOM__';
       if (selectId === 'setCurrency' && currentUser) {
-        currentUser.currency = customVal.trim() || '₦';
+        currentUser.currency = customVal.trim() || '$';
         safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
         refreshAllViews();
         renderLineItemsEditor();
@@ -1338,7 +1239,7 @@
       }
     }
 
-    function getCurrencyFromSelectAndInput(selectId, customInputId, fallback = '₦') {
+    function getCurrencyFromSelectAndInput(selectId, customInputId, fallback = '$') {
       const sel = document.getElementById(selectId);
       const customInput = document.getElementById(customInputId);
       if (!sel) return fallback;
@@ -1363,7 +1264,7 @@
       } else {
         sel.value = '__CUSTOM__';
         if (customInput) {
-          customInput.value = symbol || '₦';
+          customInput.value = symbol || '$';
           customInput.classList.remove('hidden');
         }
       }
@@ -1396,23 +1297,12 @@
       applyLanguage(selectedCode);
     }
 
-    function populateRegionSelect() {
-      const sel = document.getElementById('setRegionSelect');
-      if (!sel) return;
-      const active = getActiveRegion();
-      sel.innerHTML = Object.values(REGIONS_DATA)
-        .map(r => `<option value="${r.code}">${safeText(r.name)} (${safeText(r.code)})</option>`)
-        .join('');
-      sel.value = active.code;
-    }
-
     function populateCurrencySelects() {
       const selects = [document.getElementById('regCurrency'), document.getElementById('setCurrency')];
-      const defaultCur = getActiveRegion().currency || '₦';
       selects.forEach(sel => {
         if (!sel) return;
         sel.innerHTML = WORLD_CURRENCIES.map(c => `<option value="${c.symbol}">${c.name}</option>`).join('');
-        sel.value = defaultCur;
+        sel.value = '$';
       });
     }
 
@@ -1521,6 +1411,7 @@
       setPlaceholder('docNotes', 'defaultNotes');
       setText('btnSaveDoc', 'saveDoc');
       setText('btnPrintDoc', 'printDoc');
+      setText('btnWhatsAppDraftDoc', 'btnWhatsApp');
       setText('btnShareDraftDoc', 'btnShare');
       setText('btnUpgradeLabel', 'upgradeBtn');
 
@@ -1532,7 +1423,6 @@
       setText('lblSetContact', 'setContact');
       setText('lblSetMode', 'setMode');
       setText('lblSetCurr', 'setCurr');
-      setText('lblSetRegion', 'setRegion');
       setText('lblSetSig', 'setSig');
       setText('lblCurrPass', 'currPass');
       setText('lblNewPass', 'newPass');
@@ -1557,10 +1447,11 @@
 
       setText('modalDocSub', 'modalDocSub');
       setText('btnModalPrint', 'btnPrint');
+      setText('btnModalWhatsApp', 'btnWhatsApp');
       setText('btnModalShare', 'btnShare');
       setText('btnModalClose', 'btnClose');
 
-      renderRegionalAdAndBadge();
+      renderGlobalAdAndBadge();
       applyDocModeUI();
       updateCheckoutAmount();
     }
@@ -1667,15 +1558,14 @@
 
       const bizName = (document.getElementById('regBizName').value || '').trim() || t('defaultBiz');
       const email = ((document.getElementById('regEmail').value || '').trim() || '').toLowerCase();
-      const currency = getCurrencyFromSelectAndInput('regCurrency', 'regCustomCurrInput', getActiveRegion().currency || '₦');
+      const currency = getCurrencyFromSelectAndInput('regCurrency', 'regCustomCurrInput', '$');
       const docMode = document.getElementById('regDocMode') ? document.getElementById('regDocMode').value : 'BOTH';
       const password = document.getElementById('regPassword').value || '';
-      const regionCode = detectUserRegionCode();
 
       try {
         const data = await apiFetch('/api/auth/register', {
           method: 'POST',
-          body: JSON.stringify({ bizName, email, password, currency, region: regionCode })
+          body: JSON.stringify({ bizName, email, password, currency, region: 'GLOBAL' })
         });
         safeSetItem(TOKEN_KEY, data.token);
         currentUser = normalizeBackendUser(data.user);
@@ -1743,7 +1633,7 @@
       if (countdownTimer) clearInterval(countdownTimer);
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
-      renderRegionalAdAndBadge();
+      renderGlobalAdAndBadge();
     }
 
     async function fetchDocumentsFromServer() {
@@ -1765,7 +1655,7 @@
       if (!token) {
         document.getElementById('authScreen').classList.remove('hidden');
         document.getElementById('appShell').classList.add('hidden');
-        renderRegionalAdAndBadge();
+        renderGlobalAdAndBadge();
         return;
       }
 
@@ -1799,8 +1689,7 @@
 
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
-      populateRegionSelect();
-      renderRegionalAdAndBadge();
+      renderGlobalAdAndBadge();
       renderHeaderBranding();
       updateSubscriptionUI();
       startTrialCountdown();
@@ -1861,7 +1750,7 @@
       if (adBanner) adBanner.classList.remove('hidden');
       if (trialBanner) trialBanner.classList.remove('hidden');
       if (regionalAdCard) regionalAdCard.classList.remove('hidden');
-      renderRegionalAdAndBadge();
+      renderGlobalAdAndBadge();
 
       planBadge.textContent = 'FREE';
       planBadge.className = 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200';
@@ -1907,7 +1796,7 @@
       const total = Number(doc.total || 0);
       const paid = Number(doc.amountPaid || 0);
       const bal = Math.max(0, total - paid);
-      const cur = doc.currencySymbol || (currentUser && currentUser.currency) || '₦';
+      const cur = doc.currencySymbol || (currentUser && currentUser.currency) || '$';
       if (total > 0 && bal <= 0.005) {
         return `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${safeText(t('badgePaid'))}</span>`;
       }
@@ -1929,7 +1818,7 @@
         return;
       }
       listEl.innerHTML = filtered.slice(0, 20).map(d => {
-        const cur = d.currencySymbol || (currentUser && currentUser.currency) || '₦';
+        const cur = d.currencySymbol || (currentUser && currentUser.currency) || '$';
         const isPaid = Number(d.total || 0) > 0 && Math.max(0, Number(d.total || 0) - Number(d.amountPaid || 0)) <= 0.005;
         return `
           <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-xl transition">
@@ -2030,7 +1919,7 @@
 
     function renderLineItemsEditor() {
       const container = document.getElementById('itemsContainer');
-      const cur = (currentUser && currentUser.currency) || '₦';
+      const cur = (currentUser && currentUser.currency) || '$';
       container.innerHTML = lineItems.map((item, idx) => {
         const lineAmt = (parseFloat(item.qty) || 0) * (parseFloat(item.price) || 0);
         return `
@@ -2128,7 +2017,7 @@
       const balanceDue = Math.max(0, total - amountPaid);
 
       const autoBalEl = document.getElementById('lblAutoBal');
-      const cur = (currentUser && currentUser.currency) || '₦';
+      const cur = (currentUser && currentUser.currency) || '$';
       if (autoBalEl) autoBalEl.textContent = `${t('autoBal')}: ${cur}${formatMoney(balanceDue)}`;
 
       return { subtotal, discountAmt, taxAmt, total, amountPaid, balanceDue, mode };
@@ -2143,7 +2032,7 @@
     }
 
     function buildDocumentSheetHTML(data) {
-      const cur = data.currencySymbol || '₦';
+      const cur = data.currencySymbol || '$';
       const seller = data.sellerSnapshot || {};
       const bizName = seller.bizName || t('defaultBiz');
       const bizAddr = seller.bizAddress || '';
@@ -2280,7 +2169,7 @@
       let docType = document.getElementById('docType').value || 'RECEIPT';
       if (mode === 'INVOICE') docType = 'INVOICE';
       if (mode === 'RECEIPT') docType = 'RECEIPT';
-      const cur = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', (currentUser && currentUser.currency) || '₦');
+      const cur = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', (currentUser && currentUser.currency) || '$');
       const bizNameInput = document.getElementById('setBizName');
       const bizAddrInput = document.getElementById('setBizAddress');
       const bizContactInput = document.getElementById('setBizContact');
@@ -2334,15 +2223,50 @@
     }
 
     function buildShareSummary(doc) {
-      const cur = doc.currencySymbol || '₦';
+      const cur = doc.currencySymbol || '$';
+      const itemLines = (doc.items || [])
+        .filter(it => (it.desc || '').trim() || parseFloat(it.price) > 0)
+        .map((it, i) => {
+          const q = parseFloat(it.qty) || 1;
+          const p = parseFloat(it.price) || 0;
+          return `${i + 1}. ${it.desc || t('itemLabel')} (${q} x ${cur}${formatMoney(p)} = ${cur}${formatMoney(q * p)})`;
+        });
+
       const lines = [
-        `${doc.sellerSnapshot?.bizName || t('defaultBiz')} — ${doc.docType} #${doc.docNumber}`,
+        `*${doc.sellerSnapshot?.bizName || t('defaultBiz')}*`,
+        `*${doc.docType} #${doc.docNumber}* (${doc.dateStr || new Date().toLocaleDateString()})`,
         `${t('custHeader')}: ${doc.customerName}`,
-        `${t('grandTotal')}: ${cur}${formatMoney(doc.total)}`,
+        ...(itemLines.length ? [`---`, ...itemLines, `---`] : []),
+        `${t('grandTotal')}: *${cur}${formatMoney(doc.total)}*`,
         `${t('amountPaid')}: ${cur}${formatMoney(doc.amountPaid)}`,
-        `${t('balanceDue')}: ${cur}${formatMoney(doc.balanceDue)}`
+        `${t('balanceDue')}: ${cur}${formatMoney(doc.balanceDue)}`,
+        `${doc.notes || t('defaultNotes')}`
       ];
       return lines.join('\n');
+    }
+
+    function extractWhatsAppPhone(contactStr) {
+      if (!contactStr) return '';
+      const digits = String(contactStr).replace(/\D/g, '');
+      return digits.length >= 7 ? digits : '';
+    }
+
+    function sendWhatsAppDoc(doc) {
+      const text = buildShareSummary(doc);
+      const phone = extractWhatsAppPhone(doc.customerContact);
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function sendWhatsAppDraftDocument() {
+      sendWhatsAppDoc(getCurrentDraftData());
+    }
+
+    function sendWhatsAppHistoryDocument() {
+      if (!activeHistoryDocument) return;
+      sendWhatsAppDoc(activeHistoryDocument);
     }
 
     async function shareDocData(doc) {
@@ -2466,8 +2390,7 @@
       document.getElementById('setBizAddress').value = currentUser.bizAddress || '';
       document.getElementById('setBizContact').value = currentUser.bizContact || '';
       document.getElementById('setDocMode').value = getDocMode();
-      setCurrencySelectValue('setCurrency', 'setCustomCurrInput', currentUser.currency || '₦');
-      populateRegionSelect();
+      setCurrencySelectValue('setCurrency', 'setCustomCurrInput', currentUser.currency || '$');
       renderLogoPreview(currentUser.bizLogo || '');
       syncProfileSummary();
     }
@@ -2477,9 +2400,8 @@
       const sumEl = document.getElementById('profileBizSummary');
       const modeSumEl = document.getElementById('profileModeSummary');
       const nameVal = (nameEl && nameEl.value.trim()) || (currentUser && currentUser.bizName) || t('defaultBiz');
-      const curVal = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', (currentUser && currentUser.currency) || '₦');
-      const regObj = getActiveRegion();
-      if (sumEl) sumEl.textContent = `${nameVal} • ${curVal} • ${regObj.name}`;
+      const curVal = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', (currentUser && currentUser.currency) || '$');
+      if (sumEl) sumEl.textContent = `${nameVal} • ${curVal} • Global`;
       if (modeSumEl) modeSumEl.textContent = getModeLabel(getDocMode());
     }
 
@@ -2637,9 +2559,8 @@
       const bizName = (document.getElementById('setBizName').value || '').trim() || t('defaultBiz');
       const bizAddress = (document.getElementById('setBizAddress').value || '').trim();
       const bizContact = (document.getElementById('setBizContact').value || '').trim();
-      const currency = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', currentUser.currency || '₦');
+      const currency = getCurrencyFromSelectAndInput('setCurrency', 'setCustomCurrInput', currentUser.currency || '$');
       const docMode = document.getElementById('setDocMode').value || 'BOTH';
-      const region = document.getElementById('setRegionSelect') ? document.getElementById('setRegionSelect').value : getActiveRegion().code;
 
       try {
         const res = await apiFetch('/api/profile', {
@@ -2649,7 +2570,7 @@
             bizAddress,
             bizContact,
             currency,
-            region,
+            region: 'GLOBAL',
             bizLogo: currentUser.bizLogo || ''
           })
         });
@@ -2658,7 +2579,6 @@
         currentUser = normalizeBackendUser(res.user);
         currentUser.docMode = docMode;
         currentUser.signatureImg = localSig;
-        safeSetItem(SELECTED_REGION_KEY, currentUser.region);
         safeSetItem(USER_CACHE_KEY, JSON.stringify(currentUser));
 
         renderHeaderBranding();
@@ -2685,18 +2605,18 @@
     }
 
     function updateCheckoutPricesByCurrency() {
-      const cur = (currentUser && currentUser.currency) || '₦';
+      const cur = (currentUser && currentUser.currency) || '$';
       const mEl = document.getElementById('priceMonthly');
       const yEl = document.getElementById('priceYearly');
-      if (mEl) mEl.innerHTML = `${safeText(cur)}9,000<span class="text-xs font-normal text-slate-500">/mo</span>`;
-      if (yEl) yEl.innerHTML = `${safeText(cur)}75,000<span class="text-xs font-normal text-slate-500">/yr</span>`;
+      if (mEl) mEl.innerHTML = `${safeText(cur)}9.99<span class="text-xs font-normal text-slate-500">/mo</span>`;
+      if (yEl) yEl.innerHTML = `${safeText(cur)}79.00<span class="text-xs font-normal text-slate-500">/yr</span>`;
       updateCheckoutAmount();
     }
 
     function updateCheckoutAmount() {
       const plan = document.querySelector('input[name="billingPlan"]:checked')?.value || 'monthly';
-      const cur = (currentUser && currentUser.currency) || '₦';
-      const amt = plan === 'yearly' ? `${cur}75,000` : `${cur}9,000`;
+      const cur = (currentUser && currentUser.currency) || '$';
+      const amt = plan === 'yearly' ? `${cur}79.00` : `${cur}9.99`;
       const btn = document.getElementById('paySubmitBtn');
       if (btn) btn.textContent = `${t('payBtnPrefix')} ${amt} ${t('payBtnSuffix')}`;
     }
@@ -2763,7 +2683,6 @@
     }
 
     populateCurrencySelects();
-    populateRegionSelect();
     populateLanguageMenus();
     loadSession();
   </script>
