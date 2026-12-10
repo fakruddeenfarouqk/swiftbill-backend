@@ -1,25 +1,17 @@
 {
   "name": "swiftbill-backend",
-  "version": "2.0.0",
-  "private": true,
-  "description": "SwiftBill Professional Business Management and Invoicing System",
+  "version": "1.0.0",
+  "description": "SwiftBill Global Receipts and Invoices Backend",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
-  },
-  "engines": {
-    "node": ">=18"
+    "start": "node server.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
-    "pg": "^8.12.0"
+    "pg": "^8.13.1"
   }
 }
-```[cite: 13]
-
-<FollowUp label="Na turo `package.json`. Kana so na turo `schema.sql` yanzu?" query="Ee, turo min full code din schema.sql da Turanci."/>
